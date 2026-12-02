@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sample_app/app_credentials.dart';
 import 'package:sample_app/utils/call_debug_switches.dart';
 import 'package:sample_app/utils/call_error_snackbar.dart';
+import 'package:sample_app/utils/display_preferences.dart';
 
 /// The offline configuration for every UI Kit init in this app: offline on,
 /// with an encrypted offline cache, always (D86, D92). The app has no setting
@@ -28,6 +29,9 @@ UIKitSettings buildAppUIKitSettings() {
     ..authKey = AppCredentials.authKey
     ..adminHost = AppCredentials.adminHost
     ..clientHost = AppCredentials.clientHost
+    // The kit direction picked in the profile menu (RTL FL1.4), so a
+    // re-init after new credentials keeps it.
+    ..layoutDirection = DisplayPreferences.direction
     ..offlineConfig = appOfflineConfig();
 
   // Calls SDK — all platforms (including web with beta). The UI Kit starts

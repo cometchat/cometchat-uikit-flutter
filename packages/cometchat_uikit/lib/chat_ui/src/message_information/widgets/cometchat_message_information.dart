@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../cometchat_chat_uikit.dart';
 import '../../../../cometchat_chat_uikit.dart' as cc;
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 /// [CometChatMessageInformation] is a widget which is used to display message information.
 ///
@@ -26,6 +29,7 @@ import '../../../../cometchat_chat_uikit.dart' as cc;
 class CometChatMessageInformation extends StatefulWidget {
   const CometChatMessageInformation({
     super.key,
+    this.layoutDirection,
     required this.message,
     this.title,
     this.template,
@@ -69,13 +73,24 @@ class CometChatMessageInformation extends StatefulWidget {
   ///supply receipts without a live SDK.
   final MessageInformationBloc? messageInformationBloc;
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   @override
   State<CometChatMessageInformation> createState() =>
       _CometChatMessageInformationState();
 }
 
 class _CometChatMessageInformationState
-    extends State<CometChatMessageInformation> {
+    extends State<CometChatMessageInformation>
+    with LayoutDirectionOwner<CometChatMessageInformation> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   /// BLoC for managing message information state
   late MessageInformationBloc _bloc;
   bool _isExternalBloc = false;
@@ -220,6 +235,15 @@ class _CometChatMessageInformationState
 
   @override
   Widget build(BuildContext context) {
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
+
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     return SafeArea(
       child: DraggableScrollableSheet(
         initialChildSize: 0.5,
@@ -376,7 +400,7 @@ class _CometChatMessageInformationState
                 _messageInfoStyle.backgroundColor ?? _colorPalette.background1,
           ),
           child: Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Padding(
               padding: EdgeInsets.symmetric(
                 vertical: _spacing.padding2 ?? 0,
@@ -409,8 +433,13 @@ class _CometChatMessageInformationState
     TextStyle? mergeTextStyle,
     Color? textColor,
   ) {
+    // A receipt time is a kit-made date: it reads in the kit language's
+    // direction, so "16/11/2026, 11:27 AM" keeps its order in an English kit
+    // set to RTL, lined up with the screen's start (FL3.1, D-d).
     return Text(
       text,
+      textDirection: kitTextDirection(context),
+      textAlign: screenStartAlign(context),
       style: TextStyle(
         color: textColor ?? _colorPalette.textSecondary,
         fontSize: _typography.body?.regular?.fontSize,
@@ -421,10 +450,14 @@ class _CometChatMessageInformationState
   }
 
   /// Convert time to formatted string
-  static String _convertTime(DateTime? time, String receiptDatePattern) {
+  static String _convertTime(
+    DateTime? time,
+    String receiptDatePattern,
+    BuildContext context,
+  ) {
     String formattedDate = "";
     if (time != null) {
-      formattedDate = DateFormat(receiptDatePattern).format(time);
+      formattedDate = formatKitDate(context, receiptDatePattern, time);
     }
     return formattedDate;
   }
@@ -449,7 +482,9 @@ class _CometChatMessageInformationState
                 child: Row(
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(right: _spacing.padding1 ?? 0),
+                      padding: EdgeInsetsDirectional.only(
+                        end: _spacing.padding1 ?? 0,
+                      ),
                       child: CometChatReceipt(
                         status: ReceiptStatus.read,
                         size: 16,
@@ -471,7 +506,11 @@ class _CometChatMessageInformationState
                       _messageInfoStyle.readDateTextColor,
                     )
                   : _buildTimeText(
-                      _convertTime(messageReceipt.readAt, "dd/M/yyyy, h:mm a"),
+                      _convertTime(
+                        messageReceipt.readAt,
+                        "dd/M/yyyy, h:mm a",
+                        context,
+                      ),
                       _messageInfoStyle.readDateTextStyle,
                       _messageInfoStyle.readDateTextColor,
                     ),
@@ -491,7 +530,9 @@ class _CometChatMessageInformationState
                 child: Row(
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(right: _spacing.padding1 ?? 0),
+                      padding: EdgeInsetsDirectional.only(
+                        end: _spacing.padding1 ?? 0,
+                      ),
                       child: CometChatReceipt(
                         status: ReceiptStatus.delivered,
                         size: 16,
@@ -516,6 +557,7 @@ class _CometChatMessageInformationState
                       _convertTime(
                         messageReceipt.deliveredAt,
                         "dd/M/yyyy, h:mm a",
+                        context,
                       ),
                       _messageInfoStyle.deliveredDateTextStyle,
                       _messageInfoStyle.deliveredDateTextColor,
@@ -580,7 +622,11 @@ class _CometChatMessageInformationState
               const Spacer(),
               _buildTimeText(
                 messageReceipt.readAt != null
-                    ? _convertTime(messageReceipt.readAt, "dd/M/yyyy, h:mm a")
+                    ? _convertTime(
+                        messageReceipt.readAt,
+                        "dd/M/yyyy, h:mm a",
+                        context,
+                      )
                     : "----", // Placeholder indicator **Requirement: 9.3**
                 _messageInfoStyle.readDateTextStyle,
                 _messageInfoStyle.readDateTextColor,
@@ -601,6 +647,7 @@ class _CometChatMessageInformationState
                     ? _convertTime(
                         messageReceipt.deliveredAt,
                         "dd/M/yyyy, h:mm a",
+                        context,
                       )
                     : "----", // Placeholder indicator **Requirement: 9.3**
                 _messageInfoStyle.deliveredDateTextStyle,
@@ -633,7 +680,7 @@ class _CometChatMessageInformationState
             child: Row(
               children: [
                 const Padding(
-                  padding: EdgeInsets.only(right: 8.0),
+                  padding: EdgeInsetsDirectional.only(end: 8.0),
                   child: CircleAvatar(radius: 24, backgroundColor: Colors.grey),
                 ),
                 Expanded(
@@ -704,6 +751,9 @@ Future showMessageInformation({
   final List<CometChatTextFormatter>? textFormatters,
 }) {
   final colorPalette = CometChatThemeHelper.getColorPalette(context);
+  final openerDirection = CometChatLayoutDirection.values.byName(
+    CometChatLayoutDirectionScope.resolve(context).name,
+  );
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -712,14 +762,19 @@ Future showMessageInformation({
     useSafeArea: true,
     backgroundColor:
         messageInformationStyle?.backgroundColor ?? colorPalette.background1,
-    builder: (BuildContext context) {
-      return CometChatMessageInformation(
-        message: message,
-        title: title,
-        template: template,
-        messageInformationStyle: messageInformationStyle,
-        textFormatters: textFormatters,
-      );
-    },
+    builder: (_) => CometChatLayoutDirectionScope(
+      layoutDirection: openerDirection,
+      child: Builder(
+        builder: (BuildContext context) {
+          return CometChatMessageInformation(
+            message: message,
+            title: title,
+            template: template,
+            messageInformationStyle: messageInformationStyle,
+            textFormatters: textFormatters,
+          );
+        },
+      ),
+    ),
   );
 }

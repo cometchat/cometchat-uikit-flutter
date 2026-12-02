@@ -1,11 +1,14 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 import 'package:video_player/video_player.dart' as vp;
 
 import "../../../../clean_architecture.dart";
 import '../../../../../logging/cometchat_log.dart';
 import '../../../../core/utils/platform_utils/platform_file_utils.dart'
     as platform;
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 ///Gives Full screen video player for [CometChatVideoBubble]
 class VideoPlayer extends StatefulWidget {
@@ -118,6 +121,7 @@ class _VideoPlayerState extends State<VideoPlayer> {
               excludeFromSemantics: true,
               AssetConstants.back,
               package: UIConstants.packageName,
+              matchTextDirection: assetMirrorsInRtl(AssetConstants.back),
               color: widget.backIcon ?? const Color(0xff3399FF),
             ),
           ),
@@ -177,34 +181,45 @@ class _VideoPlayerState extends State<VideoPlayer> {
                   right: 0,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text(
-                          _formatDuration(_controller!.value.position),
-                          style: const TextStyle(color: Colors.white),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: vp.VideoProgressIndicator(
-                            _controller!,
-                            allowScrubbing: true,
-                            padding: const EdgeInsets.all(0),
-                            colors: vp.VideoProgressColors(
-                              playedColor:
-                                  widget.playedColor ?? Colors.transparent,
-                              backgroundColor:
-                                  widget.handleColor ?? Colors.transparent,
+                    // Position, progress bar and duration stay left to right
+                    // in every language (FL4.2, ENG-41278).
+                    child: CometChatLayoutDirectionScope(
+                      isMediaPlayer: true,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            kitDigits(
+                              context,
+                              _formatDuration(_controller!.value.position),
+                            ),
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: vp.VideoProgressIndicator(
+                              _controller!,
+                              allowScrubbing: true,
+                              padding: const EdgeInsets.all(0),
+                              colors: vp.VideoProgressColors(
+                                playedColor:
+                                    widget.playedColor ?? Colors.transparent,
+                                backgroundColor:
+                                    widget.handleColor ?? Colors.transparent,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          _formatDuration(_controller!.value.duration),
-                          style: const TextStyle(color: Colors.white),
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Text(
+                            kitDigits(
+                              context,
+                              _formatDuration(_controller!.value.duration),
+                            ),
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

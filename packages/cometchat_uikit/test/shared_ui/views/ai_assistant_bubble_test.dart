@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
+import '../../helpers/rtl_mirror.dart';
 
 const _card = <String, dynamic>{
   'version': '1.0',
@@ -102,7 +103,7 @@ void main() {
       await tester.pumpWidget(_host(const CometChatAIAssistantBubble()));
       await tester.pump();
 
-      expect(find.byIcon(Icons.content_copy_rounded), findsNothing);
+      expect(findIconGlyph(Icons.content_copy_rounded), findsNothing);
     });
 
     testWidgets('the copy button puts the content on the clipboard and '
@@ -123,7 +124,7 @@ void main() {
       );
       await tester.pump();
 
-      await tester.tap(find.byIcon(Icons.content_copy_rounded));
+      await tester.tap(findIconGlyph(Icons.content_copy_rounded));
       await tester.pump();
 
       expect(copied, hasLength(1));
@@ -255,7 +256,7 @@ void main() {
         tester.widget<GptMarkdown>(find.byType(GptMarkdown)).data,
         'block one',
       );
-      expect(find.byIcon(Icons.content_copy_rounded), findsNothing);
+      expect(findIconGlyph(Icons.content_copy_rounded), findsNothing);
     });
 
     testWidgets('an empty text element contributes no block', (tester) async {
@@ -339,7 +340,7 @@ void main() {
         tester.widget<GptMarkdown>(find.byType(GptMarkdown)).data,
         'fallback body',
       );
-      expect(find.byIcon(Icons.content_copy_rounded), findsOneWidget);
+      expect(findIconGlyph(Icons.content_copy_rounded), findsOneWidget);
     });
 
     testWidgets('a card element renders the card', (tester) async {

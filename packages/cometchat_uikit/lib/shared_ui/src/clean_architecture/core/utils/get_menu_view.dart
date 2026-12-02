@@ -38,7 +38,7 @@ class GetMenuView extends StatelessWidget {
           if (option.iconWidget != null ||
               (option.icon != null && option.icon!.isNotEmpty))
             Padding(
-              padding: EdgeInsets.only(right: spacing.padding2 ?? 0),
+              padding: EdgeInsetsDirectional.only(end: spacing.padding2 ?? 0),
               child:
                   option.iconWidget ??
                   Image.asset(

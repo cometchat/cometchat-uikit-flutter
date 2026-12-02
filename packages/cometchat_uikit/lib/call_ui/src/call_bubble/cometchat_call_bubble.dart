@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
 
 /// [CometChatCallBubble] is a widget that displays the call information and a button to join the call.
 ///
@@ -126,6 +127,7 @@ class CometChatCallBubble extends StatelessWidget {
                         Image.asset(
                           iconUrl ?? '',
                           package: UIConstants.packageName,
+                          matchTextDirection: assetMirrorsInRtl(iconUrl),
                           color: style.iconColor ?? colorPalette.primary,
                           height: 20,
                           width: 20,
@@ -133,7 +135,9 @@ class CometChatCallBubble extends StatelessWidget {
                   ),
                 Container(
                   width: 180,
-                  padding: EdgeInsets.only(left: spacing.padding2 ?? 0),
+                  padding: EdgeInsetsDirectional.only(
+                    start: spacing.padding2 ?? 0,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

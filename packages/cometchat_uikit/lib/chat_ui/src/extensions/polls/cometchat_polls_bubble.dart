@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 enum CometChatPollsBubbleType { result, poll }
 
@@ -149,8 +151,8 @@ class _CometChatPollsBubbleState extends State<CometChatPollsBubble> {
             Container(
               height: 20,
               width: 20,
-              margin: EdgeInsets.only(
-                right: spacing.margin2 ?? 0,
+              margin: EdgeInsetsDirectional.only(
+                end: spacing.margin2 ?? 0,
                 top: spacing.margin1 ?? 0,
               ),
               decoration: BoxDecoration(
@@ -213,6 +215,9 @@ class _CometChatPollsBubbleState extends State<CometChatPollsBubble> {
                         Flexible(
                           child: Text(
                             value,
+                            // Someone typed it: it reads in its own language's
+                            // direction, like a text message (FL3.1).
+                            textDirection: contentDirectionOr(context, value),
                             style: TextStyle(
                               color: widget.alignment == BubbleAlignment.right
                                   ? colorPalette.white
@@ -239,11 +244,11 @@ class _CometChatPollsBubbleState extends State<CometChatPollsBubble> {
                               ),
                             if (votes > 0)
                               Padding(
-                                padding: EdgeInsets.only(
-                                  left: spacing.padding2 ?? 0,
+                                padding: EdgeInsetsDirectional.only(
+                                  start: spacing.padding2 ?? 0,
                                 ),
                                 child: Text(
-                                  "$votes",
+                                  kitDigits(context, "$votes"),
                                   style: TextStyle(
                                     color:
                                         widget.alignment ==
@@ -386,8 +391,12 @@ class _CometChatPollsBubbleState extends State<CometChatPollsBubble> {
         children: [
           Padding(
             padding: EdgeInsets.only(bottom: spacing.padding4 ?? 0),
+            // Someone typed the question: it reads in its own language's
+            // direction, like a text message (FL3.1), so "Favorite color?"
+            // keeps its question mark at the end in an RTL chat.
             child: Text(
               widget.pollQuestion ?? '',
+              textDirection: contentDirectionOr(context, widget.pollQuestion),
               style: TextStyle(
                 fontSize: typography.heading4?.bold?.fontSize,
                 fontWeight: typography.heading4?.bold?.fontWeight,

@@ -57,6 +57,7 @@ class AudioWaveformPainter extends CustomPainter {
         ..style = PaintingStyle.fill;
 
       final rect = RRect.fromRectAndRadius(
+        // rtl-guard: ignore the waveform stays left to right in every language
         Rect.fromLTWH(left, top, effectiveBarWidth, barHeight),
         Radius.circular(borderRadius),
       );

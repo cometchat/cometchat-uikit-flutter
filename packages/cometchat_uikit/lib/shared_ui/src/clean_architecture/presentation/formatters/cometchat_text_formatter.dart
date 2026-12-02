@@ -218,6 +218,7 @@ abstract class CometChatTextFormatter implements Formatter {
                 element.start,
               ),
               onTap: lastElement.onTap,
+              isolated: lastElement.isolated,
             ),
           );
         }
@@ -249,6 +250,7 @@ abstract class CometChatTextFormatter implements Formatter {
             padding: element.padding ?? lastElement.padding,
             borderRadius: element.borderRadius ?? lastElement.borderRadius,
             border: element.border ?? lastElement.border,
+            isolated: element.isolated || lastElement.isolated,
           ),
         );
 
@@ -261,6 +263,7 @@ abstract class CometChatTextFormatter implements Formatter {
               style: lastElement.style,
               underlyingText: subUnderlyingText(overlapEnd, lastElement.end),
               onTap: lastElement.onTap,
+              isolated: lastElement.isolated,
             ),
           );
         }
@@ -278,6 +281,7 @@ abstract class CometChatTextFormatter implements Formatter {
               padding: element.padding,
               borderRadius: element.borderRadius,
               border: element.border,
+              isolated: element.isolated,
             ),
           );
         }

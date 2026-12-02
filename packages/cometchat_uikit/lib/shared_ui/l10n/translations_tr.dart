@@ -653,6 +653,15 @@ class TranslationsTr extends Translations {
 
   @override
   String get newMessages => 'yeni mesajlar';
+  @override
+  String get newLabel => 'Yeni';
+
+  @override
+  String get notificationFeedEmptyTitle => 'Henüz burada bir şey yok';
+
+  @override
+  String get notificationFeedEmptySubtitle =>
+      'Yeni etkinlikler olduğunda burada görünecek.';
 
   @override
   String get newMessage => 'yeni mesaj';

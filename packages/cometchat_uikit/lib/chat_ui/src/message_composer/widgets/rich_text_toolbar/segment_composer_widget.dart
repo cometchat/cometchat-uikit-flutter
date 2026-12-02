@@ -5,6 +5,8 @@ import '../../../../../../shared_ui/cometchat_uikit_shared.dart';
 import '../../../../../../shared_ui/src/rich_text_formatting/domain/entities/format_type.dart';
 import 'rich_text_editing_controller.dart';
 import 'segment_composer_controller.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
+import 'package:cometchat_chat_uikit/src/keyboard_direction.dart';
 
 // ════════════════════════════════════════════════════════════════════════════════
 // SEGMENT COMPOSER WIDGET
@@ -346,51 +348,70 @@ class _NormalSegmentWidgetState extends State<_NormalSegmentWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: widget.segment.controller,
-      focusNode: widget.segment.focusNode,
-      textCapitalization: TextCapitalization.sentences,
-      keyboardAppearance: CometChatThemeHelper.getBrightness(context),
-      cursorColor: widget.colorPalette.primary ?? Colors.blue,
-      scrollPhysics: const ClampingScrollPhysics(),
-      contentInsertionConfiguration: widget.onContentInserted != null
-          ? ContentInsertionConfiguration(
-              allowedMimeTypes: const [
-                'image/gif',
-                'image/png',
-                'image/jpeg',
-                'image/webp',
-              ],
-              onContentInserted: widget.onContentInserted!,
-            )
-          : null,
-      maxLines: null,
-      minLines: 1,
-      onChanged: widget.onChange,
-      onTap: _handleTap,
-      contextMenuBuilder: _buildContextMenu,
-      style:
-          widget.textStyle ??
-          TextStyle(
-            fontSize: widget.typography.body?.regular?.fontSize ?? 15,
-            color: widget.colorPalette.textPrimary,
-            height: 1.4,
-          ),
-      decoration: InputDecoration(
-        hintText: widget.placeholder,
-        hintStyle:
-            widget.placeholderStyle ??
-            TextStyle(
-              color: widget.colorPalette.textTertiary,
-              fontSize: widget.typography.body?.regular?.fontSize ?? 15,
+    // Direction and alignment follow the keyboard language on iOS, and
+    // elsewhere the first letter of the line the cursor is on, as Android's
+    // text field does; an empty line follows the screen (Phase 4, 16 Nov).
+    return ValueListenableBuilder<TextDirection?>(
+      valueListenable: KeyboardDirection.listenable,
+      builder: (context, keyboard, _) => ValueListenableBuilder<TextEditingValue>(
+        valueListenable: widget.segment.controller,
+        builder: (context, value, _) {
+          final direction =
+              keyboard ??
+              cursorLineDirection(value) ??
+              Directionality.of(context);
+          return TextFormField(
+            textDirection: direction,
+            textAlign: startAlignFor(direction),
+            controller: widget.segment.controller,
+            focusNode: widget.segment.focusNode,
+            textCapitalization: TextCapitalization.sentences,
+            keyboardAppearance: CometChatThemeHelper.getBrightness(context),
+            cursorColor: widget.colorPalette.primary ?? Colors.blue,
+            scrollPhysics: const ClampingScrollPhysics(),
+            contentInsertionConfiguration: widget.onContentInserted != null
+                ? ContentInsertionConfiguration(
+                    allowedMimeTypes: const [
+                      'image/gif',
+                      'image/png',
+                      'image/jpeg',
+                      'image/webp',
+                    ],
+                    onContentInserted: widget.onContentInserted!,
+                  )
+                : null,
+            maxLines: null,
+            minLines: 1,
+            onChanged: widget.onChange,
+            onTap: _handleTap,
+            contextMenuBuilder: _buildContextMenu,
+            style:
+                widget.textStyle ??
+                TextStyle(
+                  fontSize: widget.typography.body?.regular?.fontSize ?? 15,
+                  color: widget.colorPalette.textPrimary,
+                  height: 1.4,
+                ),
+            decoration: InputDecoration(
+              hintText: widget.placeholder,
+              // The placeholder reads in its own language's direction (FL3.1).
+              hintTextDirection: contentDirection(widget.placeholder),
+              hintStyle:
+                  widget.placeholderStyle ??
+                  TextStyle(
+                    color: widget.colorPalette.textTertiary,
+                    fontSize: widget.typography.body?.regular?.fontSize ?? 15,
+                  ),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(
+                vertical: widget.spacing.padding1 ?? 4,
+              ),
             ),
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
-        isDense: true,
-        contentPadding: EdgeInsets.symmetric(
-          vertical: widget.spacing.padding1 ?? 4,
-        ),
+          );
+        },
       ),
     );
   }
@@ -650,6 +671,8 @@ class _CodeSegmentWidgetState extends State<_CodeSegmentWidget> {
         border: Border.all(color: borderColor, width: 1),
       ),
       child: TextField(
+        // Code reads left to right in every language (FL3.1).
+        textDirection: TextDirection.ltr,
         controller: widget.segment.controller,
         focusNode: widget.segment.focusNode,
         maxLines: null,

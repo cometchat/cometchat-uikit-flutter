@@ -63,6 +63,7 @@ export 'src/services/cometchat_stream_callback.dart';
 
 // Export helpers (not duplicated in clean architecture)
 export 'src/cometchat_ui_kit/ui_kit_settings.dart';
+export 'src/layout_direction/cometchat_layout_direction.dart';
 export 'src/cometchat_ui_kit/cometchat_ui_kit_helper.dart';
 export 'src/cometchat_ui_kit/cometchat_ui_kit.dart';
 

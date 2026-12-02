@@ -149,9 +149,9 @@ class _JoinProtectedGroupScreenState extends State<JoinProtectedGroupScreen> {
                     image: widget.group.icon ?? '',
                   ),
                 ),
-                Positioned(
+                PositionedDirectional(
                   bottom: 12,
-                  right: 5,
+                  end: 5,
                   child: CometChatStatusIndicator(
                     style: CometChatStatusIndicatorStyle(
                       backgroundColor: _colorPalette.success,
@@ -274,7 +274,7 @@ class _JoinProtectedGroupScreenState extends State<JoinProtectedGroupScreen> {
         child: Row(
           children: [
             Padding(
-              padding: EdgeInsets.only(right: _spacing.padding1 ?? 2),
+              padding: EdgeInsetsDirectional.only(end: _spacing.padding1 ?? 2),
               child: Icon(Icons.error_outline,
                   color: _colorPalette.error, size: 16),
             ),

@@ -1,4 +1,6 @@
 import 'package:cometchat_sdk/cometchat_sdk.dart' as cc;
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../../../l10n/translations.dart';
@@ -1246,9 +1248,13 @@ class CometChatMentionsFormatter extends CometChatTextFormatter {
                   height: 16.18,
                 ),
                 Padding(
-                  padding: EdgeInsets.only(left: spacing.padding2 ?? 8),
+                  padding: EdgeInsetsDirectional.only(
+                    start: spacing.padding2 ?? 8,
+                  ),
                   child: Text(
                     Translations.of(context).mentionsMaxLimitHit,
+                    textDirection: kitTextDirection(context),
+                    textAlign: screenStartAlign(context),
                     style: TextStyle(
                       color: colorPalette.white,
                       fontSize: typography.button?.medium?.fontSize,
@@ -1596,6 +1602,9 @@ class CometChatMentionsFormatter extends CometChatTextFormatter {
       String underlyingText;
       bool isLoggedInUser = false;
       bool shouldCreateAttributedText = true;
+      // Only a resolved mention ("@name", "@all") is drawn sealed; an unknown
+      // uid stays the raw token, verbatim.
+      bool resolved = false;
 
       // Determine if this @all mention should be formatted
       // Always use a default ID of "all" if not configured
@@ -1610,6 +1619,7 @@ class CometChatMentionsFormatter extends CometChatTextFormatter {
         // localized one.
         final allLabel = mentionAllLabel ?? Translations.of(context).notifyAll;
         underlyingText = "@$allLabel";
+        resolved = true;
         // Style @all like logged-in user mention
         isLoggedInUser = true;
       } else if (mentionType == 'all') {
@@ -1625,6 +1635,7 @@ class CometChatMentionsFormatter extends CometChatTextFormatter {
         underlyingText = userIndex != -1
             ? "@${mentionedUsers[userIndex].name}"
             : match.group(0) ?? '';
+        resolved = userIndex != -1;
         isLoggedInUser =
             userIndex != -1 &&
             mentionedUsers[userIndex].uid == CometChatUIKit.loggedInUser?.uid;
@@ -1646,6 +1657,10 @@ class CometChatMentionsFormatter extends CometChatTextFormatter {
             start: start,
             end: end,
             underlyingText: underlyingText,
+            // Drawn in the name's own direction, so it reads "@name" in any
+            // line: "@Demo User 84" on the left of an English name, the "@"
+            // on the right of an Arabic one (RTL D-a, as native Android).
+            isolated: resolved,
             style: getMessageBubbleTextStyle(
               context,
               alignment,

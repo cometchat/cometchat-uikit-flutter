@@ -639,6 +639,14 @@ class TranslationsKo extends Translations {
 
   @override
   String get newMessages => '새 메시지';
+  @override
+  String get newLabel => '새 메시지';
+
+  @override
+  String get notificationFeedEmptyTitle => '아직 아무것도 없습니다';
+
+  @override
+  String get notificationFeedEmptySubtitle => '새 활동이 있으면 여기에 표시됩니다.';
 
   @override
   String get newMessage => '새 메시지';

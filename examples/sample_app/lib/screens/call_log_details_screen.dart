@@ -82,7 +82,11 @@ class _CallLogDetailsScreenState extends State<CallLogDetailsScreen> {
   static String _formatDate(int? epochSeconds) {
     if (epochSeconds == null) return '';
     final dt = DateTime.fromMillisecondsSinceEpoch(epochSeconds * 1000);
-    return DateFormat('d MMMM, h:mm a').format(dt);
+    // Sealed in its own direction (FSI…PDI) for display only: the UI Kit
+    // draws an app's customDateString as given, in the screen's direction,
+    // so in an RTL screen "16 November, 11:27 AM" would otherwise draw as
+    // "November, 11:27 AM 16".
+    return '\u2068${DateFormat('d MMMM, h:mm a').format(dt)}\u2069';
   }
 
   String _getCallType() =>
@@ -143,8 +147,8 @@ class _CallLogDetailsScreenState extends State<CallLogDetailsScreen> {
           Divider(color: _colorPalette.borderLight, height: 1),
           // User header
           Padding(
-            padding: EdgeInsets.only(
-              right: _spacing.padding4 ?? 16,
+            padding: EdgeInsetsDirectional.only(
+              end: _spacing.padding4 ?? 16,
               top: _spacing.padding5 ?? 20,
               bottom: _spacing.padding5 ?? 20,
             ),
@@ -233,7 +237,7 @@ class _CallLogDetailsScreenState extends State<CallLogDetailsScreen> {
         child: Row(
           children: [
             Padding(
-              padding: EdgeInsets.only(right: _spacing.padding3 ?? 0),
+              padding: EdgeInsetsDirectional.only(end: _spacing.padding3 ?? 0),
               child:
                   const CircleAvatar(radius: 24, backgroundColor: Colors.grey),
             ),
@@ -282,14 +286,14 @@ class _CallLogDetailsScreenState extends State<CallLogDetailsScreen> {
         minVerticalPadding: 0,
         minLeadingWidth: 0,
         minTileHeight: 0,
-        contentPadding: EdgeInsets.only(
+        contentPadding: EdgeInsetsDirectional.only(
           top: _spacing.padding3 ?? 12,
           bottom: _spacing.padding3 ?? 12,
-          left: _spacing.padding4 ?? 16,
-          right: _spacing.padding6 ?? 24,
+          start: _spacing.padding4 ?? 16,
+          end: _spacing.padding6 ?? 24,
         ),
         leading: Padding(
-          padding: EdgeInsets.only(right: _spacing.padding3 ?? 12),
+          padding: EdgeInsetsDirectional.only(end: _spacing.padding3 ?? 12),
           child: CallUtils.getCallIcon(
             context,
             widget.callLog,
@@ -665,7 +669,7 @@ class _HistoryTabState extends State<_HistoryTab> {
             vertical: spacing.padding3 ?? 12,
           ),
           leading: Padding(
-            padding: EdgeInsets.only(right: spacing.padding3 ?? 12),
+            padding: EdgeInsetsDirectional.only(end: spacing.padding3 ?? 12),
             child: CallUtils.getCallIcon(
               context,
               log,

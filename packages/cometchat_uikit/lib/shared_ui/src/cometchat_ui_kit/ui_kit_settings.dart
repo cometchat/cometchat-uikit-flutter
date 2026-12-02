@@ -46,6 +46,18 @@ class UIKitSettings {
   ///opt-in is the only control.
   final bool enableThreadSubscription;
 
+  ///[layoutDirection] the direction every UI Kit component lays out in,
+  ///unless a component sets its own. Defaults to
+  ///[CometChatLayoutDirection.auto], which follows the app's own direction,
+  ///so apps that don't set it see no change. Change it after init with
+  ///`CometChatUIKit.setLayoutDirection`, which applies to components
+  ///created afterwards.
+  ///
+  ///The UI Kit never changes the app's own direction or locale: with `rtl`
+  ///the kit's components are right to left and the app's screens stay as they
+  ///are. Language is a separate setting, made through the app's locale.
+  final CometChatLayoutDirection layoutDirection;
+
   final String? adminHost;
   final String? clientHost;
   final List<String>? roles;
@@ -67,6 +79,7 @@ class UIKitSettings {
       callingConfiguration = builder.callingConfiguration,
       callPushBridge = builder.callPushBridge,
       enableThreadSubscription = builder.enableThreadSubscription,
+      layoutDirection = builder.layoutDirection,
       adminHost = builder.adminHost,
       clientHost = builder.clientHost,
       roles = builder.roles,
@@ -99,6 +112,11 @@ class UIKitSettingsBuilder {
   ///[enableThreadSubscription] feature gate for the thread follow/unfollow
   ///surfaces. Defaults to false (both surfaces stay hidden).
   bool enableThreadSubscription = false;
+
+  ///[layoutDirection] the direction every UI Kit component lays out in:
+  ///`auto` (default, follow the app), `ltr` or `rtl`. See
+  ///[UIKitSettings.layoutDirection].
+  CometChatLayoutDirection layoutDirection = CometChatLayoutDirection.auto;
 
   String? adminHost;
   String? clientHost;

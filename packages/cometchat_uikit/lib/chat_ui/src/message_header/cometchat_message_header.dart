@@ -6,7 +6,11 @@ import '../../../shared_ui/src/clean_architecture/core/utils/thread_toast.dart';
 import '../../../shared_ui/src/offline/offline_presence.dart';
 import '../../../call_ui/src/call_buttons/cometchat_call_buttons.dart';
 import '../../../src/calling_configuration_resolver.dart';
-import 'package:intl/intl.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 /// [CometChatMessageHeader] is a widget which shows [user]/[group] details using [CometChatListItem]
 /// if its being shown for an [User] then the name of the user will be in the [CometChatListItem.title] of [CometChatListItem] and their online/offline status will be in the [subtitleView]
@@ -31,6 +35,7 @@ class CometChatMessageHeader extends StatefulWidget
     implements PreferredSizeWidget {
   const CometChatMessageHeader({
     super.key,
+    this.layoutDirection,
     this.backButton,
     this.messageHeaderStyle,
     this.group,
@@ -226,6 +231,13 @@ class CometChatMessageHeader extends StatefulWidget
   /// [chatHistoryIcon] provides chat history icon
   final IconData? chatHistoryIcon;
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   @override
   State<CometChatMessageHeader> createState() => _CometChatMessageHeaderState();
 
@@ -235,7 +247,11 @@ class CometChatMessageHeader extends StatefulWidget
   }
 }
 
-class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
+class _CometChatMessageHeaderState extends State<CometChatMessageHeader>
+    with LayoutDirectionOwner<CometChatMessageHeader> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   /// Whether the thread notification bell should render: a root message to
   /// act on ([CometChatMessageHeader.parentMessage]), visibility not turned
   /// off, and the thread-subscription feature gate on.
@@ -475,6 +491,15 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
 
   @override
   Widget build(BuildContext context) {
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
+
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     return BlocProvider.value(
       value: _bloc,
       child: SafeArea(
@@ -482,7 +507,8 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
           height: widget.height,
           width: _cachedWidth,
           padding:
-              widget.padding ?? EdgeInsets.only(left: spacing.padding4 ?? 0),
+              widget.padding ??
+              EdgeInsetsDirectional.only(start: spacing.padding4 ?? 0),
           decoration: BoxDecoration(
             color: headerStyle.backgroundColor ?? colorPalette.background1,
             border: headerStyle.border,
@@ -499,23 +525,29 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
               if (_showThreadBell && widget.listItemView != null)
                 Expanded(
                   child: Padding(
-                    padding: EdgeInsets.only(left: spacing.padding4 ?? 0),
+                    padding: EdgeInsetsDirectional.only(
+                      start: spacing.padding4 ?? 0,
+                    ),
                     child: _getBody(context),
                   ),
                 )
               else
                 Flexible(
                   child: Padding(
-                    padding: EdgeInsets.only(left: spacing.padding4 ?? 0),
+                    padding: EdgeInsetsDirectional.only(
+                      start: spacing.padding4 ?? 0,
+                    ),
                     child: _getBody(context),
                   ),
                 ),
               // A custom listItemView replaces the whole list item including
               // its tail, so the thread notification bell gets its trailing
-              // slot here in that case — pinned to the right edge.
+              // slot here in that case — pinned to the end edge.
               if (_showThreadBell && widget.listItemView != null)
                 Padding(
-                  padding: EdgeInsets.only(right: spacing.padding2 ?? 0),
+                  padding: EdgeInsetsDirectional.only(
+                    end: spacing.padding2 ?? 0,
+                  ),
                   child: _ThreadNotificationBell(
                     parentMessage: widget.parentMessage!,
                   ),
@@ -559,6 +591,7 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
                 AssetConstants.back,
                 excludeFromSemantics: true,
                 package: UIConstants.packageName,
+                matchTextDirection: assetMirrorsInRtl(AssetConstants.back),
                 color: style.backIconColor ?? colorPalette.iconPrimary,
               ),
         ),
@@ -618,10 +651,12 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
       text = cc.Translations.of(context).typing;
     } else {
       text =
-          "${state.typingUser?.name ?? ''}: ${cc.Translations.of(context).typing}";
+          "${isolatedAt(context, state.typingUser?.name ?? '')}: ${cc.Translations.of(context).typing}";
     }
     return Text(
       text,
+      textDirection: kitTextDirection(context),
+      textAlign: screenStartAlign(context),
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         fontSize: typography.caption1?.regular?.fontSize,
@@ -692,7 +727,10 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
       }
     } else {
       subtitle = Text(
-        '${state.memberCount} ${state.memberCount == 1 ? cc.Translations.of(context).member : cc.Translations.of(context).members}',
+        kitDigits(
+          context,
+          '${state.memberCount} ${state.memberCount == 1 ? cc.Translations.of(context).member : cc.Translations.of(context).members}',
+        ),
         style: subtitleStyle,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -855,8 +893,8 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
 
     if (tailWidgetList.isNotEmpty) {
       tailView = Padding(
-        padding: EdgeInsets.only(
-          left: spacing.padding3 ?? 0,
+        padding: EdgeInsetsDirectional.only(
+          start: spacing.padding3 ?? 0,
           top: spacing.padding2 ?? 0,
           bottom: spacing.padding2 ?? 0,
         ),
@@ -879,7 +917,7 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
         avatarHeight: widget.avatarHeight ?? 40,
         title: title,
         subtitleView: subtitleView,
-        titlePadding: EdgeInsets.only(left: spacing.padding2 ?? 0),
+        titlePadding: EdgeInsetsDirectional.only(start: spacing.padding2 ?? 0),
         avatarStyle: CometChatAvatarStyle(
           backgroundColor: widget.group != null
               ? headerStyle.groupIconBackgroundColor
@@ -962,7 +1000,7 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
               () {
                 FocusManager.instance.primaryFocus?.unfocus();
               },
-          padding: EdgeInsets.only(right: spacing.padding2 ?? 0),
+          padding: EdgeInsetsDirectional.only(end: spacing.padding2 ?? 0),
         ),
       if (!(widget.hideChatHistoryButton ?? false))
         _buildTightIconButton(
@@ -977,7 +1015,7 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
               () {
                 FocusManager.instance.primaryFocus?.unfocus();
               },
-          padding: EdgeInsets.only(right: spacing.padding4 ?? 0),
+          padding: EdgeInsetsDirectional.only(end: spacing.padding4 ?? 0),
         ),
     ];
   }
@@ -1065,11 +1103,11 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
       return widget.dateTimeFormatterCallback?.minute(
             date.millisecondsSinceEpoch,
           ) ??
-          "${cc.Translations.of(context).lastSeen} 1 ${cc.Translations.of(context).minuteAgo}";
+          "${cc.Translations.of(context).lastSeen} ${kitDigits(context, '1')} ${cc.Translations.of(context).minuteAgo}";
     } else {
       return CometChatUIKit.authenticationSettings?.dateTimeFormatterCallback
               ?.minute(date.millisecondsSinceEpoch) ??
-          "${cc.Translations.of(context).lastSeen} 1 ${cc.Translations.of(context).minuteAgo}";
+          "${cc.Translations.of(context).lastSeen} ${kitDigits(context, '1')} ${cc.Translations.of(context).minuteAgo}";
     }
   }
 
@@ -1084,11 +1122,11 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
             diffInMinutes,
             date.millisecondsSinceEpoch,
           ) ??
-          "${cc.Translations.of(context).lastSeen} ${difference.inMinutes} ${cc.Translations.of(context).minutesAgo}";
+          "${cc.Translations.of(context).lastSeen} ${kitDigits(context, '${difference.inMinutes}')} ${cc.Translations.of(context).minutesAgo}";
     } else {
       return CometChatUIKit.authenticationSettings?.dateTimeFormatterCallback
               ?.minutes(diffInMinutes, date.millisecondsSinceEpoch) ??
-          "${cc.Translations.of(context).lastSeen} ${difference.inMinutes} ${cc.Translations.of(context).minutesAgo}";
+          "${cc.Translations.of(context).lastSeen} ${kitDigits(context, '${difference.inMinutes}')} ${cc.Translations.of(context).minutesAgo}";
     }
   }
 
@@ -1098,11 +1136,11 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
       return widget.dateTimeFormatterCallback?.hour(
             date.millisecondsSinceEpoch,
           ) ??
-          "${cc.Translations.of(context).lastSeen} ${difference.inHours} ${cc.Translations.of(context).hourAgo}";
+          "${cc.Translations.of(context).lastSeen} ${kitDigits(context, '${difference.inHours}')} ${cc.Translations.of(context).hourAgo}";
     } else {
       return CometChatUIKit.authenticationSettings?.dateTimeFormatterCallback
               ?.hour(date.millisecondsSinceEpoch) ??
-          "${cc.Translations.of(context).lastSeen} ${difference.inHours} ${cc.Translations.of(context).hourAgo}";
+          "${cc.Translations.of(context).lastSeen} ${kitDigits(context, '${difference.inHours}')} ${cc.Translations.of(context).hourAgo}";
     }
   }
 
@@ -1121,11 +1159,11 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
             diffInHours,
             date.millisecondsSinceEpoch,
           ) ??
-          "${cc.Translations.of(context).lastSeen} ${difference.inHours} ${cc.Translations.of(context).hoursAgo}";
+          "${cc.Translations.of(context).lastSeen} ${kitDigits(context, '${difference.inHours}')} ${cc.Translations.of(context).hoursAgo}";
     } else {
       return CometChatUIKit.authenticationSettings?.dateTimeFormatterCallback
               ?.hours(diffInHours, date.millisecondsSinceEpoch) ??
-          "${cc.Translations.of(context).lastSeen} ${difference.inHours} ${cc.Translations.of(context).hoursAgo}";
+          "${cc.Translations.of(context).lastSeen} ${kitDigits(context, '${difference.inHours}')} ${cc.Translations.of(context).hoursAgo}";
     }
   }
 
@@ -1137,8 +1175,8 @@ class _CometChatMessageHeaderState extends State<CometChatMessageHeader> {
     final isSameYear = now.year == lastActiveAt.year;
 
     String datePattern = isSameYear ? 'dd MMM' : 'dd MMM yyyy';
-    String formattedDate = DateFormat(datePattern).format(lastActiveAt);
-    String formattedTime = DateFormat.jm().format(lastActiveAt);
+    String formattedDate = formatKitDate(context, datePattern, lastActiveAt);
+    String formattedTime = formatKitDate(context, 'jm', lastActiveAt);
 
     if (widget.dateTimeFormatterCallback?.otherDays(
           lastActiveAt.millisecondsSinceEpoch,

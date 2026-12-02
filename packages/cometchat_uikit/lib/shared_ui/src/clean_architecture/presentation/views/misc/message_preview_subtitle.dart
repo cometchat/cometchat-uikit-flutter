@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// The one-line message preview used by list surfaces that show messages out
 /// of their conversation — search results and saved messages.
@@ -67,20 +70,21 @@ class MessagePreviewSubtitle extends StatelessWidget {
     if (sender == null) return '';
     final loggedInUid = CometChatUIKit.loggedInUser?.uid;
     if (loggedInUid != null && sender.uid == loggedInUid) {
-      return '${Translations.of(context).you}:';
+      return '${isolatedAt(context, Translations.of(context).you)}:';
     }
     final name = sender.name.trim();
     if (name.isEmpty) return '';
-    return '${name.split(' ').first}:';
+    // The name keeps its own direction inside the line (FL3.1).
+    return '${isolatedAt(context, name.split(' ').first)}:';
   }
 
   /// Type glyph for a media message, or null for text/card.
-  static IconData? _iconFor(BaseMessage message) {
+  static IconData? _iconFor(BuildContext context, BaseMessage message) {
     switch (message.type) {
       case MessageTypeConstants.image:
         return Icons.image_outlined;
       case MessageTypeConstants.video:
-        return Icons.videocam_outlined;
+        return platformMirroredIcon(Icons.videocam_outlined, context);
       case MessageTypeConstants.file:
         return Icons.description_outlined;
       case MessageTypeConstants.audio:
@@ -91,6 +95,18 @@ class MessagePreviewSubtitle extends StatelessWidget {
   }
 
   /// Plain preview text for non-rich message types.
+  /// Whether the plain preview is a label the kit writes rather than text
+  /// someone typed (a caption, a card's text, or text the caller passes).
+  bool get _isKitLabel {
+    if (text != null || message is TextMessage) return false;
+    final m = message;
+    if (m is MediaMessage && (m.caption?.trim().isNotEmpty ?? false)) {
+      return false;
+    }
+    if (m is CardMessage && (m.getText()?.isNotEmpty ?? false)) return false;
+    return true;
+  }
+
   static String _textFor(BaseMessage message, BuildContext context) {
     if (message is MediaMessage) {
       return AttachmentUtils.previewSubtitleFor(message, context);
@@ -116,6 +132,8 @@ class MessagePreviewSubtitle extends StatelessWidget {
     for (final formatter in formatters) {
       if (formatter is CometChatMentionsFormatter) formatter.message = message;
     }
+    // The preview follows the screen's direction, as the design's
+    // conversation item does (Phase 4 decision D-c).
     return RichText(
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -145,30 +163,31 @@ class MessagePreviewSubtitle extends StatelessWidget {
     final effectivePrefix =
         prefix ??
         (showSenderPrefix &&
-                (prefixAllTypes || (rich == null && _iconFor(message) != null))
+                (prefixAllTypes ||
+                    (rich == null && _iconFor(context, message) != null))
             ? senderPrefixFor(message, context)
             : '');
-    final effectiveIcon = icon ?? _iconFor(message);
+    final effectiveIcon = icon ?? _iconFor(context, message);
 
     return Row(
       children: [
         if (showThreadIndicator && message.parentMessageId > 0)
           Padding(
-            padding: EdgeInsets.only(right: gap),
+            padding: EdgeInsetsDirectional.only(end: gap),
             child: Icon(
-              Icons.subdirectory_arrow_right,
+              threadArrowIconAt(context),
               size: 16,
               color: glyphColor,
             ),
           ),
         if (effectivePrefix.isNotEmpty)
           Padding(
-            padding: EdgeInsets.only(right: gap),
+            padding: EdgeInsetsDirectional.only(end: gap),
             child: Text(effectivePrefix, style: textStyle),
           ),
         if (effectiveIcon != null)
           Padding(
-            padding: EdgeInsets.only(right: gap),
+            padding: EdgeInsetsDirectional.only(end: gap),
             child: Icon(effectiveIcon, size: 16, color: glyphColor),
           ),
         Expanded(
@@ -179,6 +198,16 @@ class MessagePreviewSubtitle extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textStyle,
+                  // A label the kit writes ("3 Images", "Sticker") reads in
+                  // the kit language's direction, lined up with the screen's
+                  // start (decision D-d); a caption or a card's text follows
+                  // the screen's direction (D-c).
+                  textDirection: _isKitLabel
+                      ? textDirectionOfLocale(kitLocaleOf(context))
+                      : null,
+                  textAlign: _isKitLabel
+                      ? screenStartAlign(context)
+                      : TextAlign.start,
                 ),
         ),
       ],

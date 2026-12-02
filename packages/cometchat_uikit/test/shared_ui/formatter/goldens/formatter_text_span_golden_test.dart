@@ -32,7 +32,11 @@ const _callerStyle = TextStyle(
   letterSpacing: 1.5,
 );
 
-Widget _themed({required Brightness brightness, required Widget child}) {
+Widget _themed({
+  required Brightness brightness,
+  required Widget child,
+  TextDirection textDirection = TextDirection.ltr,
+}) {
   return MediaQuery(
     data: MediaQueryData(platformBrightness: brightness),
     child: Theme(
@@ -40,7 +44,7 @@ Widget _themed({required Brightness brightness, required Widget child}) {
           ? ThemeData.dark()
           : ThemeData.light(),
       child: Directionality(
-        textDirection: TextDirection.ltr,
+        textDirection: textDirection,
         child: Material(
           color: brightness == Brightness.dark
               ? const Color(0xFF1A1A1A)
@@ -112,34 +116,57 @@ void main() {
   );
 }
 
+/// Each golden is also rendered in Arabic, right to left, into
+/// `<fileName>_rtl.png` (FL5.1, ENG-41279).
+const _variants = [
+  ('', '', Locale('en'), TextDirection.ltr),
+  ('_rtl', ' (RTL, Arabic)', Locale('ar'), TextDirection.rtl),
+];
+
 void _golden(
   String fileName,
   String description, {
   required Widget light,
   required Widget dark,
 }) {
-  goldenTest(
-    description,
-    fileName: fileName,
-    builder: () => Localizations(
-      locale: const Locale('en'),
-      delegates: Translations.localizationsDelegates,
-      child: GoldenTestGroup(
-        scenarioConstraints: const BoxConstraints.tightFor(
-          width: 320,
-          height: 64,
+  for (final (suffix, label, locale, direction) in _variants) {
+    goldenTest(
+      '$description$label',
+      fileName: '$fileName$suffix',
+      builder: () => Localizations(
+        locale: locale,
+        delegates: Translations.localizationsDelegates,
+        // Arabic Localizations would also turn the frame around the scenarios
+        // right to left; keep it as in the LTR golden. Each scenario sets its
+        // own direction.
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: GoldenTestGroup(
+            scenarioConstraints: const BoxConstraints.tightFor(
+              width: 320,
+              height: 64,
+            ),
+            children: [
+              GoldenTestScenario(
+                name: 'light',
+                child: _themed(
+                  brightness: Brightness.light,
+                  child: light,
+                  textDirection: direction,
+                ),
+              ),
+              GoldenTestScenario(
+                name: 'dark',
+                child: _themed(
+                  brightness: Brightness.dark,
+                  child: dark,
+                  textDirection: direction,
+                ),
+              ),
+            ],
+          ),
         ),
-        children: [
-          GoldenTestScenario(
-            name: 'light',
-            child: _themed(brightness: Brightness.light, child: light),
-          ),
-          GoldenTestScenario(
-            name: 'dark',
-            child: _themed(brightness: Brightness.dark, child: dark),
-          ),
-        ],
       ),
-    ),
-  );
+    );
+  }
 }

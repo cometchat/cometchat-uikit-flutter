@@ -77,6 +77,8 @@ Future<void> _flush() => pumpEventQueue(times: 50);
 
 void main() {
   late _MockConversationsRepository repo;
+  // The kit still registers the chat SDK's CallListener (web ringing v1),
+  // and lib suppresses the same deprecation line by line.
   // ignore: deprecated_member_use
   late Map<String, CallListener> sdkCallListeners;
   late Map<String, IncomingCallListener> callsSdkListeners;

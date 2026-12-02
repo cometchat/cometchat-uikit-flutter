@@ -471,15 +471,17 @@ void main() {
       );
     });
 
-    testWidgets('on iOS the icon trails the title', (tester) async {
+    testWidgets('on iOS the icon also leads the title, next to it, as the '
+        "design's Context Menu does (ENG-57562)", (tester) async {
       await push(tester, [
         _item(MessageOptionConstants.copyMessage, 'Copy', icon: Icons.copy),
       ], platform: TargetPlatform.iOS);
 
-      expect(
-        tester.getCenter(find.byIcon(Icons.copy)).dx,
-        greaterThan(tester.getCenter(find.text('Copy')).dx),
-      );
+      final icon = tester.getRect(find.byIcon(Icons.copy));
+      final title = tester.getRect(find.text('Copy'));
+      expect(icon.center.dx, lessThan(title.center.dx));
+      // Next to the title, not at the far end of the row.
+      expect(title.left - icon.right, lessThan(24));
     });
 
     testWidgets('options with no home on the first page move behind "More"', (

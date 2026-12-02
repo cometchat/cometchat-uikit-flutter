@@ -4,6 +4,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../cometchat_calls_uikit.dart';
 import '../../../cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 /// [CometChatCallButtons] is a button widget with voice and video call icons.
 ///
@@ -19,6 +22,7 @@ import '../../../cometchat_chat_uikit.dart';
 class CometChatCallButtons extends StatefulWidget {
   const CometChatCallButtons({
     super.key,
+    this.layoutDirection,
     this.user,
     this.group,
     this.callButtonsStyle,
@@ -88,11 +92,22 @@ class CometChatCallButtons extends StatefulWidget {
   /// go.
   final CallButtonsBloc? callButtonsBloc;
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   @override
   State<CometChatCallButtons> createState() => _CometChatCallButtonsState();
 }
 
-class _CometChatCallButtonsState extends State<CometChatCallButtons> {
+class _CometChatCallButtonsState extends State<CometChatCallButtons>
+    with LayoutDirectionOwner<CometChatCallButtons> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   late CallButtonsBloc _callButtonsBloc;
   bool _isExternalBloc = false;
   bool _themeInitialized = false;
@@ -173,6 +188,15 @@ class _CometChatCallButtonsState extends State<CometChatCallButtons> {
 
   @override
   Widget build(BuildContext context) {
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
+
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     return Material(
       color: _colorPalette.transparent ?? Colors.transparent,
       child: BlocProvider.value(
@@ -252,6 +276,7 @@ class _CometChatCallButtonsState extends State<CometChatCallButtons> {
           widget.videoCallIcon ??
           SvgPicture.asset(
             SvgAssetConstants.videoCall,
+            matchTextDirection: assetMirrorsInRtl(SvgAssetConstants.videoCall),
             height: 24,
             width: 24,
             colorFilter: ColorFilter.mode(

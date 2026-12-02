@@ -135,7 +135,8 @@ void _previewGolden(
   required String fileName,
   required MessageComposerEvent Function() event,
 }) {
-  // One bloc per theme; both are driven before the picture is taken.
+  // One bloc per theme; both are driven before the picture is taken. The LTR
+  // and RTL goldens share this list, so only the open (current) ones are.
   final blocs = <MessageComposerBloc>[];
   lightDarkGolden(
     description,
@@ -146,7 +147,7 @@ void _previewGolden(
     builder: () =>
         CometChatMessageComposer(user: _peer, stateCallBack: blocs.add),
     interact: (tester) async {
-      for (final bloc in blocs) {
+      for (final bloc in blocs.where((b) => !b.isClosed)) {
         bloc.add(event());
       }
       await tester.pump();

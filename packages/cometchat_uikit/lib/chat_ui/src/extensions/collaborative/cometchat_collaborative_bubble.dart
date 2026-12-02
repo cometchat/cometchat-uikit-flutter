@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 ///[CometChatCollaborativeBubble] a widget that provides access to collaborative document
 ///where users can work on common document
@@ -193,18 +194,26 @@ class CometChatCollaborativeBubble extends StatelessWidget {
           GestureDetector(
             onTap: () {
               if (url != null) {
+                final openerDirection = CometChatLayoutDirection.values.byName(
+                  CometChatLayoutDirectionScope.resolve(context).name,
+                );
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => CometChatWebView(
-                      title:
-                          title ??
-                          Translations.of(context).collaborativeDocument,
-                      webViewUrl: url!,
-                      appBarColor: style.webViewAppBarColor,
-                      webViewStyle: WebViewStyle(
-                        backIconColor: style.webViewBackIconColor,
-                        titleStyle: style.webViewTitleStyle,
+                    builder: (_) => CometChatLayoutDirectionScope(
+                      layoutDirection: openerDirection,
+                      child: Builder(
+                        builder: (context) => CometChatWebView(
+                          title:
+                              title ??
+                              Translations.of(context).collaborativeDocument,
+                          webViewUrl: url!,
+                          appBarColor: style.webViewAppBarColor,
+                          webViewStyle: WebViewStyle(
+                            backIconColor: style.webViewBackIconColor,
+                            titleStyle: style.webViewTitleStyle,
+                          ),
+                        ),
                       ),
                     ),
                   ),

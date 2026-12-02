@@ -639,6 +639,14 @@ class TranslationsJa extends Translations {
 
   @override
   String get newMessages => '新しいメッセージ';
+  @override
+  String get newLabel => '新着';
+
+  @override
+  String get notificationFeedEmptyTitle => 'まだ何もありません';
+
+  @override
+  String get notificationFeedEmptySubtitle => '新しいアクティビティがあると、ここに表示されます。';
 
   @override
   String get newMessage => '新しいメッセージ';

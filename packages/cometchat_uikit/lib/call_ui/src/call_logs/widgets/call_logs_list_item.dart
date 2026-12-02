@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../cometchat_calls_uikit.dart';
 import '../../../../cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
 
 /// A widget that displays a single call log item in the list.
 ///
@@ -228,7 +229,7 @@ class CallLogsListItem extends StatelessWidget {
     return Row(
       children: [
         Padding(
-          padding: EdgeInsets.only(right: spacing.padding1 ?? 4),
+          padding: EdgeInsetsDirectional.only(end: spacing.padding1 ?? 4),
           child: CallUtils.getCallIcon(
             context,
             callLog,
@@ -273,7 +274,7 @@ class CallLogsListItem extends StatelessWidget {
 
     final IconData iconData = (callLog.type == CallTypeConstants.audioCall)
         ? Icons.call_outlined
-        : Icons.videocam_outlined;
+        : platformMirroredIcon(Icons.videocam_outlined, context);
 
     final Widget? icon = (callLog.type == CallTypeConstants.audioCall)
         ? audioCallIcon

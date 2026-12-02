@@ -37,6 +37,7 @@ import 'package:cometchat_sdk/src/domain/repositories/messages/message_repositor
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:network_image_mock/network_image_mock.dart';
+import '../../helpers/layout_direction_probe.dart';
 
 // ─── Sentinels ───────────────────────────────────────────────────────────────
 
@@ -617,10 +618,32 @@ void main() {
     expect(backend.savedFilter, isTrue);
     expect(find.text('Alice'), findsOneWidget);
     expect(find.text('Design Crew'), findsOneWidget);
+    // An English name in a left-to-right screen is drawn as it is, with no
+    // isolates: the same string as before 6.5.0.
     expect(find.text('Bob:'), findsOneWidget);
     expect(_previewSpanStyle(tester, _aliceText), isNotNull);
     expect(_previewSpanStyle(tester, _bobText), isNotNull);
     expect(_dates(tester), hasLength(2));
+  });
+
+  testWidgets('layoutDirection rtl lays the component out right to left', (
+    tester,
+  ) async {
+    _sizeView(tester);
+    await mockNetworkImagesFor(() async {
+      await tester.pumpWidget(
+        _host(
+          const CometChatSavedMessages(
+            layoutDirection: CometChatLayoutDirection.rtl,
+          ),
+        ),
+      );
+      await _settle(tester);
+    });
+    expect(
+      directionInside(tester, find.byType(CometChatSavedMessages)),
+      TextDirection.rtl,
+    );
   });
 
   group('CometChatSavedMessages prop matrix', () {

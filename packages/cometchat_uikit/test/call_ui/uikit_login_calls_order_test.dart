@@ -50,6 +50,8 @@ void main() {
   late List<String> log;
   late FakeChatAuthGateway chat;
   late FakeCallsSdkGateway calls;
+  // The kit still registers the chat SDK's CallListener (web ringing v1),
+  // and lib suppresses the same deprecation line by line.
   // ignore: deprecated_member_use
   late Map<String, CallListener> chatCallListeners;
   late Map<String, CometChatCallEventListener> savedBus;
@@ -72,6 +74,8 @@ void main() {
 
     savedBus = Map.of(CometChatCallEvents.callEventsListener);
     CometChatCallEvents.callEventsListener.clear();
+    // The kit still registers the chat SDK's CallListener (web ringing v1),
+    // and lib suppresses the same deprecation line by line.
     // ignore: deprecated_member_use
     chatCallListeners = <String, CallListener>{};
     CallsLifecycle.addChatCallListener = (id, listener) =>

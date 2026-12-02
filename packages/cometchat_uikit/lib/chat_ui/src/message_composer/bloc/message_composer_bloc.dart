@@ -727,6 +727,12 @@ class MessageComposerBloc
     SendCustomMessage event,
     Emitter<MessageComposerState> emit,
   ) async {
+    // A sticker is a chat message: it becomes the conversation's last message
+    // and counts as unread, as the v5 sticker extension sent it (ENG-58482).
+    // Without the flags the server leaves the preview on the previous message
+    // when the app's custom-message setting is off, while the list shows the
+    // sticker until the next launch.
+    final isSticker = event.type == ExtensionType.sticker;
     final customMessage = CustomMessage(
       receiverUid: state.receiverId,
       type: event.type,
@@ -737,6 +743,10 @@ class MessageComposerBloc
       muid: DateTime.now().microsecondsSinceEpoch.toString(),
       category: CometChatMessageCategory.custom,
       sentAt: DateTime.now(),
+      updateConversation: isSticker ? true : null,
+      metadata: isSticker
+          ? {UpdateSettingsConstant.incrementUnreadCount: true}
+          : null,
     );
 
     // Set quoted message fields if in reply mode

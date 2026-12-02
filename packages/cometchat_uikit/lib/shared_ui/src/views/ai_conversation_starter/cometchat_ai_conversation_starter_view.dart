@@ -124,7 +124,7 @@ class _CometChatAIConversationStarterViewState
                 return GestureDetector(
                   onTap: () => _onReplyTapped(_replies[index]),
                   child: Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: _spacing.padding5 ?? 0,

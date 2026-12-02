@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
 import '../../../../shared_ui/src/logging/cometchat_log.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/bubble_side.dart';
 import '../../../../shared_ui/src/offline/contract_ids.dart';
 import '../../../../shared_ui/src/offline/offline_send.dart'
     show kRetryMessageOptionId;
@@ -380,7 +382,9 @@ class _CometChatMessageActionOverlayState
     CometChatTypography typography,
     CometChatMessageActionOverlayStyle overlayStyle,
   ) {
-    final isLeftAligned = widget.bubbleAlignment == BubbleAlignment.left;
+    // The reactions row, the bubble copy and the options sit on the same
+    // side as the bubble in the list, in either direction (ENG-41363).
+    final side = bubbleSide(widget.bubbleAlignment);
     // Use the same padding as message bubble (spacing.padding4)
     final bubblePadding = spacing.padding4 ?? 16;
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -458,9 +462,7 @@ class _CometChatMessageActionOverlayState
                   !ModerationCheckUtil.instance
                       .isMessageDisapprovedFromModeration(widget.message))
                 Align(
-                  alignment: isLeftAligned
-                      ? Alignment.centerLeft
-                      : Alignment.centerRight,
+                  alignment: side,
                   child: _buildReactionsRow(
                     colorPalette,
                     spacing,
@@ -472,20 +474,13 @@ class _CometChatMessageActionOverlayState
               SizedBox(height: spacing.padding1 ?? 4),
 
               // Message bubble - constrained and scrollable for large messages
-              Align(
-                alignment: isLeftAligned
-                    ? Alignment.centerLeft
-                    : Alignment.centerRight,
-                child: displayBubble,
-              ),
+              Align(alignment: side, child: displayBubble),
 
               SizedBox(height: spacing.padding1 ?? 4),
 
               // Action options - aligned same side as bubble
               Align(
-                alignment: isLeftAligned
-                    ? Alignment.centerLeft
-                    : Alignment.centerRight,
+                alignment: side,
                 child: _buildOptionsContainer(
                   colorPalette,
                   spacing,
@@ -759,7 +754,6 @@ class _CometChatMessageActionOverlayState
     CometChatMessageActionOverlayStyle overlayStyle, {
     VoidCallback? onTapOverride,
   }) {
-    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
     final iconColor =
         overlayStyle.optionIconColor ??
         item.style?.iconColor ??
@@ -800,24 +794,17 @@ class _CometChatMessageActionOverlayState
             horizontal: spacing.padding4 ?? 16,
             vertical: spacing.padding3 != null ? spacing.padding3! + 2 : 14,
           ),
+          // The icon leads the title on every platform, as in the design's
+          // Context Menu: left of it in LTR, right of it in RTL. iOS used to
+          // put the icon at the far end, Apple-style (ENG-57562).
           child: Row(
-            children: isIOS
-                ? [
-                    // iOS: title left, icon right
-                    titleWidget,
-                    if (iconWidget != null) ...[
-                      SizedBox(width: spacing.padding3 ?? 12),
-                      iconWidget,
-                    ],
-                  ]
-                : [
-                    // Android: icon left, title right
-                    if (iconWidget != null) ...[
-                      iconWidget,
-                      SizedBox(width: spacing.padding3 ?? 12),
-                    ],
-                    titleWidget,
-                  ],
+            children: [
+              if (iconWidget != null) ...[
+                iconWidget,
+                SizedBox(width: spacing.padding3 ?? 12),
+              ],
+              titleWidget,
+            ],
           ),
         ),
       ),
@@ -842,7 +829,18 @@ Future<ActionItem?> showMessageActionOverlay({
   Widget? addReactionIcon,
   bool hideReactions = false,
   CometChatMessageActionOverlayStyle? style,
+  CometChatLayoutDirection? layoutDirection,
 }) {
+  // [layoutDirection] is the opening component's own setting. Its scope sits
+  // inside its build, below the State's [context], so without it a
+  // CometChatMessageList(layoutDirection: rtl) in an LTR app opened an LTR
+  // overlay.
+  final openerDirection = CometChatLayoutDirection.values.byName(
+    CometChatLayoutDirectionScope.resolve(
+      context,
+      layoutDirection: layoutDirection,
+    ).name,
+  );
   return Navigator.of(context).push<ActionItem>(
     PageRouteBuilder(
       opaque: false,
@@ -851,19 +849,22 @@ Future<ActionItem?> showMessageActionOverlay({
       transitionDuration: const Duration(milliseconds: 200),
       reverseTransitionDuration: const Duration(milliseconds: 150),
       pageBuilder: (context, animation, secondaryAnimation) {
-        return CometChatMessageActionOverlay(
-          message: message,
-          bubbleWidget: bubbleWidget,
-          actionItems: actionItems,
-          bubbleAlignment: bubbleAlignment,
-          heroTag: heroTag,
-          bubbleSize: bubbleSize,
-          favoriteReactions: favoriteReactions,
-          onReactionTap: onReactionTap,
-          onAddReactionTap: onAddReactionTap,
-          addReactionIcon: addReactionIcon,
-          hideReactions: hideReactions,
-          style: style,
+        return CometChatLayoutDirectionScope(
+          layoutDirection: openerDirection,
+          child: CometChatMessageActionOverlay(
+            message: message,
+            bubbleWidget: bubbleWidget,
+            actionItems: actionItems,
+            bubbleAlignment: bubbleAlignment,
+            heroTag: heroTag,
+            bubbleSize: bubbleSize,
+            favoriteReactions: favoriteReactions,
+            onReactionTap: onReactionTap,
+            onAddReactionTap: onAddReactionTap,
+            addReactionIcon: addReactionIcon,
+            hideReactions: hideReactions,
+            style: style,
+          ),
         );
       },
     ),

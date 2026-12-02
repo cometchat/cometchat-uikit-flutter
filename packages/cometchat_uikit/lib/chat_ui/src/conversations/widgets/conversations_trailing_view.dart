@@ -90,7 +90,7 @@ class ConversationsTrailingView extends StatelessWidget {
     }
 
     return Padding(
-      padding: EdgeInsets.only(left: spacing.padding2 ?? 0),
+      padding: EdgeInsetsDirectional.only(start: spacing.padding2 ?? 0),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -107,7 +107,9 @@ class ConversationsTrailingView extends StatelessWidget {
                 // placed it (a self pin or an admin/app_system pin).
                 if (conversation.pinnedBy != null)
                   Padding(
-                    padding: EdgeInsets.only(right: spacing.padding1 ?? 4),
+                    padding: EdgeInsetsDirectional.only(
+                      end: spacing.padding1 ?? 4,
+                    ),
                     child: Icon(
                       Icons.push_pin,
                       size: typography.caption1?.regular?.fontSize ?? 12,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../cometchat_uikit_shared.dart' show SnackBarConfiguration;
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 class SnackBarUtils {
   static void show(
@@ -7,6 +9,9 @@ class SnackBarUtils {
     BuildContext context, {
     SnackBarConfiguration? snackBarConfiguration,
   }) {
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(context).name,
+    );
     SnackBar snackBar = SnackBar(
       backgroundColor: snackBarConfiguration?.backgroundColor,
       elevation: snackBarConfiguration?.elevation,
@@ -20,7 +25,10 @@ class SnackBarUtils {
           : null,
       padding: snackBarConfiguration?.padding,
       duration: snackBarConfiguration?.duration ?? const Duration(seconds: 2),
-      content: Text(text, style: snackBarConfiguration?.contentTextStyle),
+      content: CometChatLayoutDirectionScope(
+        layoutDirection: openerDirection,
+        child: Text(text, style: snackBarConfiguration?.contentTextStyle),
+      ),
     );
 
     ScaffoldMessenger.of(context).showSnackBar(snackBar);

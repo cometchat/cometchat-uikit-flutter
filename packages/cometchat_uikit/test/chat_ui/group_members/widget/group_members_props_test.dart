@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
+import '../../../helpers/layout_direction_probe.dart';
 
 // ─── Fakes ───────────────────────────────────────────────────────────────────
 
@@ -92,6 +93,27 @@ void main() {
       }, _swallow);
 
       expect(find.byType(AppBar), findsNothing);
+    });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      await runZonedGuarded(() async {
+        await tester.pumpWidget(
+          _wrap(
+            CometChatGroupMembers(
+              group: FakeGroup(),
+              layoutDirection: CometChatLayoutDirection.rtl,
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+      }, _swallow);
+      expect(
+        directionInside(tester, find.byType(CometChatGroupMembers)),
+        TextDirection.rtl,
+      );
     });
 
     testWidgets('hideSearch removes the search field', (tester) async {

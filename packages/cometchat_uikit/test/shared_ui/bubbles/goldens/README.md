@@ -6,6 +6,10 @@ Visual regression tests for the message-content bubbles using
 `CometChatMessageBubble`, the way `CometChatMessageList` composes it, with
 light and dark side by side in one PNG.
 
+Each golden also has an Arabic, right-to-left twin, `<name>_rtl.png`, from
+the shared harness (`goldenLightDark`, FL5.1 ENG-41279): the same scenarios
+mirrored, so a sent bubble sits on the left. Pass `rtl: false` to opt out.
+
 ## Running
 
 ```bash

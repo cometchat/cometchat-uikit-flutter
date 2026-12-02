@@ -1,3 +1,35 @@
+# v6.5.0
+
+## New
+
+- Added right-to-left (RTL) support. Set the direction for the whole UI Kit with `UIKitSettingsBuilder.layoutDirection`, or change it after init with `CometChatUIKit.setLayoutDirection` (it applies to components created afterwards), using the new `CometChatLayoutDirection` enum (`auto`, `ltr`, `rtl`). The default, `auto`, follows the app's own direction, so an app with a right-to-left locale such as Arabic gets an RTL UI Kit with no code change, and a left-to-right app that doesn't set it keeps its layout, strings and icons. A few design updates show in every layout; they are listed under Enhancements. `CometChatUIKit.layoutDirection` returns the current setting. The UI Kit never changes the app's own direction or locale.
+- Added `layoutDirection` to every screen component, to give one component its own direction: `CometChatConversations`, `CometChatUsers`, `CometChatGroups`, `CometChatGroupMembers`, `CometChatMessageHeader`, `CometChatMessageList`, `CometChatMessageComposer`, `CometChatMessageInformation`, `CometChatThreadedHeader`, `CometChatPinnedMessages`, `CometChatSavedMessages`, `CometChatSearch`, `CometChatNotificationFeed`, `CometChatAIAssistantChatHistory`, `CometChatCallButtons`, `CometChatCallLogs`, `CometChatOutgoingCall` and `CometChatOngoingCall`. Popups and sheets a component opens follow its direction.
+- Added `AttributedText.isolated`, which draws a formatter's text in its own direction inside a line of the other direction. It applies in an RTL layout or a line with right-to-left letters; a left-to-right line in an LTR layout is drawn as before.
+- Added an optional `layoutDirection` to `showCometChatCreatePoll`, for a caller that opens the sheet from above its component, and an optional `textDirection` to `WidgetPositionUtil.getWidgetPosition`.
+- Added 3 strings to `Translations` and `CometChatLocalizations`, translated for every built-in language: `newLabel`, `notificationFeedEmptyTitle` and `notificationFeedEmptySubtitle`.
+
+## Enhancements
+
+- In RTL, layouts, paddings, alignments, swipes and slides mirror: sent messages sit on the left and received ones on the right, swipe-to-reply moves towards the end side, and the media viewer moves to the next item in the reading direction. The loading shimmer sweeps from the start side, and a group member's options menu opens on the row's end side.
+- Directional icons (back, forward, send, reply, call-direction arrows, thread arrow) flip in RTL on every platform. The video camera, copy, chat and sticker icons flip on Android and web only, and stay as drawn on Apple and desktop platforms. In LTR layouts every icon is the same `IconData` as before.
+- Audio and video players, including the voice recorder's play control, time and waveform, stay left to right in RTL.
+- Each message, caption, translation and AI answer reads in the direction of its own first letter, and so does the composer as you type. Code blocks stay left to right.
+- Dates, times, counts, durations and file sizes use the UI Kit's language, and Arabic-Indic digits when the UI Kit's language is Arabic. Text the UI Kit doesn't format, such as a file's extension ("MP3") or an emoji, keeps its own digits.
+- The UI Kit's own sentences (confirm dialogs, empty states, call screens, snack bars, typing indicators, chat-list preview labels and offline notices) read in the UI Kit language's direction, and names inside them keep their own direction. The invisible Unicode isolates that do this are added only in an RTL layout or around right-to-left text, so an LTR app with left-to-right names and dates gets the same strings as in 6.4.0.
+- The Arabic strings match the design.
+- `CometChatNotificationFeed`'s default header title and empty state are translated. `title` is now nullable; leaving it out shows the translated title.
+- Design updates that show in every layout, LTR included: the new-messages divider is a single line with a "New" label at its end; `CometChatNotificationFeed`'s default header title uses heading 1, as the other screens do (it was heading 3); on iOS the message action menu's icons sit next to their labels, at the start of each row, as on Android (they were at the end); and in Create Poll each option's drag handle sits at the start of its row (it was at the end). Long-press on an option row still reorders on Android and iOS.
+
+## Fixes
+
+- A sticker is the conversation's last message again in the conversation list, and counts as unread for the receiver.
+
+## Breaking Changes
+
+- Apps that `implements Translations` or `CometChatLocalizations` must add the 3 new strings listed under New. Apps that `extends` either type are unaffected, because the new strings have English defaults.
+- In RTL layouts on Android and web, the UI Kit draws the video camera and copy icons with `matchTextDirection`, so they no longer equal `Icons.videocam` or `Icons.content_copy`, and in RTL on every platform the thread arrow no longer equals `Icons.subdirectory_arrow_right`. LTR layouts are unchanged. RTL widget tests that find these icons with `find.byIcon` need to match on the code point instead.
+- In an RTL layout, or around right-to-left text, names and dates the UI Kit places in its own sentences carry invisible Unicode isolates (U+2066–U+2069). RTL widget tests that match such text exactly with `find.text` need to include them or use `find.textContaining`. LTR layouts are unchanged.
+
 # v6.4.0
 
 ## New

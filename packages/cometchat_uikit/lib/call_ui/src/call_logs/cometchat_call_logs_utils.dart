@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../shared_ui/src/logging/cometchat_log.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 class CallLogsUtils {
   // This will return the date separator title eg: Today, yesterday...
@@ -57,7 +59,13 @@ class CallLogsUtils {
         epochTimestampInSeconds * 1000,
       );
 
-      String formattedDate = DateFormat('d MMMM, h:mm a').format(dateTime);
+      // In the kit's language, kept in that language's direction (FL3.1).
+      final locale = kitLocaleOf(context);
+      String formattedDate = isolateInLocaleDirection(
+        formatDateIn(locale, 'd MMMM, h:mm a', dateTime),
+        locale,
+        screen: CometChatLayoutDirectionScope.resolve(context),
+      );
 
       return CometChatDate(
         date: dateTime,

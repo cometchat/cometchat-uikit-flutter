@@ -1,5 +1,7 @@
 import '../../../../../../cometchat_uikit_shared.dart';
 import 'package:flutter/material.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
 
 class CometChatTimeSlotSelector extends StatefulWidget {
   const CometChatTimeSlotSelector({
@@ -86,7 +88,11 @@ class _CometChatTimeSlotSelectorState extends State<CometChatTimeSlotSelector> {
   @override
   Widget build(BuildContext context) {
     return timeList.isEmpty
-        ? Text(Translations.of(context).timeSlotUnavailable)
+        ? Text(
+            Translations.of(context).timeSlotUnavailable,
+            textDirection: kitTextDirection(context),
+            textAlign: screenStartAlign(context),
+          )
         : SizedBox(
             child: getTimeSegment(
               itemCount:

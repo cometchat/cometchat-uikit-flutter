@@ -256,7 +256,10 @@ void main() {
       await tester.pump();
 
       expect(
-        tester.widget<Container>(_row('u1')).padding,
+        tester
+            .widget<Container>(_row('u1'))
+            .padding
+            ?.resolve(TextDirection.ltr),
         const EdgeInsets.fromLTRB(37, 5, 37, 5),
       );
     });

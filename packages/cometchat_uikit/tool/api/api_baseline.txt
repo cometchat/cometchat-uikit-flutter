@@ -11,19 +11,19 @@
 #  for what that obliges you to do.
 #
 #  package        : cometchat_chat_uikit
-#  version        : 6.4.0
+#  version        : 6.5.0
 #  dart sdk floor : 3.10.8
-#  api elements   : 21263
+#  api elements   : 21352
 #  deprecated     : 77
-#  entry points   : 729
+#  entry points   : 730
 #
 # --- entry points ------------------------------------------------------------
 #
 #  Declared barrels:
 #    106  cometchat_calls_uikit.dart
-#   1030  cometchat_chat_uikit.dart
+#   1031  cometchat_chat_uikit.dart
 #      1  cometchat_chat_uikit_web.dart
-#    521  shared_ui/cometchat_uikit_shared.dart
+#    522  shared_ui/cometchat_uikit_shared.dart
 #      3  shared_ui/l10n/cometchat_localize.dart
 #      3  shared_ui/l10n/translations.dart
 #      1  shared_ui/l10n/translations_ar.dart
@@ -45,7 +45,7 @@
 #      1  shared_ui/l10n/translations_tr.dart
 #      2  shared_ui/l10n/translations_zh.dart
 #
-#  …and 705 further file-level entry points. `lib/` has no top-level
+#  …and 706 further file-level entry points. `lib/` has no top-level
 #  `src/` directory, so pub treats every file under it as importable and the
 #  whole tree is public whether or not a barrel names it. Narrowing that is
 #  a breaking change, so it is tracked, not silently fixed.
@@ -109,7 +109,7 @@
 [ctor] AttachmentStageException.new(String message, [Object? cause]) : AttachmentStageException
 [ctor] AttachmentTile.new({required String fileId, required String name, required String mimeType, required int size, int loaded, AttachmentTileStatus status, String? thumbUrl, Attachment? attachment, int? durationMillis, String? errorMessage, bool notSaved}) : AttachmentTile
 [ctor] AttachmentTrayController.new({String? receiverId, String? receiverType}) : AttachmentTrayController
-[ctor] AttributedText.new({required int start, required int end, String? underlyingText, TextStyle? style, dynamic Function(String)? onTap, EdgeInsetsGeometry? padding, Color? backgroundColor, double? borderRadius, Border? border, bool isBlockElement}) : AttributedText
+[ctor] AttributedText.new({required int start, required int end, String? underlyingText, TextStyle? style, dynamic Function(String)? onTap, EdgeInsetsGeometry? padding, Color? backgroundColor, double? borderRadius, Border? border, bool isBlockElement, bool isolated}) : AttributedText
 [ctor] AudioBubbleConstants.new() : AudioBubbleConstants
 [ctor] AudioBubbleEvents.new({required int id, required AudioBubbleActions action}) : AudioBubbleEvents
 [ctor] AudioBubbleFactory.new({CometChatVoiceNoteBubbleStyle? style, Icon? playIcon, Icon? pauseIcon}) : AudioBubbleFactory
@@ -208,7 +208,7 @@
 [ctor] CollaborativeWhiteboardOptionStyle.new({Color? iconTint, TextStyle? titleStyle, Color? iconBackground, double? iconCornerRadius, Color? background, double? cornerRadius, CometChatAttachmentOptionSheetStyle? attachmentOptionSheetStyle}) : CollaborativeWhiteboardOptionStyle
 [ctor] CometChatAIAssistantBubble.new({Key? key, String? text, AIAssistantMessage? message, CometChatAIAssistantBubbleStyle? style, double? width, double? height, BubbleAlignment? alignment}) : CometChatAIAssistantBubble
 [ctor] CometChatAIAssistantBubbleStyle.new({TextStyle? textStyle, BoxBorder? border, BorderRadiusGeometry? borderRadius, Color? textColor, Color? backgroundColor, CometChatAvatarStyle? messageBubbleAvatarStyle, DecorationImage? messageBubbleBackgroundImage}) : CometChatAIAssistantBubbleStyle
-[ctor] CometChatAIAssistantChatHistory.new({Key? key, User? user, Group? group, MessagesRequestBuilder? messagesRequestBuilder, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, Widget Function(BuildContext)? loadingStateView, void Function(BaseMessage?)? onMessageClicked, void Function()? onNewChatButtonClicked, CometChatAIAssistantChatHistoryStyle? style, String Function(DateTime)? dateSeparatorPattern, DateTimeFormatterCallback? dateTimeFormatterCallback, String? emptyStateText, String? errorStateText, void Function()? onClose, Widget? backButton, String? errorStateSubtitleText, String? emptyStateSubtitleText, double? height, double? width, bool? hideStickyDate, bool? hideDateSeparator, AIAssistantChatHistoryBloc? aiAssistantChatHistoryBloc}) : CometChatAIAssistantChatHistory
+[ctor] CometChatAIAssistantChatHistory.new({Key? key, CometChatLayoutDirection? layoutDirection, User? user, Group? group, MessagesRequestBuilder? messagesRequestBuilder, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, Widget Function(BuildContext)? loadingStateView, void Function(BaseMessage?)? onMessageClicked, void Function()? onNewChatButtonClicked, CometChatAIAssistantChatHistoryStyle? style, String Function(DateTime)? dateSeparatorPattern, DateTimeFormatterCallback? dateTimeFormatterCallback, String? emptyStateText, String? errorStateText, void Function()? onClose, Widget? backButton, String? errorStateSubtitleText, String? emptyStateSubtitleText, double? height, double? width, bool? hideStickyDate, bool? hideDateSeparator, AIAssistantChatHistoryBloc? aiAssistantChatHistoryBloc}) : CometChatAIAssistantChatHistory
 [ctor] CometChatAIAssistantChatHistoryStyle.new({BoxBorder? border, BorderRadiusGeometry? borderRadius, Color? backgroundColor, TextStyle? emptyStateTextStyle, Color? emptyStateTextColor, TextStyle? emptyStateSubtitleStyle, Color? emptyStateSubtitleColor, TextStyle? errorStateTextStyle, Color? errorStateTextColor, TextStyle? errorStateSubtitleStyle, Color? errorStateSubtitleColor, CometChatDateStyle? dateSeparatorStyle, Color? newChatIconColor, TextStyle? newChatTitleStyle, Color? newChatTextColor, TextStyle? itemTextStyle, Color? itemTextColor, Color? headerBackgroundColor, TextStyle? headerTitleTextStyle, Color? headerTitleTextColor, Color? closeIconColor, Color? separatorColor, double? separatorHeight, CometChatConfirmDialogStyle? deleteChatHistoryDialogStyle}) : CometChatAIAssistantChatHistoryStyle
 [ctor] CometChatAIAssistantEvents.new() : CometChatAIAssistantEvents
 [ctor] CometChatAIConversationStarterStyle.new({TextStyle? itemTextStyle, Color? backgroundColor, TextStyle? emptyTextStyle, Color? emptyIconTint, Color? errorIconTint, TextStyle? errorTextStyle, Color? shadowColor, BoxBorder? border, BorderRadiusGeometry? borderRadius}) : CometChatAIConversationStarterStyle
@@ -240,10 +240,10 @@
 [ctor] CometChatBaseOptions.new({required String id, String? title, String? icon, String? packageName, TextStyle? titleStyle, Color? backgroundColor, Color? iconTint, Widget? iconWidget}) : CometChatBaseOptions
 [ctor] CometChatCallBubble.new({Key? key, Widget? icon, String? title, String? buttonText, dynamic Function(BuildContext)? onTap, CometChatCallBubbleStyle? style, BubbleAlignment? alignment, double? height, double? width, String? subtitle, String? iconUrl}) : CometChatCallBubble
 [ctor] CometChatCallBubbleStyle.new({TextStyle? titleStyle, TextStyle? subtitleStyle, TextStyle? buttonTextStyle, Color? buttonBackgroundColor, Color? iconColor, Color? backgroundColor, BoxBorder? border, BorderRadiusGeometry? borderRadius, Color? iconBackgroundColor, CometChatAvatarStyle? messageBubbleAvatarStyle, CometChatDateStyle? messageBubbleDateStyle, DecorationImage? messageBubbleBackgroundImage, CometChatMessageReceiptStyle? messageReceiptStyle, TextStyle? threadedMessageIndicatorTextStyle, TextStyle? senderNameTextStyle, Color? threadedMessageIndicatorIconColor, Color? dividerColor}) : CometChatCallBubbleStyle
-[ctor] CometChatCallButtons.new({Key? key, User? user, Group? group, CometChatCallButtonsStyle? callButtonsStyle, dynamic Function(Exception)? onError, bool? hideVideoCallButton, bool? hideVoiceCallButton, Widget? voiceCallIcon, Widget? videoCallIcon, CometChatOutgoingCallConfiguration? outgoingCallConfiguration, SessionSettingsBuilder Function(User?, Group?, bool?)? callSettingsBuilder, CallButtonsBloc? callButtonsBloc}) : CometChatCallButtons
+[ctor] CometChatCallButtons.new({Key? key, CometChatLayoutDirection? layoutDirection, User? user, Group? group, CometChatCallButtonsStyle? callButtonsStyle, dynamic Function(Exception)? onError, bool? hideVideoCallButton, bool? hideVoiceCallButton, Widget? voiceCallIcon, Widget? videoCallIcon, CometChatOutgoingCallConfiguration? outgoingCallConfiguration, SessionSettingsBuilder Function(User?, Group?, bool?)? callSettingsBuilder, CallButtonsBloc? callButtonsBloc}) : CometChatCallButtons
 [ctor] CometChatCallButtonsStyle.new({Color? voiceCallIconColor, Color? videoCallIconColor, Color? voiceCallButtonColor, Color? videoCallButtonColor, BorderSide? voiceCallButtonBorder, BorderSide? videoCallButtonBorder, BorderRadiusGeometry? voiceCallButtonBorderRadius, BorderRadiusGeometry? videoCallButtonBorderRadius}) : CometChatCallButtonsStyle
 [ctor] CometChatCallEvents.new() : CometChatCallEvents
-[ctor] CometChatCallLogs.new({Key? key, Widget? Function(CallLog, BuildContext)? listItemView, Widget? Function(CallLog, BuildContext)? subTitleView, Widget? backButton, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, Widget Function(BuildContext)? loadingStateView, dynamic Function(CallLog)? onItemClick, dynamic Function(Exception)? onError, void Function()? onBack, dynamic Function(BuildContext, CallLog)? trailingView, CallLogsBuilderProtocol? callLogsBuilderProtocol, String? datePattern, String? dateSeparatorPattern, CometChatCallLogsStyle? callLogsStyle, CallLogRequestBuilder? callLogsRequestBuilder, CometChatOutgoingCallConfiguration? outgoingCallConfiguration, Widget? audioCallIcon, Widget? videoCallIcon, Widget? incomingCallIcon, Widget? outgoingCallIcon, Widget? missedCallIcon, bool? hideAppbar, List<Widget>? appBarOptions, dynamic Function(CallLog)? onCallLogIconClicked, dynamic Function(CallLog)? onItemLongPress, List<CometChatOption>? Function(CallLog, CallLogsBloc, BuildContext)? addOptions, List<CometChatOption>? Function(CallLog, CallLogsBloc, BuildContext)? setOptions, void Function()? onEmpty, dynamic Function(List<CallLog>)? onLoad, Widget? Function(BuildContext, CallLog)? leadingStateView, Widget? Function(BuildContext, CallLog)? titleView, bool? showBackButton, CallLogsBloc? callLogsBloc}) : CometChatCallLogs
+[ctor] CometChatCallLogs.new({Key? key, CometChatLayoutDirection? layoutDirection, Widget? Function(CallLog, BuildContext)? listItemView, Widget? Function(CallLog, BuildContext)? subTitleView, Widget? backButton, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, Widget Function(BuildContext)? loadingStateView, dynamic Function(CallLog)? onItemClick, dynamic Function(Exception)? onError, void Function()? onBack, dynamic Function(BuildContext, CallLog)? trailingView, CallLogsBuilderProtocol? callLogsBuilderProtocol, String? datePattern, String? dateSeparatorPattern, CometChatCallLogsStyle? callLogsStyle, CallLogRequestBuilder? callLogsRequestBuilder, CometChatOutgoingCallConfiguration? outgoingCallConfiguration, Widget? audioCallIcon, Widget? videoCallIcon, Widget? incomingCallIcon, Widget? outgoingCallIcon, Widget? missedCallIcon, bool? hideAppbar, List<Widget>? appBarOptions, dynamic Function(CallLog)? onCallLogIconClicked, dynamic Function(CallLog)? onItemLongPress, List<CometChatOption>? Function(CallLog, CallLogsBloc, BuildContext)? addOptions, List<CometChatOption>? Function(CallLog, CallLogsBloc, BuildContext)? setOptions, void Function()? onEmpty, dynamic Function(List<CallLog>)? onLoad, Widget? Function(BuildContext, CallLog)? leadingStateView, Widget? Function(BuildContext, CallLog)? titleView, bool? showBackButton, CallLogsBloc? callLogsBloc}) : CometChatCallLogs
 [ctor] CometChatCallLogsStyle.new({Color? backgroundColor, Border? border, BorderRadiusGeometry? borderRadius, Color? backIconColor, TextStyle? titleTextStyle, Color? titleTextColor, TextStyle? emptyStateTextStyle, Color? emptyStateTextColor, TextStyle? errorStateTextStyle, Color? errorStateTextColor, TextStyle? emptyStateSubTitleTextStyle, Color? emptyStateSubTitleTextColor, TextStyle? errorStateSubTitleTextStyle, Color? errorStateSubTitleTextColor, TextStyle? itemTitleTextStyle, Color? itemTitleTextColor, Color? separatorColor, double? separatorHeight, CometChatAvatarStyle? avatarStyle, CometChatDateStyle? dateStyle, Color? retryButtonBackgroundColor, BorderSide? retryButtonBorder, BorderRadiusGeometry? retryButtonBorderRadius, Color? retryButtonTextColor, TextStyle? retryButtonTextStyle, Color? incomingCallIconColor, Color? outgoingCallIconColor, Color? missedCallIconColor, Color? audioCallIconColor, Color? videoCallIconColor}) : CometChatCallLogsStyle
 [ctor] CometChatCallPushBridge.new() : CometChatCallPushBridge
 [ctor] CometChatCard.new({Key? key, String? title, Widget? subtitleView, CardStyle? cardStyle, String? avatarName, String? avatarUrl, Widget? bottomView, double? avatarWidth, double? avatarHeight, EdgeInsetsGeometry? avatarPadding, EdgeInsetsGeometry? avatarMargin, EdgeInsetsGeometry? titlePadding, Widget? avatarView, Widget? titleView}) : CometChatCard
@@ -260,7 +260,7 @@
 [ctor] CometChatConversationListItem.new({Key? key, required Conversation conversation, required dynamic Function(Conversation) onItemClick, dynamic Function(Conversation)? onItemLongClick, void Function()? onSelectionToggle, bool isSelected, SelectionMode selectionMode, bool hideUserStatus, bool hideGroupType, bool hideReceipts, bool hideThreadIndicator, List<TypingIndicator> typingIndicators, bool hideSeparator, List<CometChatTextFormatter>? textFormatters, DateTimeFormatterCallback? dateTimeFormatterCallback, CometChatConversationListItemStyle? style, ListItemStyle? listItemStyle, CometChatAvatarStyle? avatarStyle, CometChatStatusIndicatorStyle? statusIndicatorStyle, CometChatMessageReceiptStyle? receiptStyle, CometChatDateStyle? dateStyle, CometChatBadgeStyle? badgeStyle, CometChatTypingIndicatorStyle? typingIndicatorStyle, double? avatarHeight, double? avatarWidth, EdgeInsetsGeometry? avatarPadding, EdgeInsetsGeometry? avatarMargin, double? statusIndicatorHeight, double? statusIndicatorWidth, BorderRadiusGeometry? statusIndicatorBorderRadius, String Function(Conversation)? datePattern, EdgeInsets? datePadding, double? dateHeight, double? dateWidth, bool? dateBackgroundIsTransparent, EdgeInsetsGeometry? badgePadding, double? badgeWidth, double? badgeHeight, String? typingIndicatorText, Widget? Function(Conversation, TypingIndicator?)? leadingView, Widget? Function(Conversation, TypingIndicator?)? titleView, Widget? Function(Conversation, TypingIndicator?)? subtitleView, Widget? Function(Conversation, TypingIndicator?)? trailingView, CometChatColorPalette? colorPalette, CometChatSpacing? spacing, CometChatTypography? typography, Widget? privateGroupIcon, Widget? protectedGroupIcon, Color? privateGroupIconBackground, Color? protectedGroupIconBackground, Widget? readIcon, Widget? deliveredIcon, Widget? sentIcon}) : CometChatConversationListItem
 [ctor] CometChatConversationListItemStyle.fromTheme(BuildContext context, {CometChatColorPalette? colorPalette, CometChatTypography? typography, CometChatSpacing? spacing}) : CometChatConversationListItemStyle
 [ctor] CometChatConversationListItemStyle.new({Color? backgroundColor, Color? selectedBackgroundColor, Color? titleTextColor, TextStyle? titleTextStyle, Color? subtitleTextColor, TextStyle? subtitleTextStyle, Color? messageTypeIconTint, double? checkBoxStrokeWidth, BorderRadius? checkBoxBorderRadius, Color? checkBoxStrokeColor, Color? checkBoxBackgroundColor, Color? checkBoxCheckedBackgroundColor, Color? checkBoxSelectIconTint, CometChatAvatarStyle? avatarStyle, CometChatStatusIndicatorStyle? statusIndicatorStyle, CometChatDateStyle? dateStyle, CometChatBadgeStyle? badgeStyle, CometChatMessageReceiptStyle? receiptStyle, CometChatTypingIndicatorStyle? typingIndicatorStyle, Color? privateGroupIconBackground, Color? protectedGroupIconBackground, Widget? checkBoxSelectIcon, Color? separatorColor, double? separatorHeight}) : CometChatConversationListItemStyle
-[ctor] CometChatConversations.new({Key? key, ConversationsBuilderProtocol? conversationsProtocol, Widget? Function(BuildContext, Conversation)? subtitleView, Widget Function(Conversation)? listItemView, CometChatConversationsStyle conversationsStyle, ScrollController? scrollController, Widget? backButton, bool showBackButton, SelectionMode? selectionMode, dynamic Function(List<Conversation>?)? onSelection, String? title, ConversationsRequestBuilder? conversationsRequestBuilder, bool? hideError, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, Widget? Function(Conversation)? trailingView, List<Widget>? appBarOptions, bool? usersStatusVisibility, bool? receiptsVisibility, Widget? protectedGroupIcon, Widget? privateGroupIcon, Widget? readIcon, Widget? deliveredIcon, Widget? sentIcon, ActivateSelection? activateSelection, String Function(Conversation)? datePattern, String? typingIndicatorText, void Function()? onBack, dynamic Function(Conversation)? onItemTap, dynamic Function(Conversation)? onItemLongPress, bool? hideAppbar, List<CometChatTextFormatter>? textFormatters, String? mentionAllLabel, String? mentionAllLabelId, EdgeInsets? datePadding, double? dateHeight, bool? dateBackgroundIsTransparent, double? dateWidth, double? badgeWidth, double? badgeHeight, EdgeInsetsGeometry? badgePadding, double? statusIndicatorWidth, double? statusIndicatorHeight, BorderRadiusGeometry? statusIndicatorBorderRadius, EdgeInsetsGeometry? avatarMargin, EdgeInsetsGeometry? avatarPadding, double? avatarWidth, double? avatarHeight, bool? deleteConversationOptionVisibility, bool? pinConversationOptionVisibility, bool? groupTypeVisibility, List<CometChatOption>? Function(Conversation, ConversationsBloc, BuildContext)? setOptions, List<CometChatOption>? Function(Conversation, ConversationsBloc, BuildContext)? addOptions, Widget Function(BuildContext)? loadingStateView, Widget? Function(BuildContext, Conversation)? leadingView, Widget? Function(BuildContext, Conversation)? titleView, dynamic Function(List<Conversation>)? onLoad, void Function()? onEmpty, dynamic Function(Exception)? onError, String? customSoundForMessages, bool? disableSoundForMessages, Widget? submitIcon, DateTimeFormatterCallback? dateTimeFormatterCallback, ConversationsBloc? conversationsBloc, RouteObserver<ModalRoute<void>>? routeObserver, bool? hideSearch, bool searchReadOnly, void Function()? onSearchTap, Widget? searchBoxIcon, EdgeInsetsGeometry? searchPadding, EdgeInsetsGeometry? searchContentPadding, ListItemStyle? listItemStyle, String? controllerTag, bool hideOfflineNotices}) : CometChatConversations
+[ctor] CometChatConversations.new({Key? key, CometChatLayoutDirection? layoutDirection, ConversationsBuilderProtocol? conversationsProtocol, Widget? Function(BuildContext, Conversation)? subtitleView, Widget Function(Conversation)? listItemView, CometChatConversationsStyle conversationsStyle, ScrollController? scrollController, Widget? backButton, bool showBackButton, SelectionMode? selectionMode, dynamic Function(List<Conversation>?)? onSelection, String? title, ConversationsRequestBuilder? conversationsRequestBuilder, bool? hideError, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, Widget? Function(Conversation)? trailingView, List<Widget>? appBarOptions, bool? usersStatusVisibility, bool? receiptsVisibility, Widget? protectedGroupIcon, Widget? privateGroupIcon, Widget? readIcon, Widget? deliveredIcon, Widget? sentIcon, ActivateSelection? activateSelection, String Function(Conversation)? datePattern, String? typingIndicatorText, void Function()? onBack, dynamic Function(Conversation)? onItemTap, dynamic Function(Conversation)? onItemLongPress, bool? hideAppbar, List<CometChatTextFormatter>? textFormatters, String? mentionAllLabel, String? mentionAllLabelId, EdgeInsets? datePadding, double? dateHeight, bool? dateBackgroundIsTransparent, double? dateWidth, double? badgeWidth, double? badgeHeight, EdgeInsetsGeometry? badgePadding, double? statusIndicatorWidth, double? statusIndicatorHeight, BorderRadiusGeometry? statusIndicatorBorderRadius, EdgeInsetsGeometry? avatarMargin, EdgeInsetsGeometry? avatarPadding, double? avatarWidth, double? avatarHeight, bool? deleteConversationOptionVisibility, bool? pinConversationOptionVisibility, bool? groupTypeVisibility, List<CometChatOption>? Function(Conversation, ConversationsBloc, BuildContext)? setOptions, List<CometChatOption>? Function(Conversation, ConversationsBloc, BuildContext)? addOptions, Widget Function(BuildContext)? loadingStateView, Widget? Function(BuildContext, Conversation)? leadingView, Widget? Function(BuildContext, Conversation)? titleView, dynamic Function(List<Conversation>)? onLoad, void Function()? onEmpty, dynamic Function(Exception)? onError, String? customSoundForMessages, bool? disableSoundForMessages, Widget? submitIcon, DateTimeFormatterCallback? dateTimeFormatterCallback, ConversationsBloc? conversationsBloc, RouteObserver<ModalRoute<void>>? routeObserver, bool? hideSearch, bool searchReadOnly, void Function()? onSearchTap, Widget? searchBoxIcon, EdgeInsetsGeometry? searchPadding, EdgeInsetsGeometry? searchContentPadding, ListItemStyle? listItemStyle, String? controllerTag, bool hideOfflineNotices}) : CometChatConversations
 [ctor] CometChatConversationsStyle.new({Color? backgroundColor, Border? border, BorderRadiusGeometry? borderRadius, Color? backIconColor, TextStyle? titleTextStyle, Color? titleTextColor, TextStyle? emptyStateTextStyle, Color? emptyStateTextColor, TextStyle? errorStateTextStyle, Color? errorStateTextColor, TextStyle? emptyStateSubTitleTextStyle, Color? emptyStateSubTitleTextColor, TextStyle? errorStateSubTitleTextStyle, Color? errorStateSubTitleTextColor, TextStyle? itemTitleTextStyle, Color? itemTitleTextColor, TextStyle? itemSubtitleTextStyle, Color? itemSubtitleTextColor, Color? messageTypeIconColor, Color? separatorColor, double? separatorHeight, CometChatTypingIndicatorStyle? typingIndicatorStyle, CometChatAvatarStyle? avatarStyle, CometChatStatusIndicatorStyle? statusIndicatorStyle, CometChatBadgeStyle? badgeStyle, CometChatMessageReceiptStyle? receiptStyle, CometChatMentionsStyle? mentionsStyle, CometChatDateStyle? dateStyle, CometChatConfirmDialogStyle? deleteConversationDialogStyle, Color? privateGroupIconBackground, Color? protectedGroupIconBackground, Color? checkBoxBackgroundColor, BorderSide? checkBoxBorder, BorderRadiusGeometry? checkBoxBorderRadius, Color? checkBoxCheckedBackgroundColor, Color? listItemSelectedBackgroundColor, Color? checkboxSelectedIconColor, Color? submitIconColor, Color? searchIconColor, Color? searchBackgroundColor, BorderSide? searchBorder, BorderRadius? searchBorderRadius, TextStyle? searchPlaceHolderTextStyle, Color? searchPlaceHolderTextColor, CometChatConversationListItemStyle? itemStyle}) : CometChatConversationsStyle
 [ctor] CometChatCreatePoll.new({Key? key, String? title, String? user, String? group, BaseMessage? quotedMessage, Group? groupObject, User? userObject, int defaultAnswers}) : CometChatCreatePoll
 [ctor] CometChatDate.new({Key? key, DateTime? date, DateTimePattern? pattern, CometChatDateStyle style, String? customDateString, double? height, EdgeInsetsGeometry? padding, double? width, bool? isTransparentBackground, DateTimeFormatterCallback? dateTimeFormatterCallback}) : CometChatDate
@@ -283,11 +283,11 @@
 [ctor] CometChatGroupListItemStyle.fromTheme(BuildContext context) : CometChatGroupListItemStyle
 [ctor] CometChatGroupListItemStyle.new({Color? backgroundColor, Color? selectedBackgroundColor, TextStyle? titleTextStyle, Color? titleTextColor, TextStyle? subtitleTextStyle, Color? subtitleTextColor, CometChatAvatarStyle? avatarStyle, CometChatStatusIndicatorStyle? statusIndicatorStyle, Color? checkBoxBackgroundColor, Color? checkBoxCheckedBackgroundColor, BorderRadius? checkBoxBorderRadius, Color? checkBoxStrokeColor, double? checkBoxStrokeWidth, Color? checkBoxCheckColor, Color? privateGroupIconBackground, Color? protectedGroupIconBackground}) : CometChatGroupListItemStyle
 [ctor] CometChatGroupMemberOption.new({dynamic Function(Group, GroupMember, CometChatGroupMembersControllerProtocol)? onClick, required String id, String? title, String? icon, String? packageName, Color? backgroundColor, TextStyle? titleStyle, Widget? iconWidget}) : CometChatGroupMemberOption
-[ctor] CometChatGroupMembers.new({Key? key, GroupMembersBuilderProtocol? groupMembersProtocol, Widget? Function(BuildContext, GroupMember)? subtitleView, bool? hideSeparator, Widget Function(GroupMember)? listItemView, CometChatGroupMembersStyle? style, ScrollController? controller, String? searchPlaceholder, Widget? backButton, bool showBackButton, Widget? searchBoxIcon, bool hideSearch, SelectionMode? selectionMode, dynamic Function(List<GroupMember>?)? onSelection, dynamic Function(CometChatGroupMembersController)? stateCallBack, GroupMembersRequestBuilder? groupMembersRequestBuilder, bool? hideError, Widget Function(BuildContext)? loadingStateView, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, List<Widget>? appBarOptions, List<CometChatOption>? Function(Group, GroupMember, CometChatGroupMembersController, BuildContext)? options, required Group group, dynamic Function(BuildContext, GroupMember)? trailingView, Widget? selectIcon, Widget? submitIcon, dynamic Function(Exception)? onError, void Function()? onBack, dynamic Function(GroupMember)? onItemTap, dynamic Function(GroupMember)? onItemLongPress, ActivateSelection? activateSelection, double? height, double? width, String? controllerTag, bool? hideAppbar, String? searchKeyword, dynamic Function(List<GroupMember>)? onLoad, void Function()? onEmpty, List<CometChatOption>? Function(Group, GroupMember, CometChatGroupMembersController, BuildContext)? setOptions, List<CometChatOption>? Function(Group, GroupMember, CometChatGroupMembersController, BuildContext)? addOptions, Widget? Function(BuildContext, GroupMember)? leadingView, Widget? Function(BuildContext, GroupMember)? titleView, bool? hideBanMemberOption, bool? hideKickMemberOption, bool? hideScopeChangeOption, bool? usersStatusVisibility, GroupMembersBloc? groupMembersBloc}) : CometChatGroupMembers
+[ctor] CometChatGroupMembers.new({Key? key, CometChatLayoutDirection? layoutDirection, GroupMembersBuilderProtocol? groupMembersProtocol, Widget? Function(BuildContext, GroupMember)? subtitleView, bool? hideSeparator, Widget Function(GroupMember)? listItemView, CometChatGroupMembersStyle? style, ScrollController? controller, String? searchPlaceholder, Widget? backButton, bool showBackButton, Widget? searchBoxIcon, bool hideSearch, SelectionMode? selectionMode, dynamic Function(List<GroupMember>?)? onSelection, dynamic Function(CometChatGroupMembersController)? stateCallBack, GroupMembersRequestBuilder? groupMembersRequestBuilder, bool? hideError, Widget Function(BuildContext)? loadingStateView, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, List<Widget>? appBarOptions, List<CometChatOption>? Function(Group, GroupMember, CometChatGroupMembersController, BuildContext)? options, required Group group, dynamic Function(BuildContext, GroupMember)? trailingView, Widget? selectIcon, Widget? submitIcon, dynamic Function(Exception)? onError, void Function()? onBack, dynamic Function(GroupMember)? onItemTap, dynamic Function(GroupMember)? onItemLongPress, ActivateSelection? activateSelection, double? height, double? width, String? controllerTag, bool? hideAppbar, String? searchKeyword, dynamic Function(List<GroupMember>)? onLoad, void Function()? onEmpty, List<CometChatOption>? Function(Group, GroupMember, CometChatGroupMembersController, BuildContext)? setOptions, List<CometChatOption>? Function(Group, GroupMember, CometChatGroupMembersController, BuildContext)? addOptions, Widget? Function(BuildContext, GroupMember)? leadingView, Widget? Function(BuildContext, GroupMember)? titleView, bool? hideBanMemberOption, bool? hideKickMemberOption, bool? hideScopeChangeOption, bool? usersStatusVisibility, GroupMembersBloc? groupMembersBloc}) : CometChatGroupMembers
 [ctor] CometChatGroupMembersController.new({required GroupMembersBuilderProtocol groupMembersBuilderProtocol, required Group group, SelectionMode? mode, bool? userStatusVisibility, CometChatConfirmDialogStyle? confirmDialogStyle, CometChatChangeScopeStyle? changeScopeStyle, dynamic Function(Exception)? onError, void Function()? onEmpty, dynamic Function(List<GroupMember>)? onLoad, bool? hideBanMemberOption, bool? hideKickMemberOption, bool? hideScopeChangeOption}) : CometChatGroupMembersController
 [ctor] CometChatGroupMembersControllerProtocol.new() : CometChatGroupMembersControllerProtocol
 [ctor] CometChatGroupMembersStyle.new({TextStyle? titleStyle, Color? backIconColor, Color? searchBackground, BorderRadius? searchBorderRadius, Color? searchIconColor, TextStyle? searchPlaceholderStyle, TextStyle? searchTextStyle, Color? loadingIconColor, TextStyle? emptyStateTextStyle, Color? emptyStateTextColor, TextStyle? emptyStateSubtitleTextStyle, Color? emptyStateSubtitleTextColor, TextStyle? errorStateTextStyle, TextStyle? errorStateSubtitleStyle, Color? onlineStatusColor, EdgeInsetsGeometry? listPadding, Color? backgroundColor, BoxBorder? border, BorderRadiusGeometry? borderRadius, Color? checkboxCheckedBackgroundColor, Color? checkboxBackgroundColor, Color? checkboxSelectedIconColor, BorderSide? checkboxBorder, BorderRadiusGeometry? checkboxBorderRadius, Color? listItemSelectedBackgroundColor, CometChatConfirmDialogStyle? confirmDialogStyle, ListItemStyle? listItemStyle, CometChatAvatarStyle? avatarStyle, CometChatStatusIndicatorStyle? statusIndicatorStyle, Color? retryButtonBackgroundColor, Color? retryButtonTextColor, TextStyle? retryButtonTextStyle, BorderSide? retryButtonBorder, BorderRadiusGeometry? retryButtonBorderRadius, double? separatorHeight, Color? separatorColor, Color? ownerMemberScopeBackgroundColor, Color? moderatorMemberScopeBackgroundColor, Color? adminMemberScopeBackgroundColor, Color? ownerMemberScopeTextColor, Color? moderatorMemberScopeTextColor, Color? adminMemberScopeTextColor, BoxBorder? ownerMemberScopeBorder, BoxBorder? moderatorMemberScopeBorder, BoxBorder? adminMemberScopeBorder, TextStyle? adminMemberScopeTextStyle, TextStyle? moderatorMemberScopeTextStyle, TextStyle? ownerMemberScopeTextStyle, Color? submitIconColor, CometChatChangeScopeStyle? changeScopeStyle, Color? optionsBackgroundColor, Color? optionsIconColor, TextStyle? optionsTextStyle}) : CometChatGroupMembersStyle
-[ctor] CometChatGroups.new({Key? key, GroupsBloc? groupsBloc, Widget? Function(BuildContext, Group)? subtitleView, Widget Function(Group)? listItemView, CometChatGroupsStyle? groupsStyle, ScrollController? scrollController, String? searchPlaceholder, Widget? backButton, bool showBackButton, Widget? searchBoxIcon, bool hideSearch, SelectionMode? selectionMode, dynamic Function(List<Group>?)? onSelection, String? title, GroupsRequestBuilder? groupsRequestBuilder, bool? hideError, Widget Function(BuildContext)? loadingStateView, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, List<Widget> Function(BuildContext)? appBarOptions, Widget? passwordGroupIcon, Widget? privateGroupIcon, ActivateSelection? activateSelection, void Function()? onBack, dynamic Function(BuildContext, Group)? onItemTap, dynamic Function(BuildContext, Group)? onItemLongPress, List<CometChatOption>? Function(Group, GroupsBloc, BuildContext)? setOptions, List<CometChatOption>? Function(Group, GroupsBloc, BuildContext)? addOptions, dynamic Function(Exception)? onError, Widget? submitIcon, bool? hideAppbar, double? height, double? width, String? searchKeyword, dynamic Function(List<Group>)? onLoad, void Function()? onEmpty, bool? groupTypeVisibility, Widget? Function(BuildContext, Group)? titleView, Widget? Function(BuildContext, Group)? leadingView, Widget? Function(BuildContext, Group)? trailingView, GroupsBuilderProtocol? groupsProtocol, String? controllerTag}) : CometChatGroups
+[ctor] CometChatGroups.new({Key? key, CometChatLayoutDirection? layoutDirection, GroupsBloc? groupsBloc, Widget? Function(BuildContext, Group)? subtitleView, Widget Function(Group)? listItemView, CometChatGroupsStyle? groupsStyle, ScrollController? scrollController, String? searchPlaceholder, Widget? backButton, bool showBackButton, Widget? searchBoxIcon, bool hideSearch, SelectionMode? selectionMode, dynamic Function(List<Group>?)? onSelection, String? title, GroupsRequestBuilder? groupsRequestBuilder, bool? hideError, Widget Function(BuildContext)? loadingStateView, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, List<Widget> Function(BuildContext)? appBarOptions, Widget? passwordGroupIcon, Widget? privateGroupIcon, ActivateSelection? activateSelection, void Function()? onBack, dynamic Function(BuildContext, Group)? onItemTap, dynamic Function(BuildContext, Group)? onItemLongPress, List<CometChatOption>? Function(Group, GroupsBloc, BuildContext)? setOptions, List<CometChatOption>? Function(Group, GroupsBloc, BuildContext)? addOptions, dynamic Function(Exception)? onError, Widget? submitIcon, bool? hideAppbar, double? height, double? width, String? searchKeyword, dynamic Function(List<Group>)? onLoad, void Function()? onEmpty, bool? groupTypeVisibility, Widget? Function(BuildContext, Group)? titleView, Widget? Function(BuildContext, Group)? leadingView, Widget? Function(BuildContext, Group)? trailingView, GroupsBuilderProtocol? groupsProtocol, String? controllerTag}) : CometChatGroups
 [ctor] CometChatGroupsStyle.new({Color? backgroundColor, Border? border, BorderRadiusGeometry? borderRadius, Color? backIconColor, TextStyle? titleTextStyle, Color? titleTextColor, TextStyle? emptyStateTextStyle, Color? emptyStateTextColor, TextStyle? errorStateTextStyle, Color? errorStateTextColor, TextStyle? emptyStateSubTitleTextStyle, Color? emptyStateSubTitleTextColor, TextStyle? errorStateSubTitleTextStyle, Color? errorStateSubTitleTextColor, TextStyle? itemTitleTextStyle, Color? itemTitleTextColor, TextStyle? itemSubtitleTextStyle, Color? itemSubtitleTextColor, Color? separatorColor, double? separatorHeight, CometChatAvatarStyle? avatarStyle, CometChatStatusIndicatorStyle? statusIndicatorStyle, Color? searchBackgroundColor, BorderSide? searchBorder, BorderRadius? searchBorderRadius, Color? searchIconColor, Color? searchInputTextColor, TextStyle? searchInputTextStyle, Color? searchPlaceHolderTextColor, TextStyle? searchPlaceHolderTextStyle, Color? checkBoxBackgroundColor, BorderSide? checkBoxBorder, BorderRadiusGeometry? checkBoxBorderRadius, Color? checkBoxCheckedBackgroundColor, Color? listItemSelectedBackgroundColor, Color? checkboxSelectedIconColor, Color? submitIconColor, Color? retryButtonBackgroundColor, BorderSide? retryButtonBorder, BorderRadiusGeometry? retryButtonBorderRadius, Color? retryButtonTextColor, TextStyle? retryButtonTextStyle, Color? protectedGroupIconBackground, Color? privateGroupIconBackground}) : CometChatGroupsStyle
 [ctor] CometChatImageBubble.new({Key? key, String? imageUrl, String? thumbnailUrl, CometChatImageBubbleStyle? style, String? placeholderImage, String? placeHolderImagePackageName, dynamic Function()? onClick, double? height, double? width, EdgeInsetsGeometry? margin, EdgeInsetsGeometry? padding, Map<String, dynamic>? metadata, CometChatColorPalette? colorPalette, CometChatSpacing? spacing}) : CometChatImageBubble
 [ctor] CometChatImageBubbleStyle.new({Color? backgroundColor, BoxBorder? border, BorderRadiusGeometry? borderRadius, CometChatAvatarStyle? messageBubbleAvatarStyle, CometChatDateStyle? messageBubbleDateStyle, DecorationImage? messageBubbleBackgroundImage, TextStyle? threadedMessageIndicatorTextStyle, Color? threadedMessageIndicatorIconColor, TextStyle? senderNameTextStyle, CometChatMessageReceiptStyle? messageReceiptStyle}) : CometChatImageBubbleStyle
@@ -324,17 +324,17 @@
 [ctor] CometChatMessageBubble.new({Key? key, CometChatMessageBubbleStyle? style, BubbleAlignment? alignment, Widget? contentView, Widget? footerView, Widget? headerView, Widget? leadingView, Widget? replyView, Widget? threadView, Widget? bottomView, Widget? statusInfoView, EdgeInsetsGeometry? margin, CometChatColorPalette? colorPalette, CometChatSpacing? spacing, EdgeInsetsGeometry? contentPadding, EdgeInsetsGeometry? outerPadding, double? height, double? width}) : CometChatMessageBubble
 [ctor] CometChatMessageBubbleStyle.new({DecorationImage? backgroundImage, Color? backgroundColor, BoxBorder? border, BorderRadiusGeometry? borderRadius}) : CometChatMessageBubbleStyle
 [ctor] CometChatMessageBubbleStyleData.new({Color? backgroundColor, BoxBorder? border, BorderRadiusGeometry? borderRadius, CometChatDateStyle? messageBubbleDateStyle, CometChatAvatarStyle? messageBubbleAvatarStyle, DecorationImage? messageBubbleBackgroundImage, Color? threadedMessageIndicatorIconColor, TextStyle? threadedMessageIndicatorTextStyle, TextStyle? senderNameTextStyle, CometChatMessageReceiptStyle? messageReceiptStyle, Color? moderationBackgroundColor, TextStyle? moderationTextStyle, Color? moderationIconTint, Color? exceptionBackgroundColor, TextStyle? exceptionTextStyle, Color? exceptionIconTint}) : CometChatMessageBubbleStyleData
-[ctor] CometChatMessageComposer.new({Key? key, User? user, Group? group, CometChatMessageComposerStyle? messageComposerStyle, String? placeholderText, bool disableTypingEvents, bool disableSoundForMessages, int parentMessageId, String? customSoundForMessage, String? customSoundForMessagePackage, Widget Function(BuildContext, User?, Group?, Map<String, dynamic>?)? auxiliaryButtonView, Widget Function(BuildContext, User?, Group?, Map<String, dynamic>?)? headerView, Widget Function(BuildContext, User?, Group?, Map<String, dynamic>?)? footerView, Widget Function(BuildContext, User?, Group?, Map<String, dynamic>?)? secondaryButtonView, Widget? sendButtonView, List<CometChatMessageComposerAction> Function(BuildContext, User?, Group?, Map<String, dynamic>?)? attachmentOptions, List<CometChatMessageComposerAction> Function(BuildContext, User?, Group?, Map<String, dynamic>?)? richTextToolbarActions, String? text, dynamic Function(String)? onChange, int? maxLine, AuxiliaryButtonsAlignment? auxiliaryButtonsAlignment, String? attachmentIconURL, void Function(MessageComposerBloc)? stateCallBack, Widget? attachmentIcon, dynamic Function(Exception)? onError, dynamic Function(BuildContext, BaseMessage, PreviewMessageMode?)? onSendButtonTap, bool? hideVoiceRecordingButton, bool useInlineAudioRecorder, Widget? voiceRecordingIcon, List<CometChatTextFormatter>? textFormatters, bool? disableMentions, TextEditingController? textEditingController, EdgeInsetsGeometry? padding, EdgeInsetsGeometry? messageInputPadding, Widget? recorderStartButtonIcon, Widget? recorderPauseButtonIcon, Widget? recorderDeleteButtonIcon, Widget? recorderStopButtonIcon, Widget? recorderSendButtonIcon, bool? hideSendButton, bool? hideAttachmentButton, bool? hideStickersButton, Widget? stickerIcon, Widget? stickerActiveIcon, bool? hideAudioAttachmentOption, bool? hideFileAttachmentOption, bool? hideImageAttachmentOption, bool? hideVideoAttachmentOption, bool? hidePollsOption, bool? hideCollaborativeDocumentOption, bool? hideCollaborativeWhiteboardOption, bool? hideTakePhotoOption, Widget? sendButtonIcon, bool disableMentionAll, String? mentionAllLabel, String? mentionAllLabelId, bool enableRichTextFormatting, bool showRichTextFormattingOptions, Set<FormatType> hideRichTextFormattingOptions, Widget Function(BuildContext, TextEditingController)? richTextToolbarView, void Function(FormatType)? onRichTextFormatApplied, bool hideBottomSafeArea, bool resizeToAvoidBottomInset, CometChatComposerLayout layout, void Function(CometChatKeyboardDiagnostics)? onKeyboardDiagnostics, bool enableMultipleAttachments, AttachmentTrayController? attachmentTrayController, void Function()? onAttachmentTrayAdd, void Function()? onAttachmentTraySend, bool disableImagePaste, bool disableDragAndDrop, CometChatAttachmentErrorAlertStyle? attachmentErrorAlertStyle, SnackBar Function(BuildContext, AttachmentTile)? attachmentErrorSnackBarBuilder, void Function(BuildContext, AttachmentTile)? onAttachmentErrorTap, Widget? aiIcon, String? aiIconURL, String? aiIconPackageName}) : CometChatMessageComposer
+[ctor] CometChatMessageComposer.new({Key? key, CometChatLayoutDirection? layoutDirection, User? user, Group? group, CometChatMessageComposerStyle? messageComposerStyle, String? placeholderText, bool disableTypingEvents, bool disableSoundForMessages, int parentMessageId, String? customSoundForMessage, String? customSoundForMessagePackage, Widget Function(BuildContext, User?, Group?, Map<String, dynamic>?)? auxiliaryButtonView, Widget Function(BuildContext, User?, Group?, Map<String, dynamic>?)? headerView, Widget Function(BuildContext, User?, Group?, Map<String, dynamic>?)? footerView, Widget Function(BuildContext, User?, Group?, Map<String, dynamic>?)? secondaryButtonView, Widget? sendButtonView, List<CometChatMessageComposerAction> Function(BuildContext, User?, Group?, Map<String, dynamic>?)? attachmentOptions, List<CometChatMessageComposerAction> Function(BuildContext, User?, Group?, Map<String, dynamic>?)? richTextToolbarActions, String? text, dynamic Function(String)? onChange, int? maxLine, AuxiliaryButtonsAlignment? auxiliaryButtonsAlignment, String? attachmentIconURL, void Function(MessageComposerBloc)? stateCallBack, Widget? attachmentIcon, dynamic Function(Exception)? onError, dynamic Function(BuildContext, BaseMessage, PreviewMessageMode?)? onSendButtonTap, bool? hideVoiceRecordingButton, bool useInlineAudioRecorder, Widget? voiceRecordingIcon, List<CometChatTextFormatter>? textFormatters, bool? disableMentions, TextEditingController? textEditingController, EdgeInsetsGeometry? padding, EdgeInsetsGeometry? messageInputPadding, Widget? recorderStartButtonIcon, Widget? recorderPauseButtonIcon, Widget? recorderDeleteButtonIcon, Widget? recorderStopButtonIcon, Widget? recorderSendButtonIcon, bool? hideSendButton, bool? hideAttachmentButton, bool? hideStickersButton, Widget? stickerIcon, Widget? stickerActiveIcon, bool? hideAudioAttachmentOption, bool? hideFileAttachmentOption, bool? hideImageAttachmentOption, bool? hideVideoAttachmentOption, bool? hidePollsOption, bool? hideCollaborativeDocumentOption, bool? hideCollaborativeWhiteboardOption, bool? hideTakePhotoOption, Widget? sendButtonIcon, bool disableMentionAll, String? mentionAllLabel, String? mentionAllLabelId, bool enableRichTextFormatting, bool showRichTextFormattingOptions, Set<FormatType> hideRichTextFormattingOptions, Widget Function(BuildContext, TextEditingController)? richTextToolbarView, void Function(FormatType)? onRichTextFormatApplied, bool hideBottomSafeArea, bool resizeToAvoidBottomInset, CometChatComposerLayout layout, void Function(CometChatKeyboardDiagnostics)? onKeyboardDiagnostics, bool enableMultipleAttachments, AttachmentTrayController? attachmentTrayController, void Function()? onAttachmentTrayAdd, void Function()? onAttachmentTraySend, bool disableImagePaste, bool disableDragAndDrop, CometChatAttachmentErrorAlertStyle? attachmentErrorAlertStyle, SnackBar Function(BuildContext, AttachmentTile)? attachmentErrorSnackBarBuilder, void Function(BuildContext, AttachmentTile)? onAttachmentErrorTap, Widget? aiIcon, String? aiIconURL, String? aiIconPackageName}) : CometChatMessageComposer
 [ctor] CometChatMessageComposerAction.new({required String id, required String title, Widget? icon, CometChatAttachmentOptionSheetStyle? style, dynamic Function(BuildContext, User?, Group?)? onItemClick, void Function(BuildContext, TextEditingController)? onToolbarTap}) : CometChatMessageComposerAction
 [ctor] CometChatMessageComposerStyle.new({Color? closeIconTint, Color? backgroundColor, BoxBorder? border, BorderRadiusGeometry? borderRadius, Color? dividerColor, double? dividerHeight, Color? sendButtonIconColor, Color? sendButtonIconBackgroundColor, BorderRadiusGeometry? sendButtonBorderRadius, Color? secondaryButtonIconColor, Color? secondaryButtonIconBackgroundColor, BorderRadiusGeometry? secondaryButtonBorderRadius, Color? auxiliaryButtonIconColor, Color? auxiliaryButtonIconBackgroundColor, BorderRadiusGeometry? auxiliaryButtonBorderRadius, Color? stickerIconColor, Color? stickerActiveIconColor, TextStyle? textStyle, Color? textColor, TextStyle? placeHolderTextStyle, Color? placeHolderTextColor, CometChatAttachmentOptionSheetStyle? attachmentOptionSheetStyle, CometChatMentionsStyle? mentionsStyle, CometChatSuggestionListStyle? suggestionListStyle, CometChatMediaRecorderStyle? mediaRecorderStyle, Color? filledColor, CometChatRichTextToolbarStyle? richTextToolbarStyle, CometChatInlineAudioRecorderStyle? inlineAudioRecorderStyle, CometChatAttachmentTrayStyle? attachmentTrayStyle, CometChatStickerKeyboardStyle? stickerKeyboardStyle}) : CometChatMessageComposerStyle
 [ctor] CometChatMessageEvents.new() : CometChatMessageEvents
-[ctor] CometChatMessageHeader.new({Key? key, Widget Function(BuildContext)? backButton, CometChatMessageHeaderStyle? messageHeaderStyle, Group? group, User? user, List<Widget>? Function(User?, Group?, BuildContext)? trailingView, Widget Function(Group?, User?, BuildContext)? listItemView, bool? showBackButton, Widget? Function(Group?, User?, BuildContext)? subtitleView, ListItemStyle? listItemStyle, void Function()? onBack, bool? threadSubscriptionVisibility, BaseMessage? parentMessage, bool? pinnedMessagesVisibility, dynamic Function(BaseMessage)? onPinnedMessageItemTap, CometChatPinnedMessagesStyle? pinnedMessagesStyle, void Function()? onInfoTap, void Function()? onSearchTap, void Function()? onHeaderTap, void Function()? onPinnedMessagesTap, double? avatarHeight, double? avatarWidth, double? height, EdgeInsetsGeometry? padding, bool? hideVideoCallButton, bool? hideVoiceCallButton, Widget? Function(Group?, User?, BuildContext)? titleView, Widget? Function(Group?, User?, BuildContext)? leadingStateView, Widget? Function(Group?, User?, BuildContext)? auxiliaryButtonView, bool? usersStatusVisibility, DateTimeFormatterCallback? dateTimeFormatterCallback, bool? hideNewChatButton, bool? hideChatHistoryButton, void Function()? chatHistoryButtonClick, void Function()? newChatButtonClick, IconData? newChatIcon, IconData? chatHistoryIcon, MessageHeaderBloc? messageHeaderBloc}) : CometChatMessageHeader
+[ctor] CometChatMessageHeader.new({Key? key, CometChatLayoutDirection? layoutDirection, Widget Function(BuildContext)? backButton, CometChatMessageHeaderStyle? messageHeaderStyle, Group? group, User? user, List<Widget>? Function(User?, Group?, BuildContext)? trailingView, Widget Function(Group?, User?, BuildContext)? listItemView, bool? showBackButton, Widget? Function(Group?, User?, BuildContext)? subtitleView, ListItemStyle? listItemStyle, void Function()? onBack, bool? threadSubscriptionVisibility, BaseMessage? parentMessage, bool? pinnedMessagesVisibility, dynamic Function(BaseMessage)? onPinnedMessageItemTap, CometChatPinnedMessagesStyle? pinnedMessagesStyle, void Function()? onInfoTap, void Function()? onSearchTap, void Function()? onHeaderTap, void Function()? onPinnedMessagesTap, double? avatarHeight, double? avatarWidth, double? height, EdgeInsetsGeometry? padding, bool? hideVideoCallButton, bool? hideVoiceCallButton, Widget? Function(Group?, User?, BuildContext)? titleView, Widget? Function(Group?, User?, BuildContext)? leadingStateView, Widget? Function(Group?, User?, BuildContext)? auxiliaryButtonView, bool? usersStatusVisibility, DateTimeFormatterCallback? dateTimeFormatterCallback, bool? hideNewChatButton, bool? hideChatHistoryButton, void Function()? chatHistoryButtonClick, void Function()? newChatButtonClick, IconData? newChatIcon, IconData? chatHistoryIcon, MessageHeaderBloc? messageHeaderBloc}) : CometChatMessageHeader
 [ctor] CometChatMessageHeaderStyle.new({Color? onlineStatusColor, TextStyle? subtitleTextStyle, TextStyle? typingIndicatorTextStyle, Color? backgroundColor, BoxBorder? border, BorderRadiusGeometry? borderRadius, TextStyle? titleTextStyle, Color? titleTextColor, Color? subtitleTextColor, Color? backIconColor, Widget? backIcon, Widget? privateGroupBadgeIcon, Widget? passwordProtectedGroupBadgeIcon, Color? privateGroupBadgeIconColor, Color? passwordProtectedGroupBadgeIconColor, Color? groupIconBackgroundColor, CometChatAvatarStyle? avatarStyle, CometChatCallButtonsStyle? callButtonsStyle, CometChatStatusIndicatorStyle? statusIndicatorStyle, Color? newChatIconColor, Color? chatHistoryIconColor, Color? menuIconColor}) : CometChatMessageHeaderStyle
-[ctor] CometChatMessageInformation.new({Key? key, required BaseMessage message, String? title, CometChatMessageTemplate? template, CometChatMessageInformationStyle? messageInformationStyle, List<CometChatTextFormatter>? textFormatters, CometChatColorPalette? colorPalette, CometChatTypography? typography, CometChatSpacing? spacing, MessageInformationBloc? messageInformationBloc}) : CometChatMessageInformation
+[ctor] CometChatMessageInformation.new({Key? key, CometChatLayoutDirection? layoutDirection, required BaseMessage message, String? title, CometChatMessageTemplate? template, CometChatMessageInformationStyle? messageInformationStyle, List<CometChatTextFormatter>? textFormatters, CometChatColorPalette? colorPalette, CometChatTypography? typography, CometChatSpacing? spacing, MessageInformationBloc? messageInformationBloc}) : CometChatMessageInformation
 [ctor] CometChatMessageInformationStyle.new({TextStyle? titleTextStyle, Color? titleTextColor, Color? backgroundColor, BoxBorder? border, BorderRadiusGeometry? borderRadius, TextStyle? nameTextStyle, TextStyle? readTextStyle, TextStyle? readDateTextStyle, TextStyle? deliveredTextStyle, TextStyle? deliveredDateTextStyle, Color? deliveredDateTextColor, Color? deliveredTextColor, Color? nameTextColor, Color? readDateTextColor, Color? readTextColor, CometChatAvatarStyle? avatarStyle, Color? backgroundHighLightColor, CometChatMessageReceiptStyle? messageReceiptStyle}) : CometChatMessageInformationStyle
 [ctor] CometChatMessageInput.new({Key? key, String? text, String? placeholderText, dynamic Function(String)? onChange, CometChatMessageInputStyle? style, int? maxLine, Widget? secondaryButtonView, Widget? auxiliaryButtonView, Widget? primaryButtonView, AuxiliaryButtonsAlignment? auxiliaryButtonsAlignment, TextEditingController? textEditingController, FocusNode? focusNode, bool? hideBottomView, EdgeInsetsGeometry? padding, EdgeInsetsGeometry? margin, double? height, double? width, bool showCodeBlockIndicator, Color? codeBlockIndicatorColor, String? codeBlockContent, void Function(KeyboardInsertedContent)? onContentInserted, Future<bool> Function()? onPasteImage, void Function()? onTap, CometChatComposerLayout layout, bool Function(String, TextSelection)? onEnterPressed}) : CometChatMessageInput
 [ctor] CometChatMessageInputStyle.new({TextStyle? textStyle, Color? textColor, TextStyle? placeholderTextStyle, Color? placeholderColor, Color? dividerTint, double? dividerHeight, Color? backgroundColor, BoxBorder? border, BorderRadiusGeometry? borderRadius, Color? filledColor}) : CometChatMessageInputStyle
-[ctor] CometChatMessageList.new({Key? key, User? user, Group? group, MessageListBloc? messageListBloc, MessagesRequestBuilder? messagesRequestBuilder, List<CometChatMessageTemplate>? templates, List<CometChatMessageTemplate>? addTemplate, int? parentMessageId, bool withParent, bool hideDeletedMessages, bool disableSoundForMessages, bool disableReceipts, bool hideReplies, Widget? Function(BuildContext, {Group? group, int? parentMessageId, User? user})? headerView, Widget? Function(BuildContext, {Group? group, int? parentMessageId, User? user})? footerView, Widget Function(BuildContext)? loadingStateView, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, Widget Function(BuildContext)? emptyChatGreetingView, CometChatMessageListStyle? style, ScrollController? scrollController, ChatAlignment alignment, dynamic Function(Exception)? onError, dynamic Function(List<BaseMessage>)? onLoad, void Function()? onEmpty, dynamic Function(CometChatMessageListControllerProtocol)? stateCallBack, String? customSoundForMessages, String? customSoundForMessagePackage, Widget? readIcon, Widget? deliveredIcon, Widget? sentIcon, Widget? waitIcon, bool? avatarVisibility, bool enableMultipleAttachments, bool? hideTimestamp, String Function(BaseMessage)? datePattern, String Function(DateTime)? dateSeparatorPattern, CometChatDateStyle? dateSeparatorStyle, bool? hideDateSeparator, bool? hideStickyDate, void Function(BaseMessage, BuildContext, {CometChatMessageTemplate? template})? onThreadRepliesClick, bool? hideThreadView, bool? receiptsVisibility, bool? disableReactions, Widget? addReactionIcon, dynamic Function(BaseMessage)? addMoreReactionTap, List<String>? favoriteReactions, dynamic Function(String?, BaseMessage)? onReactionClick, dynamic Function(String?, BaseMessage)? onReactionLongPress, dynamic Function(String?, BaseMessage?)? onReactionListItemClick, ReactionsRequestBuilder? reactionsRequestBuilder, List<CometChatTextFormatter>? textFormatters, AdditionalConfigurations? additionalConfigurations, EdgeInsetsGeometry? padding, EdgeInsetsGeometry? margin, double? width, double? height, bool? hideCopyMessageOption, bool? hideDeleteMessageOption, bool? hideEditMessageOption, bool? hideGroupActionMessages, bool? hideMessageInfoOption, bool? hideMessagePrivatelyOption, bool? hideReactionOption, bool? hideReplyInThreadOption, bool? hideThreadSubscriptionOption, bool? hidePinMessageOption, bool? hideUnpinMessageOption, bool? hideSaveMessageOption, bool? hideUnsaveMessageOption, bool? hideReplyOption, bool? hideTranslateMessageOption, bool? hideShareMessageOption, bool? hideModerationView, bool? enableConversationStarters, bool? enableSmartReplies, int? smartRepliesDelayDuration, List<String>? smartRepliesKeywords, List<String>? suggestedMessages, bool? hideSuggestedMessages, String? errorStateText, DateTimeFormatterCallback? dateTimeFormatterCallback, bool enableSwipeToReply, int? goToMessageId, CometChatMessageListController? controller, bool showMarkAsUnreadOption, bool startFromUnreadMessages, bool hideFlagOption, String Function(String)? flagReasonLocalizer, bool hideFlagRemarkField, bool loadLastAgentConversation, bool? disableMentions, String? mentionAllLabel, String? mentionAllLabelId, String? emptyStateText, bool hideOfflineNotices}) : CometChatMessageList
+[ctor] CometChatMessageList.new({Key? key, CometChatLayoutDirection? layoutDirection, User? user, Group? group, MessageListBloc? messageListBloc, MessagesRequestBuilder? messagesRequestBuilder, List<CometChatMessageTemplate>? templates, List<CometChatMessageTemplate>? addTemplate, int? parentMessageId, bool withParent, bool hideDeletedMessages, bool disableSoundForMessages, bool disableReceipts, bool hideReplies, Widget? Function(BuildContext, {Group? group, int? parentMessageId, User? user})? headerView, Widget? Function(BuildContext, {Group? group, int? parentMessageId, User? user})? footerView, Widget Function(BuildContext)? loadingStateView, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, Widget Function(BuildContext)? emptyChatGreetingView, CometChatMessageListStyle? style, ScrollController? scrollController, ChatAlignment alignment, dynamic Function(Exception)? onError, dynamic Function(List<BaseMessage>)? onLoad, void Function()? onEmpty, dynamic Function(CometChatMessageListControllerProtocol)? stateCallBack, String? customSoundForMessages, String? customSoundForMessagePackage, Widget? readIcon, Widget? deliveredIcon, Widget? sentIcon, Widget? waitIcon, bool? avatarVisibility, bool enableMultipleAttachments, bool? hideTimestamp, String Function(BaseMessage)? datePattern, String Function(DateTime)? dateSeparatorPattern, CometChatDateStyle? dateSeparatorStyle, bool? hideDateSeparator, bool? hideStickyDate, void Function(BaseMessage, BuildContext, {CometChatMessageTemplate? template})? onThreadRepliesClick, bool? hideThreadView, bool? receiptsVisibility, bool? disableReactions, Widget? addReactionIcon, dynamic Function(BaseMessage)? addMoreReactionTap, List<String>? favoriteReactions, dynamic Function(String?, BaseMessage)? onReactionClick, dynamic Function(String?, BaseMessage)? onReactionLongPress, dynamic Function(String?, BaseMessage?)? onReactionListItemClick, ReactionsRequestBuilder? reactionsRequestBuilder, List<CometChatTextFormatter>? textFormatters, AdditionalConfigurations? additionalConfigurations, EdgeInsetsGeometry? padding, EdgeInsetsGeometry? margin, double? width, double? height, bool? hideCopyMessageOption, bool? hideDeleteMessageOption, bool? hideEditMessageOption, bool? hideGroupActionMessages, bool? hideMessageInfoOption, bool? hideMessagePrivatelyOption, bool? hideReactionOption, bool? hideReplyInThreadOption, bool? hideThreadSubscriptionOption, bool? hidePinMessageOption, bool? hideUnpinMessageOption, bool? hideSaveMessageOption, bool? hideUnsaveMessageOption, bool? hideReplyOption, bool? hideTranslateMessageOption, bool? hideShareMessageOption, bool? hideModerationView, bool? enableConversationStarters, bool? enableSmartReplies, int? smartRepliesDelayDuration, List<String>? smartRepliesKeywords, List<String>? suggestedMessages, bool? hideSuggestedMessages, String? errorStateText, DateTimeFormatterCallback? dateTimeFormatterCallback, bool enableSwipeToReply, int? goToMessageId, CometChatMessageListController? controller, bool showMarkAsUnreadOption, bool startFromUnreadMessages, bool hideFlagOption, String Function(String)? flagReasonLocalizer, bool hideFlagRemarkField, bool loadLastAgentConversation, bool? disableMentions, String? mentionAllLabel, String? mentionAllLabelId, String? emptyStateText, bool hideOfflineNotices}) : CometChatMessageList
 [ctor] CometChatMessageListController.new() : CometChatMessageListController
 [ctor] CometChatMessageListControllerProtocol.new() : CometChatMessageListControllerProtocol
 [ctor] CometChatMessageListStyle.new({BoxBorder? border, BorderRadiusGeometry? borderRadius, Color? backgroundColor, CometChatAvatarStyle? avatarStyle, TextStyle? emptyStateTextStyle, Color? emptyStateTextColor, TextStyle? emptyStateSubtitleStyle, Color? emptyStateSubtitleColor, TextStyle? errorStateTextStyle, Color? errorStateTextColor, TextStyle? errorStateSubtitleStyle, Color? errorStateSubtitleColor, CometChatIncomingMessageBubbleStyle? incomingMessageBubbleStyle, CometChatOutgoingMessageBubbleStyle? outgoingMessageBubbleStyle, CometChatMessageInformationStyle? messageInformationStyle, CometChatMessageOptionSheetStyle? messageOptionSheetStyle, CometChatMentionsStyle? mentionsStyle, CometChatActionBubbleStyle? actionBubbleStyle, CometChatReactionListStyle? reactionListStyle, CometChatReactionsStyle? reactionsStyle, Color? emptyChatGreetingTitleTextColor, TextStyle? emptyChatGreetingTitleTextStyle, Color? emptyChatGreetingSubtitleTextColor, TextStyle? emptyChatGreetingSubtitleTextStyle, Color? failedRowTint, Color? failedIconColor, TextStyle? notSentTextStyle, TextStyle? mediaPlaceholderStyle}) : CometChatMessageListStyle
@@ -348,16 +348,16 @@
 [ctor] CometChatModerationStyle.new({Color? moderationBackgroundColor, TextStyle? moderationTextStyle, Color? moderationIconTint}) : CometChatModerationStyle
 [ctor] CometChatNewMessageIndicator.new({Key? key, CometChatNewMessageIndicatorStyle? style, String? text, CometChatColorPalette? colorPalette, CometChatTypography? typography, CometChatSpacing? spacing}) : CometChatNewMessageIndicator
 [ctor] CometChatNewMessageIndicatorStyle.new({Color? textColor, Color? dividerColor, TextStyle? textStyle, Color? backgroundColor}) : CometChatNewMessageIndicatorStyle
-[ctor] CometChatNotificationFeed.new({Key? key, String title, bool showHeader, bool showBackButton, bool showFilterChips, Widget? headerView, String? scrollToItemId, NotificationFeedRequestBuilder? notificationFeedRequestBuilder, NotificationCategoriesRequestBuilder? notificationCategoriesRequestBuilder, void Function(NotificationFeedItem)? onItemClick, void Function(NotificationFeedItem, CometChatCardActionEvent)? onActionClick, void Function(String)? onError, void Function()? onBackPress, Widget? emptyStateView, Widget? errorStateView, Widget? loadingStateView, CometChatNotificationFeedStyle? style, CometChatCardThemeMode? cardThemeMode, CometChatCardThemeOverride? cardThemeOverride, NotificationFeedBloc? notificationFeedBloc}) : CometChatNotificationFeed
+[ctor] CometChatNotificationFeed.new({Key? key, CometChatLayoutDirection? layoutDirection, String? title, bool showHeader, bool showBackButton, bool showFilterChips, Widget? headerView, String? scrollToItemId, NotificationFeedRequestBuilder? notificationFeedRequestBuilder, NotificationCategoriesRequestBuilder? notificationCategoriesRequestBuilder, void Function(NotificationFeedItem)? onItemClick, void Function(NotificationFeedItem, CometChatCardActionEvent)? onActionClick, void Function(String)? onError, void Function()? onBackPress, Widget? emptyStateView, Widget? errorStateView, Widget? loadingStateView, CometChatNotificationFeedStyle? style, CometChatCardThemeMode? cardThemeMode, CometChatCardThemeOverride? cardThemeOverride, NotificationFeedBloc? notificationFeedBloc}) : CometChatNotificationFeed
 [ctor] CometChatNotificationFeedStyle.new({Color? backgroundColor, Color? headerTitleColor, TextStyle? headerTitleTextStyle, Color? backIconColor, Color? chipActiveBackgroundColor, Color? chipActiveTextColor, Color? chipInactiveBackgroundColor, Color? chipInactiveTextColor, Color? chipBorderColor, TextStyle? chipTextStyle, Color? badgeBackgroundColor, Color? badgeTextColor, TextStyle? badgeTextStyle, Color? separatorColor, Color? timestampTextColor, TextStyle? timestampTextStyle, TextStyle? timestampHeaderTextStyle, Color? timestampHeaderTextColor, Color? cardBackgroundColor, Color? cardBorderColor, double? cardBorderRadius, double? cardBorderWidth, Color? unreadIndicatorColor, TextStyle? emptyStateTextStyle, Color? emptyStateTextColor, TextStyle? emptyStateSubtitleTextStyle, Color? emptyStateSubtitleTextColor, TextStyle? errorStateTextStyle, Color? errorStateTextColor, TextStyle? errorStateSubtitleTextStyle, Color? errorStateSubtitleTextColor, TextStyle? retryButtonTextStyle, Color? retryButtonTextColor, Color? retryButtonBackgroundColor, Color? connectivityBannerBackgroundColor, Color? connectivityBannerTextColor, TextStyle? connectivityBannerTextStyle}) : CometChatNotificationFeedStyle
-[ctor] CometChatOngoingCall.new({Key? key, required SessionSettingsBuilder sessionSettingsBuilder, required String sessionId, CallWorkFlow? callWorkFlow, dynamic Function(Exception)? onError, OngoingCallBloc? bloc}) : CometChatOngoingCall
+[ctor] CometChatOngoingCall.new({Key? key, CometChatLayoutDirection? layoutDirection, required SessionSettingsBuilder sessionSettingsBuilder, required String sessionId, CallWorkFlow? callWorkFlow, dynamic Function(Exception)? onError, OngoingCallBloc? bloc}) : CometChatOngoingCall
 [ctor] CometChatOption.new({required String id, String? title, String? icon, String? packageName, TextStyle? titleStyle, Color? backgroundColor, Color? iconTint, dynamic Function()? onClick, Widget? iconWidget}) : CometChatOption
-[ctor] CometChatOutgoingCall.new({Key? key, required Call call, User? user, dynamic Function(Exception)? onError, dynamic Function(BuildContext, Call)? onCancelled, Widget? Function(BuildContext, Call)? subtitleView, bool? disableSoundForCalls, String? customSoundForCalls, String? customSoundForCallsPackage, Widget? declineButtonIcon, CometChatOutgoingCallStyle? outgoingCallStyle, SessionSettingsBuilder? sessionSettingsBuilder, double? width, double? height, Widget? Function(BuildContext, Call)? avatarView, Widget? Function(BuildContext, Call)? titleView, Widget? Function(BuildContext, Call)? cancelledView, OutgoingCallBloc? bloc}) : CometChatOutgoingCall
+[ctor] CometChatOutgoingCall.new({Key? key, CometChatLayoutDirection? layoutDirection, required Call call, User? user, dynamic Function(Exception)? onError, dynamic Function(BuildContext, Call)? onCancelled, Widget? Function(BuildContext, Call)? subtitleView, bool? disableSoundForCalls, String? customSoundForCalls, String? customSoundForCallsPackage, Widget? declineButtonIcon, CometChatOutgoingCallStyle? outgoingCallStyle, SessionSettingsBuilder? sessionSettingsBuilder, double? width, double? height, Widget? Function(BuildContext, Call)? avatarView, Widget? Function(BuildContext, Call)? titleView, Widget? Function(BuildContext, Call)? cancelledView, OutgoingCallBloc? bloc}) : CometChatOutgoingCall
 [ctor] CometChatOutgoingCallConfiguration.new({Widget? Function(BuildContext, Call)? subtitleView, dynamic Function(BuildContext, Call)? onCancelled, bool? disableSoundForCalls, String? customSoundForCalls, String? customSoundForCallsPackage, dynamic Function(Exception)? onError, CometChatOutgoingCallStyle? outgoingCallStyle, SessionSettingsBuilder? sessionSettingsBuilder, double? width, double? height, Widget? declineButtonIcon, Widget? Function(BuildContext, Call)? avatarView, Widget? Function(BuildContext, Call)? titleView, Widget? Function(BuildContext, Call)? cancelledView}) : CometChatOutgoingCallConfiguration
 [ctor] CometChatOutgoingCallStyle.new({Color? backgroundColor, CometChatAvatarStyle? avatarStyle, Color? declineButtonColor, BorderRadiusGeometry? declineButtonBorderRadius, Color? iconColor, Color? subtitleColor, TextStyle? subtitleTextStyle, Color? titleColor, TextStyle? titleTextStyle, BorderRadiusGeometry? borderRadius, Border? border}) : CometChatOutgoingCallStyle
 [ctor] CometChatOutgoingMessageBubbleStyle.new({DecorationImage? messageBubbleBackgroundImage, Color? backgroundColor, BoxBorder? border, BorderRadiusGeometry? borderRadius, TextStyle? threadedMessageIndicatorTextStyle, Color? threadedMessageIndicatorIconColor, CometChatAvatarStyle? messageBubbleAvatarStyle, CometChatMessageReceiptStyle? messageReceiptStyle, CometChatReactionsStyle? messageBubbleReactionStyle, CometChatDateStyle? messageBubbleDateStyle, CometChatTextBubbleStyle? textBubbleStyle, CometChatImageBubbleStyle? imageBubbleStyle, CometChatVideoBubbleStyle? videoBubbleStyle, CometChatVoiceNoteBubbleStyle? audioBubbleStyle @deprecated, CometChatVoiceNoteBubbleStyle? voiceNoteBubbleStyle, CometChatFileBubbleStyle? fileBubbleStyle, CometChatCollaborativeBubbleStyle? collaborativeDocumentBubbleStyle, CometChatCollaborativeBubbleStyle? collaborativeWhiteboardBubbleStyle, CometChatPollsBubbleStyle? pollsBubbleStyle, CometChatDeletedBubbleStyle? deletedBubbleStyle, CometChatLinkPreviewBubbleStyle? linkPreviewBubbleStyle, CometChatMessageTranslationBubbleStyle? messageTranslationBubbleStyle, CometChatStickerBubbleStyle? stickerBubbleStyle, CometChatCallBubbleStyle? voiceCallBubbleStyle, CometChatCallBubbleStyle? videoCallBubbleStyle, CometChatModerationStyle? moderationStyle, CometChatMessagePreviewStyle? messagePreviewStyle, CometChatExceptionStyle? exceptionStyle}) : CometChatOutgoingMessageBubbleStyle
 [ctor] CometChatPhoneNumberFormatter.new({String? trackingCharacter, RegExp? pattern, bool? showLoadingIndicator, dynamic Function(String?)? onSearch, TextStyle Function(BuildContext, BubbleAlignment?, {bool? forConversation})? messageBubbleTextStyle, TextStyle Function(BuildContext)? messageInputTextStyle, BaseMessage? message, Map<String, dynamic>? composerId, StreamSink<List<SuggestionListItem>>? suggestionListEventSink, StreamSink<String>? previousTextEventSink, User? user, Group? group}) : CometChatPhoneNumberFormatter
-[ctor] CometChatPinnedMessages.new({Key? key, User? user, Group? group, dynamic Function(BaseMessage)? onItemTap, CometChatPinnedMessagesStyle? style, bool? hideUnpinOption, bool showBackButton, bool hideAppBar}) : CometChatPinnedMessages
+[ctor] CometChatPinnedMessages.new({Key? key, CometChatLayoutDirection? layoutDirection, User? user, Group? group, dynamic Function(BaseMessage)? onItemTap, CometChatPinnedMessagesStyle? style, bool? hideUnpinOption, bool showBackButton, bool hideAppBar}) : CometChatPinnedMessages
 [ctor] CometChatPinnedMessagesStyle.new({Color? backgroundColor, Color? appBarColor, TextStyle? titleTextStyle, TextStyle? itemTitleTextStyle, TextStyle? itemSubtitleTextStyle, TextStyle? itemDateTextStyle, Color? iconColor, Color? unpinIconColor, Color? separatorColor, BorderRadiusGeometry? borderRadius}) : CometChatPinnedMessagesStyle
 [ctor] CometChatPollsBubble.new({Key? key, String? loggedInUser, String? pollQuestion, List<PollOptions>? options, String? pollId, required Future<void> Function(String, String) choosePoll, String? senderUid, Map<String, dynamic>? metadata, BubbleAlignment? alignment, CometChatPollsBubbleStyle? style}) : CometChatPollsBubble
 [ctor] CometChatPollsBubbleStyle.new({TextStyle? questionTextStyle, TextStyle? voteCountTextStyle, TextStyle? pollOptionsTextStyle, Color? radioButtonColor, Color? pollOptionsBackgroundColor, Color? selectedOptionColor, Color? unSelectedOptionColor, Color? backgroundColor, Color? iconColor, BoxBorder? border, BorderRadiusGeometry? borderRadius, Color? progressColor, Color? progressBackgroundColor, CometChatAvatarStyle? voterAvatarStyle, CometChatAvatarStyle? messageBubbleAvatarStyle, CometChatDateStyle? messageBubbleDateStyle, DecorationImage? messageBubbleBackgroundImage, TextStyle? threadedMessageIndicatorTextStyle, Color? threadedMessageIndicatorIconColor, TextStyle? senderNameTextStyle, CometChatMessageReceiptStyle? messageReceiptStyle}) : CometChatPollsBubbleStyle
@@ -371,9 +371,9 @@
 [ctor] CometChatReceipt.new({Key? key, Widget? waitIcon, Widget? sentIcon, Widget? deliveredIcon, Widget? errorIcon, Widget? readIcon, CometChatMessageReceiptStyle? style, required ReceiptStatus status, double? size, CometChatColorPalette? colorPalette}) : CometChatReceipt
 [ctor] CometChatRichTextToolbar.new({Key? key, required void Function(FormatType) onFormatTap, Set<FormatType> activeFormats, Set<FormatType> hiddenFormats, CometChatRichTextToolbarStyle? style, List<CometChatMessageComposerAction> trailingActions, TextEditingController? trailingTapController}) : CometChatRichTextToolbar
 [ctor] CometChatRichTextToolbarStyle.new({Color? backgroundColor, Color? buttonColor, Color? activeButtonColor, Color? disabledButtonColor, Color? buttonIconColor, Color? activeButtonIconColor, Color? disabledButtonIconColor, BorderRadiusGeometry? borderRadius, BoxBorder? border, double? buttonSpacing, EdgeInsetsGeometry? padding, double? buttonSize, double? iconSize, Color? dividerColor}) : CometChatRichTextToolbarStyle
-[ctor] CometChatSavedMessages.new({Key? key, dynamic Function(BaseMessage)? onItemTap, CometChatSavedMessagesStyle? style, bool? hideUnsaveOption, bool showBackButton, bool popOnItemTap, bool useCloseButton}) : CometChatSavedMessages
+[ctor] CometChatSavedMessages.new({Key? key, CometChatLayoutDirection? layoutDirection, dynamic Function(BaseMessage)? onItemTap, CometChatSavedMessagesStyle? style, bool? hideUnsaveOption, bool showBackButton, bool popOnItemTap, bool useCloseButton}) : CometChatSavedMessages
 [ctor] CometChatSavedMessagesStyle.new({Color? backgroundColor, Color? appBarColor, TextStyle? titleTextStyle, TextStyle? itemTitleTextStyle, TextStyle? itemSubtitleTextStyle, TextStyle? itemContextTextStyle, TextStyle? itemDateTextStyle, Color? iconColor, Color? unsaveIconColor, Color? separatorColor}) : CometChatSavedMessagesStyle
-[ctor] CometChatSearch.new({Key? key, void Function()? onBack, dynamic Function(Conversation)? onConversationClicked, dynamic Function(BaseMessage)? onMessageClicked, void Function()? onEmpty, dynamic Function(Exception)? onError, dynamic Function(List<BaseMessage>)? onMessagesLoad, dynamic Function(List<Conversation>)? onConversationsLoad, List<SearchFilter>? searchFilters, List<SearchScope>? searchIn, User? user, Group? group, CometChatSearchStyle? searchStyle, Widget? searchBackIcon, Widget? searchClearIcon, Widget Function(BuildContext)? loadingStateView, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, Widget Function(BuildContext)? initialStateView, Widget? Function(BuildContext, Conversation)? conversationItemView, Widget? Function(BuildContext, Conversation)? conversationTitleView, Widget? Function(BuildContext, Conversation)? conversationLeadingView, Widget? Function(BuildContext, Conversation)? conversationSubtitleView, Widget? Function(BuildContext, Conversation)? conversationTailView, bool? usersStatusVisibility, bool? receiptsVisibility, bool? groupTypeVisibility, DateTimeFormatterCallback? dateSeparatorFormatterCallback, DateTimeFormatterCallback? timeSeparatorFormatterCallback, Widget? Function(BuildContext, TextMessage)? searchTextMessageView, Widget? Function(BuildContext, MediaMessage)? searchImageMessageView, Widget? Function(BuildContext, MediaMessage)? searchVideoMessageView, Widget? Function(BuildContext, MediaMessage)? searchFileMessageView, Widget? Function(BuildContext, MediaMessage)? searchAudioMessageView, ConversationsRequestBuilder? conversationsRequestBuilder, MessagesRequestBuilder? messagesRequestBuilder, SearchBloc? searchBloc}) : CometChatSearch
+[ctor] CometChatSearch.new({Key? key, CometChatLayoutDirection? layoutDirection, void Function()? onBack, dynamic Function(Conversation)? onConversationClicked, dynamic Function(BaseMessage)? onMessageClicked, void Function()? onEmpty, dynamic Function(Exception)? onError, dynamic Function(List<BaseMessage>)? onMessagesLoad, dynamic Function(List<Conversation>)? onConversationsLoad, List<SearchFilter>? searchFilters, List<SearchScope>? searchIn, User? user, Group? group, CometChatSearchStyle? searchStyle, Widget? searchBackIcon, Widget? searchClearIcon, Widget Function(BuildContext)? loadingStateView, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, Widget Function(BuildContext)? initialStateView, Widget? Function(BuildContext, Conversation)? conversationItemView, Widget? Function(BuildContext, Conversation)? conversationTitleView, Widget? Function(BuildContext, Conversation)? conversationLeadingView, Widget? Function(BuildContext, Conversation)? conversationSubtitleView, Widget? Function(BuildContext, Conversation)? conversationTailView, bool? usersStatusVisibility, bool? receiptsVisibility, bool? groupTypeVisibility, DateTimeFormatterCallback? dateSeparatorFormatterCallback, DateTimeFormatterCallback? timeSeparatorFormatterCallback, Widget? Function(BuildContext, TextMessage)? searchTextMessageView, Widget? Function(BuildContext, MediaMessage)? searchImageMessageView, Widget? Function(BuildContext, MediaMessage)? searchVideoMessageView, Widget? Function(BuildContext, MediaMessage)? searchFileMessageView, Widget? Function(BuildContext, MediaMessage)? searchAudioMessageView, ConversationsRequestBuilder? conversationsRequestBuilder, MessagesRequestBuilder? messagesRequestBuilder, SearchBloc? searchBloc}) : CometChatSearch
 [ctor] CometChatSearchListController.new({required BuilderProtocol<dynamic, dynamic> builderProtocol, String? searchKeyword, dynamic Function(Exception)? onError, bool isFetchNext, dynamic Function(List<T1>)? onLoad, void Function()? onEmpty}) : CometChatSearchListController<T1, T2>
 [ctor] CometChatSearchListControllerProtocol.new() : CometChatSearchListControllerProtocol<T1>
 [ctor] CometChatSearchStyle.new({Color? backgroundColor, Color? searchBackgroundColor, Color? searchTextColor, TextStyle? searchTextStyle, Color? searchPlaceHolderTextColor, TextStyle? searchPlaceHolderTextStyle, BorderSide? searchBorder, BorderRadius? searchBorderRadius, Color? searchBackIconColor, Color? searchClearIconColor, Color? searchFilterChipBackgroundColor, Color? searchFilterChipSelectedBackgroundColor, Color? searchFilterChipTextColor, Color? searchFilterChipSelectedTextColor, TextStyle? searchFilterChipTextStyle, TextStyle? searchFilterChipSelectedTextStyle, BoxBorder? searchFilterChipBorder, BoxBorder? searchFilterChipSelectedBorder, BorderRadius? searchFilterChipBorderRadius, Color? searchFilterIconColor, Color? searchFilterSelectedIconColor, Color? sectionHeaderTextColor, TextStyle? sectionHeaderTextStyle, Color? searchConversationTitleTextColor, TextStyle? searchConversationTitleTextStyle, Color? searchConversationSubtitleTextColor, TextStyle? searchConversationSubtitleTextStyle, Color? searchConversationItemBackgroundColor, Color? searchMessageSenderTextColor, TextStyle? searchMessageSenderTextStyle, Color? searchMessagePreviewTextColor, TextStyle? searchMessagePreviewTextStyle, Color? searchMessageDateTextColor, TextStyle? searchMessageDateTextStyle, Color? emptyStateTextColor, TextStyle? emptyStateTextStyle, Color? emptyStateSubTitleTextColor, TextStyle? emptyStateSubTitleTextStyle, Color? errorStateTextColor, TextStyle? errorStateTextStyle, Color? errorStateSubTitleTextColor, TextStyle? errorStateSubTitleTextStyle, Color? seeMoreTextColor, TextStyle? seeMoreTextStyle, CometChatAvatarStyle? avatarStyle, CometChatStatusIndicatorStyle? statusIndicatorStyle, CometChatBadgeStyle? badgeStyle, CometChatMessageReceiptStyle? receiptStyle, CometChatDateStyle? dateStyle}) : CometChatSearchStyle
@@ -406,7 +406,7 @@
 [ctor] CometChatTextStyleLink.new({TextStyle? regular}) : CometChatTextStyleLink
 [ctor] CometChatTextStyleTitle.new({TextStyle? bold, TextStyle? medium, TextStyle? regular}) : CometChatTextStyleTitle
 [ctor] CometChatThemeHelper.new() : CometChatThemeHelper
-[ctor] CometChatThreadedHeader.new({Key? key, required BaseMessage parentMessage, dynamic Function(BaseMessage, BuildContext)? messageActionView, CometChatThreadedHeaderStyle? style, required User loggedInUser, CometChatMessageTemplate? template, double? height, double? width, bool? receiptsVisibility, bool? threadSubscriptionVisibility, dynamic Function(int, bool)? onThreadSubscriptionChange, List<CometChatTextFormatter>? textFormatters, CometChatColorPalette? colorPalette, CometChatTypography? typography, CometChatSpacing? spacing, ThreadedHeaderBloc? threadedHeaderBloc}) : CometChatThreadedHeader
+[ctor] CometChatThreadedHeader.new({Key? key, CometChatLayoutDirection? layoutDirection, required BaseMessage parentMessage, dynamic Function(BaseMessage, BuildContext)? messageActionView, CometChatThreadedHeaderStyle? style, required User loggedInUser, CometChatMessageTemplate? template, double? height, double? width, bool? receiptsVisibility, bool? threadSubscriptionVisibility, dynamic Function(int, bool)? onThreadSubscriptionChange, List<CometChatTextFormatter>? textFormatters, CometChatColorPalette? colorPalette, CometChatTypography? typography, CometChatSpacing? spacing, ThreadedHeaderBloc? threadedHeaderBloc}) : CometChatThreadedHeader
 [ctor] CometChatThreadedHeaderStyle.new({Color? bubbleContainerBackGroundColor, BoxBorder? bubbleContainerBorder, BorderRadiusGeometry? bubbleContainerBorderRadius, TextStyle? countTextStyle, Color? countTextColor, Color? countContainerBackGroundColor, BoxBorder? countContainerBorder, BoxConstraints? constraints, CometChatIncomingMessageBubbleStyle? incomingMessageBubbleStyle, CometChatOutgoingMessageBubbleStyle? outgoingMessageBubbleStyle}) : CometChatThreadedHeaderStyle
 [ctor] CometChatTimeSlotSelector.new({Key? key, DateTime? from, DateTime? to, required Duration duration, dynamic Function(DateTime)? onSelection, Duration? buffer, TimeSlotSelectorStyle? style, List<DateTimeRange<DateTime>>? blockedTime, TimeFormat timeFormat, List<DateTimeRange<DateTime>>? availableSlots, required DateTime selectedDay, List<DateTimeRange<DateTime>>? nextDayBlockedTime, List<DateTimeRange<DateTime>>? nextDayAvailableSlots}) : CometChatTimeSlotSelector
 [ctor] CometChatTypingIndicatorStyle.new({TextStyle? textStyle}) : CometChatTypingIndicatorStyle
@@ -417,7 +417,7 @@
 [ctor] CometChatUIKitHelper.new() : CometChatUIKitHelper
 [ctor] CometChatUrlFormatter.new({String? trackingCharacter, RegExp? pattern, bool? showLoadingIndicator, dynamic Function(String?)? onSearch, TextStyle Function(BuildContext, BubbleAlignment?, {bool? forConversation})? messageBubbleTextStyle, TextStyle Function(BuildContext)? messageInputTextStyle, BaseMessage? message, Map<String, dynamic>? composerId, StreamSink<List<SuggestionListItem>>? suggestionListEventSink, StreamSink<String>? previousTextEventSink, User? user, Group? group}) : CometChatUrlFormatter
 [ctor] CometChatUserEvents.new() : CometChatUserEvents
-[ctor] CometChatUsers.new({Key? key, CometChatUsersStyle usersStyle, ScrollController? scrollController, String? searchPlaceholder, Widget? backButton, bool showBackButton, Widget? searchBoxIcon, bool hideSearch, SelectionMode? selectionMode, dynamic Function(List<User>?, BuildContext)? onSelection, String? title, Widget Function(BuildContext)? loadingStateView, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, List<Widget> Function(BuildContext)? appBarOptions, bool? usersStatusVisibility, ActivateSelection? activateSelection, dynamic Function(Exception)? onError, void Function()? onBack, dynamic Function(BuildContext, User)? onItemTap, dynamic Function(BuildContext, User)? onItemLongPress, List<CometChatOption>? Function(User, UsersBloc, BuildContext)? setOptions, List<CometChatOption>? Function(User, UsersBloc, BuildContext)? addOptions, Widget? submitIcon, bool? hideAppbar, double? height, double? width, bool? stickyHeaderVisibility, String? searchKeyword, dynamic Function(List<User>)? onLoad, void Function()? onEmpty, Widget? Function(BuildContext, User)? subtitleView, Widget Function(User)? listItemView, Widget? Function(BuildContext, User)? titleView, Widget? Function(BuildContext, User)? leadingView, Widget? Function(BuildContext, User)? trailingView, UsersBloc? usersBloc, UsersRequestBuilder? usersRequestBuilder}) : CometChatUsers
+[ctor] CometChatUsers.new({Key? key, CometChatLayoutDirection? layoutDirection, CometChatUsersStyle usersStyle, ScrollController? scrollController, String? searchPlaceholder, Widget? backButton, bool showBackButton, Widget? searchBoxIcon, bool hideSearch, SelectionMode? selectionMode, dynamic Function(List<User>?, BuildContext)? onSelection, String? title, Widget Function(BuildContext)? loadingStateView, Widget Function(BuildContext)? emptyStateView, Widget Function(BuildContext)? errorStateView, List<Widget> Function(BuildContext)? appBarOptions, bool? usersStatusVisibility, ActivateSelection? activateSelection, dynamic Function(Exception)? onError, void Function()? onBack, dynamic Function(BuildContext, User)? onItemTap, dynamic Function(BuildContext, User)? onItemLongPress, List<CometChatOption>? Function(User, UsersBloc, BuildContext)? setOptions, List<CometChatOption>? Function(User, UsersBloc, BuildContext)? addOptions, Widget? submitIcon, bool? hideAppbar, double? height, double? width, bool? stickyHeaderVisibility, String? searchKeyword, dynamic Function(List<User>)? onLoad, void Function()? onEmpty, Widget? Function(BuildContext, User)? subtitleView, Widget Function(User)? listItemView, Widget? Function(BuildContext, User)? titleView, Widget? Function(BuildContext, User)? leadingView, Widget? Function(BuildContext, User)? trailingView, UsersBloc? usersBloc, UsersRequestBuilder? usersRequestBuilder}) : CometChatUsers
 [ctor] CometChatUsersStyle.new({Color? backgroundColor, Border? border, BorderRadiusGeometry? borderRadius, Color? backIconColor, TextStyle? titleTextStyle, Color? titleTextColor, TextStyle? emptyStateTextStyle, Color? emptyStateTextColor, TextStyle? errorStateTextStyle, Color? errorStateTextColor, TextStyle? emptyStateSubTitleTextStyle, Color? emptyStateSubTitleTextColor, TextStyle? errorStateSubTitleTextStyle, Color? errorStateSubTitleTextColor, TextStyle? itemTitleTextStyle, Color? itemTitleTextColor, Color? separatorColor, double? separatorHeight, CometChatAvatarStyle? avatarStyle, CometChatStatusIndicatorStyle? statusIndicatorStyle, Color? searchBackgroundColor, BorderSide? searchBorder, BorderRadius? searchBorderRadius, Color? searchIconColor, Color? searchInputTextColor, TextStyle? searchInputTextStyle, Color? searchPlaceHolderTextColor, TextStyle? searchPlaceHolderTextStyle, Color? checkBoxBackgroundColor, BorderSide? checkBoxBorder, BorderRadiusGeometry? checkBoxBorderRadius, Color? checkBoxCheckedBackgroundColor, Color? listItemSelectedBackgroundColor, Color? checkboxSelectedIconColor, Color? submitIconColor, Color? retryButtonBackgroundColor, BorderSide? retryButtonBorder, BorderRadiusGeometry? retryButtonBorderRadius, Color? retryButtonTextColor, TextStyle? retryButtonTextStyle, BoxBorder? itemBorder, Color? stickyTitleColor, TextStyle? stickyTitleTextStyle}) : CometChatUsersStyle
 [ctor] CometChatVideoBubble.new({Key? key, CometChatVideoBubbleStyle? style, String? videoUrl, String? thumbnailUrl, Icon? playIcon, dynamic Function()? onClick, double? height, double? width, EdgeInsetsGeometry? padding, EdgeInsetsGeometry? margin, Map<String, dynamic>? metadata, Widget? placeHolder, CometChatColorPalette? colorPalette, CometChatSpacing? spacing, String? placeHolderImage, String? placeHolderImagePackageName}) : CometChatVideoBubble
 [ctor] CometChatVideoBubbleStyle.new({Color? playIconColor, Color? playIconBackgroundColor, Color? backgroundColor, BoxBorder? border, BorderRadiusGeometry? borderRadius, CometChatAvatarStyle? messageBubbleAvatarStyle, CometChatDateStyle? messageBubbleDateStyle, DecorationImage? messageBubbleBackgroundImage, TextStyle? threadedMessageIndicatorTextStyle, Color? threadedMessageIndicatorIconColor, TextStyle? senderNameTextStyle, CometChatMessageReceiptStyle? messageReceiptStyle}) : CometChatVideoBubbleStyle
@@ -1395,6 +1395,7 @@
 [fld] AttributedText.borderRadius : double? [get/set]
 [fld] AttributedText.end : int [get/set]
 [fld] AttributedText.isBlockElement : bool [get/set]
+[fld] AttributedText.isolated : bool [get/set]
 [fld] AttributedText.onTap : dynamic Function(String)? [get/set]
 [fld] AttributedText.padding : EdgeInsetsGeometry? [get/set]
 [fld] AttributedText.start : int [get/set]
@@ -1791,6 +1792,7 @@
 [fld] CometChatAIAssistantChatHistory.height : double? [get]
 [fld] CometChatAIAssistantChatHistory.hideDateSeparator : bool? [get]
 [fld] CometChatAIAssistantChatHistory.hideStickyDate : bool? [get]
+[fld] CometChatAIAssistantChatHistory.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatAIAssistantChatHistory.loadingStateView : Widget Function(BuildContext)? [get]
 [fld] CometChatAIAssistantChatHistory.messagesRequestBuilder : MessagesRequestBuilder? [get]
 [fld] CometChatAIAssistantChatHistory.onClose : void Function()? [get]
@@ -2087,6 +2089,7 @@
 [fld] CometChatCallButtons.group : Group? [get]
 [fld] CometChatCallButtons.hideVideoCallButton : bool? [get]
 [fld] CometChatCallButtons.hideVoiceCallButton : bool? [get]
+[fld] CometChatCallButtons.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatCallButtons.onError : dynamic Function(Exception)? [get]
 [fld] CometChatCallButtons.outgoingCallConfiguration : CometChatOutgoingCallConfiguration? [get]
 [fld] CometChatCallButtons.user : User? [get]
@@ -2115,6 +2118,7 @@
 [fld] CometChatCallLogs.errorStateView : Widget Function(BuildContext)? [get]
 [fld] CometChatCallLogs.hideAppbar : bool? [get]
 [fld] CometChatCallLogs.incomingCallIcon : Widget? [get]
+[fld] CometChatCallLogs.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatCallLogs.leadingStateView : Widget? Function(BuildContext, CallLog)? [get]
 [fld] CometChatCallLogs.listItemView : Widget? Function(CallLog, BuildContext)? [get]
 [fld] CometChatCallLogs.loadingStateView : Widget Function(BuildContext)? [get]
@@ -2439,6 +2443,7 @@
 [fld] CometChatConversations.hideError : bool? [get]
 [fld] CometChatConversations.hideOfflineNotices : bool [get]
 [fld] CometChatConversations.hideSearch : bool? [get]
+[fld] CometChatConversations.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatConversations.leadingView : Widget? Function(BuildContext, Conversation)? [get]
 [fld] CometChatConversations.listItemStyle : ListItemStyle? [get]
 [fld] CometChatConversations.listItemView : Widget Function(Conversation)? [get]
@@ -2737,6 +2742,7 @@
 [fld] CometChatGroupMembers.hideScopeChangeOption : bool? [get]
 [fld] CometChatGroupMembers.hideSearch : bool [get]
 [fld] CometChatGroupMembers.hideSeparator : bool? [get]
+[fld] CometChatGroupMembers.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatGroupMembers.leadingView : Widget? Function(BuildContext, GroupMember)? [get]
 [fld] CometChatGroupMembers.listItemView : Widget Function(GroupMember)? [get]
 [fld] CometChatGroupMembers.loadingStateView : Widget Function(BuildContext)? [get]
@@ -2863,6 +2869,7 @@
 [fld] CometChatGroups.hideAppbar : bool? [get]
 [fld] CometChatGroups.hideError : bool? [get]
 [fld] CometChatGroups.hideSearch : bool [get]
+[fld] CometChatGroups.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatGroups.leadingView : Widget? Function(BuildContext, Group)? [get]
 [fld] CometChatGroups.listItemView : Widget Function(Group)? [get]
 [fld] CometChatGroups.loadingStateView : Widget Function(BuildContext)? [get]
@@ -3106,6 +3113,10 @@
 [fld] CometChatKeyboardDiagnosticsSource.values : List<CometChatKeyboardDiagnosticsSource> [get] [static]
 [fld] CometChatKeyboardDiagnosticsSource.viewInsets : CometChatKeyboardDiagnosticsSource [get] [static]
 [fld] CometChatKeyboardDiagnosticsSource.widgetActivate : CometChatKeyboardDiagnosticsSource [get] [static]
+[fld] CometChatLayoutDirection.auto : CometChatLayoutDirection [get] [static]
+[fld] CometChatLayoutDirection.ltr : CometChatLayoutDirection [get] [static]
+[fld] CometChatLayoutDirection.rtl : CometChatLayoutDirection [get] [static]
+[fld] CometChatLayoutDirection.values : List<CometChatLayoutDirection> [get] [static]
 [fld] CometChatLinkPreviewBubble.alignment : BubbleAlignment? [get]
 [fld] CometChatLinkPreviewBubble.child : Widget? [get]
 [fld] CometChatLinkPreviewBubble.defaultImage : Widget? [get]
@@ -3394,6 +3405,7 @@
 [fld] CometChatMessageComposer.hideVideoAttachmentOption : bool? [get]
 [fld] CometChatMessageComposer.hideVoiceRecordingButton : bool? [get]
 [fld] CometChatMessageComposer.layout : CometChatComposerLayout [get]
+[fld] CometChatMessageComposer.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatMessageComposer.maxLine : int? [get]
 [fld] CometChatMessageComposer.mentionAllLabel : String? [get]
 [fld] CometChatMessageComposer.mentionAllLabelId : String? [get]
@@ -3481,6 +3493,7 @@
 [fld] CometChatMessageHeader.hideNewChatButton : bool? [get]
 [fld] CometChatMessageHeader.hideVideoCallButton : bool? [get]
 [fld] CometChatMessageHeader.hideVoiceCallButton : bool? [get]
+[fld] CometChatMessageHeader.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatMessageHeader.leadingStateView : Widget? Function(Group?, User?, BuildContext)? [get]
 [fld] CometChatMessageHeader.listItemStyle : ListItemStyle? [get]
 [fld] CometChatMessageHeader.listItemView : Widget Function(Group?, User?, BuildContext)? [get]
@@ -3529,6 +3542,7 @@
 [fld] CometChatMessageHeaderStyle.titleTextStyle : TextStyle? [get]
 [fld] CometChatMessageHeaderStyle.typingIndicatorTextStyle : TextStyle? [get]
 [fld] CometChatMessageInformation.colorPalette : CometChatColorPalette? [get]
+[fld] CometChatMessageInformation.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatMessageInformation.message : BaseMessage [get]
 [fld] CometChatMessageInformation.messageInformationBloc : MessageInformationBloc? [get]
 [fld] CometChatMessageInformation.messageInformationStyle : CometChatMessageInformationStyle? [get]
@@ -3650,6 +3664,7 @@
 [fld] CometChatMessageList.hideTranslateMessageOption : bool? [get]
 [fld] CometChatMessageList.hideUnpinMessageOption : bool? [get]
 [fld] CometChatMessageList.hideUnsaveMessageOption : bool? [get]
+[fld] CometChatMessageList.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatMessageList.loadLastAgentConversation : bool [get]
 [fld] CometChatMessageList.loadingStateView : Widget Function(BuildContext)? [get]
 [fld] CometChatMessageList.margin : EdgeInsetsGeometry? [get]
@@ -3782,6 +3797,7 @@
 [fld] CometChatNotificationFeed.emptyStateView : Widget? [get]
 [fld] CometChatNotificationFeed.errorStateView : Widget? [get]
 [fld] CometChatNotificationFeed.headerView : Widget? [get]
+[fld] CometChatNotificationFeed.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatNotificationFeed.loadingStateView : Widget? [get]
 [fld] CometChatNotificationFeed.notificationCategoriesRequestBuilder : NotificationCategoriesRequestBuilder? [get]
 [fld] CometChatNotificationFeed.notificationFeedBloc : NotificationFeedBloc? [get]
@@ -3835,6 +3851,7 @@
 [fld] CometChatNotificationFeedStyle.unreadIndicatorColor : Color? [get]
 [fld] CometChatOngoingCall.bloc : OngoingCallBloc? [get]
 [fld] CometChatOngoingCall.callWorkFlow : CallWorkFlow? [get]
+[fld] CometChatOngoingCall.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatOngoingCall.onError : dynamic Function(Exception)? [get]
 [fld] CometChatOngoingCall.sessionId : String [get]
 [fld] CometChatOngoingCall.sessionSettingsBuilder : SessionSettingsBuilder [get]
@@ -3856,6 +3873,7 @@
 [fld] CometChatOutgoingCall.declineButtonIcon : Widget? [get]
 [fld] CometChatOutgoingCall.disableSoundForCalls : bool? [get]
 [fld] CometChatOutgoingCall.height : double? [get]
+[fld] CometChatOutgoingCall.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatOutgoingCall.onCancelled : dynamic Function(BuildContext, Call)? [get]
 [fld] CometChatOutgoingCall.onError : dynamic Function(Exception)? [get]
 [fld] CometChatOutgoingCall.outgoingCallStyle : CometChatOutgoingCallStyle? [get]
@@ -3935,6 +3953,7 @@
 [fld] CometChatPinnedMessages.group : Group? [get]
 [fld] CometChatPinnedMessages.hideAppBar : bool [get]
 [fld] CometChatPinnedMessages.hideUnpinOption : bool? [get]
+[fld] CometChatPinnedMessages.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatPinnedMessages.onItemTap : dynamic Function(BaseMessage)? [get]
 [fld] CometChatPinnedMessages.showBackButton : bool [get]
 [fld] CometChatPinnedMessages.style : CometChatPinnedMessagesStyle? [get]
@@ -4081,6 +4100,7 @@
 [fld] CometChatRichTextToolbarStyle.iconSize : double? [get]
 [fld] CometChatRichTextToolbarStyle.padding : EdgeInsetsGeometry? [get]
 [fld] CometChatSavedMessages.hideUnsaveOption : bool? [get]
+[fld] CometChatSavedMessages.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatSavedMessages.onItemTap : dynamic Function(BaseMessage)? [get]
 [fld] CometChatSavedMessages.popOnItemTap : bool [get]
 [fld] CometChatSavedMessages.showBackButton : bool [get]
@@ -4108,6 +4128,7 @@
 [fld] CometChatSearch.group : Group? [get]
 [fld] CometChatSearch.groupTypeVisibility : bool? [get]
 [fld] CometChatSearch.initialStateView : Widget Function(BuildContext)? [get]
+[fld] CometChatSearch.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatSearch.loadingStateView : Widget Function(BuildContext)? [get]
 [fld] CometChatSearch.messagesRequestBuilder : MessagesRequestBuilder? [get]
 [fld] CometChatSearch.onBack : void Function()? [get]
@@ -4418,6 +4439,7 @@
 [fld] CometChatThemeMode.mode : ThemeMode [get/set] [static]
 [fld] CometChatThreadedHeader.colorPalette : CometChatColorPalette? [get]
 [fld] CometChatThreadedHeader.height : double? [get]
+[fld] CometChatThreadedHeader.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatThreadedHeader.loggedInUser : User [get]
 [fld] CometChatThreadedHeader.messageActionView : dynamic Function(BaseMessage, BuildContext)? [get]
 [fld] CometChatThreadedHeader.onThreadSubscriptionChange : dynamic Function(int, bool)? [get]
@@ -4468,6 +4490,7 @@
 [fld] CometChatUIKit.authenticationSettings : UIKitSettings? [get/set] [static]
 [fld] CometChatUIKit.conversationUpdateSettings : ConversationUpdateSettings? [get/set] [static]
 [fld] CometChatUIKit.initializedFromSettings : bool [get/set] [static]
+[fld] CometChatUIKit.layoutDirection : CometChatLayoutDirection [get] [static]
 [fld] CometChatUIKit.localTimeZoneIdentifier : String [get/set] [static]
 [fld] CometChatUIKit.localTimeZoneName : String [get/set] [static]
 [fld] CometChatUIKit.loggedInUser : User? [get/set] [static]
@@ -4496,6 +4519,7 @@
 [fld] CometChatUsers.height : double? [get]
 [fld] CometChatUsers.hideAppbar : bool? [get]
 [fld] CometChatUsers.hideSearch : bool [get]
+[fld] CometChatUsers.layoutDirection : CometChatLayoutDirection? [get]
 [fld] CometChatUsers.leadingView : Widget? Function(BuildContext, User)? [get]
 [fld] CometChatUsers.listItemView : Widget Function(User)? [get]
 [fld] CometChatUsers.loadingStateView : Widget Function(BuildContext)? [get]
@@ -7085,6 +7109,7 @@
 [fld] Translations.name : String [get]
 [fld] Translations.newChat : String [get]
 [fld] Translations.newGroup : String [get]
+[fld] Translations.newLabel : String [get]
 [fld] Translations.newMessage : String [get]
 [fld] Translations.newMessages : String [get]
 [fld] Translations.next : String [get]
@@ -7119,6 +7144,8 @@
 [fld] Translations.noUsersFound : String [get]
 [fld] Translations.noVideos : String [get]
 [fld] Translations.noVote : String [get]
+[fld] Translations.notificationFeedEmptySubtitle : String [get]
+[fld] Translations.notificationFeedEmptyTitle : String [get]
 [fld] Translations.notifications : String [get]
 [fld] Translations.notifyAll : String [get]
 [fld] Translations.notifyEveryoneInThisGroup : String [get]
@@ -7633,6 +7660,7 @@
 [fld] TranslationsAr.name : String [get]
 [fld] TranslationsAr.newChat : String [get]
 [fld] TranslationsAr.newGroup : String [get]
+[fld] TranslationsAr.newLabel : String [get]
 [fld] TranslationsAr.newMessage : String [get]
 [fld] TranslationsAr.newMessages : String [get]
 [fld] TranslationsAr.next : String [get]
@@ -7667,6 +7695,8 @@
 [fld] TranslationsAr.noUsersFound : String [get]
 [fld] TranslationsAr.noVideos : String [get]
 [fld] TranslationsAr.noVote : String [get]
+[fld] TranslationsAr.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsAr.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsAr.notifications : String [get]
 [fld] TranslationsAr.notifyAll : String [get]
 [fld] TranslationsAr.notifyEveryoneInThisGroup : String [get]
@@ -8181,6 +8211,7 @@
 [fld] TranslationsDe.name : String [get]
 [fld] TranslationsDe.newChat : String [get]
 [fld] TranslationsDe.newGroup : String [get]
+[fld] TranslationsDe.newLabel : String [get]
 [fld] TranslationsDe.newMessage : String [get]
 [fld] TranslationsDe.newMessages : String [get]
 [fld] TranslationsDe.next : String [get]
@@ -8215,6 +8246,8 @@
 [fld] TranslationsDe.noUsersFound : String [get]
 [fld] TranslationsDe.noVideos : String [get]
 [fld] TranslationsDe.noVote : String [get]
+[fld] TranslationsDe.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsDe.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsDe.notifications : String [get]
 [fld] TranslationsDe.notifyAll : String [get]
 [fld] TranslationsDe.notifyEveryoneInThisGroup : String [get]
@@ -8729,6 +8762,7 @@
 [fld] TranslationsEn.name : String [get]
 [fld] TranslationsEn.newChat : String [get]
 [fld] TranslationsEn.newGroup : String [get]
+[fld] TranslationsEn.newLabel : String [get]
 [fld] TranslationsEn.newMessage : String [get]
 [fld] TranslationsEn.newMessages : String [get]
 [fld] TranslationsEn.next : String [get]
@@ -8763,6 +8797,8 @@
 [fld] TranslationsEn.noUsersFound : String [get]
 [fld] TranslationsEn.noVideos : String [get]
 [fld] TranslationsEn.noVote : String [get]
+[fld] TranslationsEn.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsEn.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsEn.notifications : String [get]
 [fld] TranslationsEn.notifyAll : String [get]
 [fld] TranslationsEn.notifyEveryoneInThisGroup : String [get]
@@ -9277,6 +9313,7 @@
 [fld] TranslationsEnGb.name : String [get]
 [fld] TranslationsEnGb.newChat : String [get]
 [fld] TranslationsEnGb.newGroup : String [get]
+[fld] TranslationsEnGb.newLabel : String [get]
 [fld] TranslationsEnGb.newMessage : String [get]
 [fld] TranslationsEnGb.newMessages : String [get]
 [fld] TranslationsEnGb.next : String [get]
@@ -9311,6 +9348,8 @@
 [fld] TranslationsEnGb.noUsersFound : String [get]
 [fld] TranslationsEnGb.noVideos : String [get]
 [fld] TranslationsEnGb.noVote : String [get]
+[fld] TranslationsEnGb.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsEnGb.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsEnGb.notifications : String [get]
 [fld] TranslationsEnGb.notifyAll : String [get]
 [fld] TranslationsEnGb.notifyEveryoneInThisGroup : String [get]
@@ -9825,6 +9864,7 @@
 [fld] TranslationsEs.name : String [get]
 [fld] TranslationsEs.newChat : String [get]
 [fld] TranslationsEs.newGroup : String [get]
+[fld] TranslationsEs.newLabel : String [get]
 [fld] TranslationsEs.newMessage : String [get]
 [fld] TranslationsEs.newMessages : String [get]
 [fld] TranslationsEs.next : String [get]
@@ -9859,6 +9899,8 @@
 [fld] TranslationsEs.noUsersFound : String [get]
 [fld] TranslationsEs.noVideos : String [get]
 [fld] TranslationsEs.noVote : String [get]
+[fld] TranslationsEs.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsEs.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsEs.notifications : String [get]
 [fld] TranslationsEs.notifyAll : String [get]
 [fld] TranslationsEs.notifyEveryoneInThisGroup : String [get]
@@ -10373,6 +10415,7 @@
 [fld] TranslationsFr.name : String [get]
 [fld] TranslationsFr.newChat : String [get]
 [fld] TranslationsFr.newGroup : String [get]
+[fld] TranslationsFr.newLabel : String [get]
 [fld] TranslationsFr.newMessage : String [get]
 [fld] TranslationsFr.newMessages : String [get]
 [fld] TranslationsFr.next : String [get]
@@ -10407,6 +10450,8 @@
 [fld] TranslationsFr.noUsersFound : String [get]
 [fld] TranslationsFr.noVideos : String [get]
 [fld] TranslationsFr.noVote : String [get]
+[fld] TranslationsFr.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsFr.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsFr.notifications : String [get]
 [fld] TranslationsFr.notifyAll : String [get]
 [fld] TranslationsFr.notifyEveryoneInThisGroup : String [get]
@@ -10921,6 +10966,7 @@
 [fld] TranslationsHi.name : String [get]
 [fld] TranslationsHi.newChat : String [get]
 [fld] TranslationsHi.newGroup : String [get]
+[fld] TranslationsHi.newLabel : String [get]
 [fld] TranslationsHi.newMessage : String [get]
 [fld] TranslationsHi.newMessages : String [get]
 [fld] TranslationsHi.next : String [get]
@@ -10955,6 +11001,8 @@
 [fld] TranslationsHi.noUsersFound : String [get]
 [fld] TranslationsHi.noVideos : String [get]
 [fld] TranslationsHi.noVote : String [get]
+[fld] TranslationsHi.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsHi.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsHi.notifications : String [get]
 [fld] TranslationsHi.notifyAll : String [get]
 [fld] TranslationsHi.notifyEveryoneInThisGroup : String [get]
@@ -11469,6 +11517,7 @@
 [fld] TranslationsHu.name : String [get]
 [fld] TranslationsHu.newChat : String [get]
 [fld] TranslationsHu.newGroup : String [get]
+[fld] TranslationsHu.newLabel : String [get]
 [fld] TranslationsHu.newMessage : String [get]
 [fld] TranslationsHu.newMessages : String [get]
 [fld] TranslationsHu.next : String [get]
@@ -11503,6 +11552,8 @@
 [fld] TranslationsHu.noUsersFound : String [get]
 [fld] TranslationsHu.noVideos : String [get]
 [fld] TranslationsHu.noVote : String [get]
+[fld] TranslationsHu.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsHu.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsHu.notifications : String [get]
 [fld] TranslationsHu.notifyAll : String [get]
 [fld] TranslationsHu.notifyEveryoneInThisGroup : String [get]
@@ -12017,6 +12068,7 @@
 [fld] TranslationsJa.name : String [get]
 [fld] TranslationsJa.newChat : String [get]
 [fld] TranslationsJa.newGroup : String [get]
+[fld] TranslationsJa.newLabel : String [get]
 [fld] TranslationsJa.newMessage : String [get]
 [fld] TranslationsJa.newMessages : String [get]
 [fld] TranslationsJa.next : String [get]
@@ -12051,6 +12103,8 @@
 [fld] TranslationsJa.noUsersFound : String [get]
 [fld] TranslationsJa.noVideos : String [get]
 [fld] TranslationsJa.noVote : String [get]
+[fld] TranslationsJa.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsJa.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsJa.notifications : String [get]
 [fld] TranslationsJa.notifyAll : String [get]
 [fld] TranslationsJa.notifyEveryoneInThisGroup : String [get]
@@ -12565,6 +12619,7 @@
 [fld] TranslationsKo.name : String [get]
 [fld] TranslationsKo.newChat : String [get]
 [fld] TranslationsKo.newGroup : String [get]
+[fld] TranslationsKo.newLabel : String [get]
 [fld] TranslationsKo.newMessage : String [get]
 [fld] TranslationsKo.newMessages : String [get]
 [fld] TranslationsKo.next : String [get]
@@ -12599,6 +12654,8 @@
 [fld] TranslationsKo.noUsersFound : String [get]
 [fld] TranslationsKo.noVideos : String [get]
 [fld] TranslationsKo.noVote : String [get]
+[fld] TranslationsKo.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsKo.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsKo.notifications : String [get]
 [fld] TranslationsKo.notifyAll : String [get]
 [fld] TranslationsKo.notifyEveryoneInThisGroup : String [get]
@@ -13113,6 +13170,7 @@
 [fld] TranslationsLt.name : String [get]
 [fld] TranslationsLt.newChat : String [get]
 [fld] TranslationsLt.newGroup : String [get]
+[fld] TranslationsLt.newLabel : String [get]
 [fld] TranslationsLt.newMessage : String [get]
 [fld] TranslationsLt.newMessages : String [get]
 [fld] TranslationsLt.next : String [get]
@@ -13147,6 +13205,8 @@
 [fld] TranslationsLt.noUsersFound : String [get]
 [fld] TranslationsLt.noVideos : String [get]
 [fld] TranslationsLt.noVote : String [get]
+[fld] TranslationsLt.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsLt.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsLt.notifications : String [get]
 [fld] TranslationsLt.notifyAll : String [get]
 [fld] TranslationsLt.notifyEveryoneInThisGroup : String [get]
@@ -13661,6 +13721,7 @@
 [fld] TranslationsMs.name : String [get]
 [fld] TranslationsMs.newChat : String [get]
 [fld] TranslationsMs.newGroup : String [get]
+[fld] TranslationsMs.newLabel : String [get]
 [fld] TranslationsMs.newMessage : String [get]
 [fld] TranslationsMs.newMessages : String [get]
 [fld] TranslationsMs.next : String [get]
@@ -13695,6 +13756,8 @@
 [fld] TranslationsMs.noUsersFound : String [get]
 [fld] TranslationsMs.noVideos : String [get]
 [fld] TranslationsMs.noVote : String [get]
+[fld] TranslationsMs.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsMs.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsMs.notifications : String [get]
 [fld] TranslationsMs.notifyAll : String [get]
 [fld] TranslationsMs.notifyEveryoneInThisGroup : String [get]
@@ -14209,6 +14272,7 @@
 [fld] TranslationsNl.name : String [get]
 [fld] TranslationsNl.newChat : String [get]
 [fld] TranslationsNl.newGroup : String [get]
+[fld] TranslationsNl.newLabel : String [get]
 [fld] TranslationsNl.newMessage : String [get]
 [fld] TranslationsNl.newMessages : String [get]
 [fld] TranslationsNl.next : String [get]
@@ -14243,6 +14307,8 @@
 [fld] TranslationsNl.noUsersFound : String [get]
 [fld] TranslationsNl.noVideos : String [get]
 [fld] TranslationsNl.noVote : String [get]
+[fld] TranslationsNl.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsNl.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsNl.notifications : String [get]
 [fld] TranslationsNl.notifyAll : String [get]
 [fld] TranslationsNl.notifyEveryoneInThisGroup : String [get]
@@ -14757,6 +14823,7 @@
 [fld] TranslationsPt.name : String [get]
 [fld] TranslationsPt.newChat : String [get]
 [fld] TranslationsPt.newGroup : String [get]
+[fld] TranslationsPt.newLabel : String [get]
 [fld] TranslationsPt.newMessage : String [get]
 [fld] TranslationsPt.newMessages : String [get]
 [fld] TranslationsPt.next : String [get]
@@ -14791,6 +14858,8 @@
 [fld] TranslationsPt.noUsersFound : String [get]
 [fld] TranslationsPt.noVideos : String [get]
 [fld] TranslationsPt.noVote : String [get]
+[fld] TranslationsPt.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsPt.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsPt.notifications : String [get]
 [fld] TranslationsPt.notifyAll : String [get]
 [fld] TranslationsPt.notifyEveryoneInThisGroup : String [get]
@@ -15305,6 +15374,7 @@
 [fld] TranslationsRu.name : String [get]
 [fld] TranslationsRu.newChat : String [get]
 [fld] TranslationsRu.newGroup : String [get]
+[fld] TranslationsRu.newLabel : String [get]
 [fld] TranslationsRu.newMessage : String [get]
 [fld] TranslationsRu.newMessages : String [get]
 [fld] TranslationsRu.next : String [get]
@@ -15339,6 +15409,8 @@
 [fld] TranslationsRu.noUsersFound : String [get]
 [fld] TranslationsRu.noVideos : String [get]
 [fld] TranslationsRu.noVote : String [get]
+[fld] TranslationsRu.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsRu.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsRu.notifications : String [get]
 [fld] TranslationsRu.notifyAll : String [get]
 [fld] TranslationsRu.notifyEveryoneInThisGroup : String [get]
@@ -15853,6 +15925,7 @@
 [fld] TranslationsSv.name : String [get]
 [fld] TranslationsSv.newChat : String [get]
 [fld] TranslationsSv.newGroup : String [get]
+[fld] TranslationsSv.newLabel : String [get]
 [fld] TranslationsSv.newMessage : String [get]
 [fld] TranslationsSv.newMessages : String [get]
 [fld] TranslationsSv.next : String [get]
@@ -15887,6 +15960,8 @@
 [fld] TranslationsSv.noUsersFound : String [get]
 [fld] TranslationsSv.noVideos : String [get]
 [fld] TranslationsSv.noVote : String [get]
+[fld] TranslationsSv.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsSv.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsSv.notifications : String [get]
 [fld] TranslationsSv.notifyAll : String [get]
 [fld] TranslationsSv.notifyEveryoneInThisGroup : String [get]
@@ -16401,6 +16476,7 @@
 [fld] TranslationsTr.name : String [get]
 [fld] TranslationsTr.newChat : String [get]
 [fld] TranslationsTr.newGroup : String [get]
+[fld] TranslationsTr.newLabel : String [get]
 [fld] TranslationsTr.newMessage : String [get]
 [fld] TranslationsTr.newMessages : String [get]
 [fld] TranslationsTr.next : String [get]
@@ -16435,6 +16511,8 @@
 [fld] TranslationsTr.noUsersFound : String [get]
 [fld] TranslationsTr.noVideos : String [get]
 [fld] TranslationsTr.noVote : String [get]
+[fld] TranslationsTr.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsTr.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsTr.notifications : String [get]
 [fld] TranslationsTr.notifyAll : String [get]
 [fld] TranslationsTr.notifyEveryoneInThisGroup : String [get]
@@ -16949,6 +17027,7 @@
 [fld] TranslationsZh.name : String [get]
 [fld] TranslationsZh.newChat : String [get]
 [fld] TranslationsZh.newGroup : String [get]
+[fld] TranslationsZh.newLabel : String [get]
 [fld] TranslationsZh.newMessage : String [get]
 [fld] TranslationsZh.newMessages : String [get]
 [fld] TranslationsZh.next : String [get]
@@ -16983,6 +17062,8 @@
 [fld] TranslationsZh.noUsersFound : String [get]
 [fld] TranslationsZh.noVideos : String [get]
 [fld] TranslationsZh.noVote : String [get]
+[fld] TranslationsZh.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsZh.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsZh.notifications : String [get]
 [fld] TranslationsZh.notifyAll : String [get]
 [fld] TranslationsZh.notifyEveryoneInThisGroup : String [get]
@@ -17497,6 +17578,7 @@
 [fld] TranslationsZhTw.name : String [get]
 [fld] TranslationsZhTw.newChat : String [get]
 [fld] TranslationsZhTw.newGroup : String [get]
+[fld] TranslationsZhTw.newLabel : String [get]
 [fld] TranslationsZhTw.newMessage : String [get]
 [fld] TranslationsZhTw.newMessages : String [get]
 [fld] TranslationsZhTw.next : String [get]
@@ -17531,6 +17613,8 @@
 [fld] TranslationsZhTw.noUsersFound : String [get]
 [fld] TranslationsZhTw.noVideos : String [get]
 [fld] TranslationsZhTw.noVote : String [get]
+[fld] TranslationsZhTw.notificationFeedEmptySubtitle : String [get]
+[fld] TranslationsZhTw.notificationFeedEmptyTitle : String [get]
 [fld] TranslationsZhTw.notifications : String [get]
 [fld] TranslationsZhTw.notifyAll : String [get]
 [fld] TranslationsZhTw.notifyEveryoneInThisGroup : String [get]
@@ -17784,6 +17868,7 @@
 [fld] UIKitSettings.dateTimeFormatterCallback : DateTimeFormatterCallback? [get]
 [fld] UIKitSettings.enableCalls : bool [get]
 [fld] UIKitSettings.enableThreadSubscription : bool [get]
+[fld] UIKitSettings.layoutDirection : CometChatLayoutDirection [get]
 [fld] UIKitSettings.offlineConfig : OfflineConfig? [get]
 [fld] UIKitSettings.region : String? [get]
 [fld] UIKitSettings.roles : List<String>? [get]
@@ -17798,6 +17883,7 @@
 [fld] UIKitSettingsBuilder.dateTimeFormatterCallback : DateTimeFormatterCallback? [get/set]
 [fld] UIKitSettingsBuilder.enableCalls : bool [get/set]
 [fld] UIKitSettingsBuilder.enableThreadSubscription : bool [get/set]
+[fld] UIKitSettingsBuilder.layoutDirection : CometChatLayoutDirection [get/set]
 [fld] UIKitSettingsBuilder.offlineConfig : OfflineConfig? [get/set]
 [fld] UIKitSettingsBuilder.region : String? [get/set]
 [fld] UIKitSettingsBuilder.roles : List<String>? [get/set]
@@ -18002,7 +18088,7 @@
 [func] sendStateOf(BaseMessage m) : CometChatMessageSendState [static]  @ cometchat_chat_uikit.dart, shared_ui/src/offline/message_send_state.dart
 [func] showCometChatAiOptionSheet({required BuildContext context, required List<CometChatMessageComposerAction> actionItems, User? user, Group? group, CometChatColorPalette? colorPalette, CometChatTypography? typography, CometChatSpacing? spacing, CometChatAiOptionSheetStyle? style, AIOptionsStyle? aiOptionStyle}) : Future<CometChatMessageComposerAction?>? [static]  @ cometchat_chat_uikit.dart, shared_ui/cometchat_uikit_shared.dart, shared_ui/src/views/ai_option_sheet/cometchat_ai_option_sheet.dart
 [func] showCometChatAttachmentOptionSheet({required BuildContext context, required List<ActionItem> actionItems, required CometChatColorPalette colorPalette, CometChatAttachmentOptionSheetStyle? style}) : Future<ActionItem?>? [static]  @ cometchat_chat_uikit.dart, shared_ui/cometchat_uikit_shared.dart, shared_ui/src/clean_architecture/presentation/views/misc/action_sheet/cometchat_action_sheet.dart
-[func] showCometChatCreatePoll({required BuildContext context, required CometChatColorPalette colorPalette, required CometChatSpacing spacing, String? uid, String? guid, String? title, BaseMessage? quotedMessage, Group? groupObject, User? userObject}) : Future<String?> [static]  @ chat_ui/src/extensions/extension.dart, chat_ui/src/extensions/polls/cometchat_create_poll.dart, cometchat_chat_uikit.dart
+[func] showCometChatCreatePoll({required BuildContext context, required CometChatColorPalette colorPalette, required CometChatSpacing spacing, String? uid, String? guid, String? title, BaseMessage? quotedMessage, Group? groupObject, User? userObject, CometChatLayoutDirection? layoutDirection}) : Future<String?> [static]  @ chat_ui/src/extensions/extension.dart, chat_ui/src/extensions/polls/cometchat_create_poll.dart, cometchat_chat_uikit.dart
 [func] showCometChatEmojiKeyboard({required BuildContext context, required CometChatColorPalette colorPalette}) : Future<String?> [static]  @ chat_ui/src/message_composer/cometchat_emoji_keyboard.dart, cometchat_chat_uikit.dart
 [func] showLoadingIndicatorDialog(BuildContext context, {Color? background, Color? shadowColor, Color? progressIndicatorColor}) : void [static]  @ cometchat_chat_uikit.dart, shared_ui/cometchat_uikit_shared.dart, shared_ui/src/clean_architecture/clean_architecture.dart, shared_ui/src/clean_architecture/core/core.dart, shared_ui/src/clean_architecture/core/utils/loading_indicator.dart, shared_ui/src/clean_architecture/core/utils/utils.dart, shared_ui/src/clean_architecture/presentation/presentation.dart, shared_ui/src/clean_architecture/presentation/widgets/common/loading_indicator.dart, shared_ui/src/clean_architecture/presentation/widgets/widgets.dart
 [func] showMessageInformation({required BuildContext context, required BaseMessage message, String? title, CometChatMessageTemplate? template, CometChatMessageInformationStyle? messageInformationStyle, List<CometChatTextFormatter>? textFormatters}) : Future<dynamic> [static]  @ chat_ui/src/message_information/message_information.dart, chat_ui/src/message_information/widgets/cometchat_message_information.dart, chat_ui/src/message_information/widgets/widgets.dart, cometchat_chat_uikit.dart
@@ -18511,6 +18597,7 @@
 [meth] CometChatIncomingMessageBubbleStyle.of(BuildContext context) : CometChatIncomingMessageBubbleStyle [static]
 [meth] CometChatInlineAudioRecorderStyle.merge(CometChatInlineAudioRecorderStyle? other) : CometChatInlineAudioRecorderStyle
 [meth] CometChatInlineAudioRecorderStyle.of(BuildContext context) : CometChatInlineAudioRecorderStyle [static]
+[meth] CometChatLayoutDirection.toTextDirection() : TextDirection?
 [meth] CometChatLinkPreviewBubbleStyle.merge(CometChatLinkPreviewBubbleStyle? other) : CometChatLinkPreviewBubbleStyle
 [meth] CometChatLinkPreviewBubbleStyle.of(BuildContext context) : CometChatLinkPreviewBubbleStyle [static]
 [meth] CometChatLinkPreviewStyle.merge(CometChatLinkPreviewStyle? other) : CometChatLinkPreviewStyle
@@ -18903,6 +18990,7 @@
 [meth] CometChatUIKit.sendMediaMessage(MediaMessage message, {dynamic Function(MediaMessage)? onSuccess, dynamic Function(CometChatException)? onError, bool replacePathForIOS}) : Future<MediaMessage?> [static]
 [meth] CometChatUIKit.sendSchedulerMessage(SchedulerMessage message, {dynamic Function(SchedulerMessage)? onSuccess, dynamic Function(CometChatException)? onError}) : Future<SchedulerMessage?> [static]
 [meth] CometChatUIKit.sendTextMessage(TextMessage message, {dynamic Function(TextMessage)? onSuccess, dynamic Function(CometChatException)? onError}) : Future<TextMessage?> [static]
+[meth] CometChatUIKit.setLayoutDirection(CometChatLayoutDirection value) : void [static]
 [meth] CometChatUIKit.updateUser(User user, {dynamic Function(User)? onSuccess, dynamic Function(CometChatException)? onError}) : Future<User?> [static]
 [meth] CometChatUIKitCalls.acceptCall(String sessionId, {dynamic Function(Call)? onSuccess, dynamic Function(CometChatException)? onError}) : void [static]
 [meth] CometChatUIKitCalls.endSession({dynamic Function(String)? onSuccess, dynamic Function(CometChatCallsException)? onError}) : Future<void> [static]
@@ -20231,7 +20319,7 @@
 [meth] VideoBubbleFactory.createKey(String category, String type) : String [static]
 [meth] VideoBubbleFactory.getFactoryKey(BaseMessage message) : String [static]
 [meth] WebViewStyle.merge(WebViewStyle mergeWith) : WebViewStyle
-[meth] WidgetPositionUtil.getWidgetPosition(BuildContext context, GlobalKey<State<StatefulWidget>> widgetKey) : RelativeRect? [static]
+[meth] WidgetPositionUtil.getWidgetPosition(BuildContext context, GlobalKey<State<StatefulWidget>> widgetKey, {TextDirection? textDirection}) : RelativeRect? [static]
 [type] AIAssistantChatHistoryBloc : Bloc<AIAssistantChatHistoryEvent, AIAssistantChatHistoryState>, BlocBase<AIAssistantChatHistoryState>, Object, EmittableStateStreamableSource<AIAssistantChatHistoryState>, StateStreamableSource<AIAssistantChatHistoryState>, StateStreamable<AIAssistantChatHistoryState>, Streamable<AIAssistantChatHistoryState>, Closable, Emittable<AIAssistantChatHistoryState>, ErrorSink, BlocEventSink<AIAssistantChatHistoryEvent>, ListBase<BaseMessage>  @ chat_ui/src/ai_assistant_chat_history/bloc/ai_assistant_chat_history_bloc.dart, chat_ui/src/ai_assistant_chat_history/bloc/bloc.dart, cometchat_chat_uikit.dart
 [type] AIAssistantChatHistoryEvent : Equatable, Object  @ chat_ui/src/ai_assistant_chat_history/bloc/ai_assistant_chat_history_event.dart, chat_ui/src/ai_assistant_chat_history/bloc/bloc.dart, cometchat_chat_uikit.dart
 [type] AIAssistantChatHistoryRepository : Object  @ chat_ui/src/ai_assistant_chat_history/domain/domain.dart, chat_ui/src/ai_assistant_chat_history/domain/repositories/ai_assistant_chat_history_repository.dart, cometchat_chat_uikit.dart
@@ -20471,6 +20559,7 @@
 [type] CometChatInlineAudioRecorderStyle : Object  @ chat_ui/src/message_composer/widgets/inline_audio_recorder/inline_audio_recorder.dart, chat_ui/src/message_composer/widgets/inline_audio_recorder/inline_audio_recorder_style.dart, cometchat_chat_uikit.dart
 [type] CometChatKeyboardDiagnostics : Object  @ chat_ui/src/message_composer/cometchat_message_composer.dart, chat_ui/src/message_composer/utils/cometchat_keyboard_diagnostics.dart, cometchat_chat_uikit.dart
 [type] CometChatKeyboardDiagnosticsSource : Enum, Object  @ chat_ui/src/message_composer/cometchat_message_composer.dart, chat_ui/src/message_composer/utils/cometchat_keyboard_diagnostics.dart, cometchat_chat_uikit.dart
+[type] CometChatLayoutDirection : Enum, Object  @ cometchat_chat_uikit.dart, shared_ui/cometchat_uikit_shared.dart, shared_ui/src/layout_direction/cometchat_layout_direction.dart
 [type] CometChatLinkPreviewBubble : StatelessWidget, Widget, DiagnosticableTree, Object, Diagnosticable  @ chat_ui/src/extensions/extension.dart, chat_ui/src/extensions/link_preview/cometchat_link_preview_bubble.dart, cometchat_chat_uikit.dart
 [type] CometChatLinkPreviewBubbleStyle : ThemeExtension<CometChatLinkPreviewBubbleStyle>, Object  @ cometchat_chat_uikit.dart, shared_ui/cometchat_uikit_shared.dart, shared_ui/src/models/extension_bubble_styles/cometchat_link_preview_bubble_style.dart
 [type] CometChatLinkPreviewStyle : ThemeExtension<CometChatLinkPreviewStyle>, Object  @ chat_ui/src/message_composer/widgets/rich_text_toolbar/cometchat_link_preview_style.dart, chat_ui/src/message_composer/widgets/rich_text_toolbar/rich_text_toolbar.dart, cometchat_chat_uikit.dart

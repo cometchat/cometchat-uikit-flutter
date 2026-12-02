@@ -65,8 +65,8 @@ class CallLogsLoadingView extends StatelessWidget {
             child: Row(
               children: [
                 Padding(
-                  padding: EdgeInsets.only(
-                    right: effectiveSpacing.padding3 ?? 0,
+                  padding: EdgeInsetsDirectional.only(
+                    end: effectiveSpacing.padding3 ?? 0,
                   ),
                   child: const CircleAvatar(
                     radius: 24,
@@ -103,8 +103,8 @@ class CallLogsLoadingView extends StatelessWidget {
                 ),
                 const Spacer(),
                 Padding(
-                  padding: EdgeInsets.only(
-                    right: effectiveSpacing.padding3 ?? 0,
+                  padding: EdgeInsetsDirectional.only(
+                    end: effectiveSpacing.padding3 ?? 0,
                   ),
                   child: Container(
                     height: 32,

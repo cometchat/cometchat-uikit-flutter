@@ -383,17 +383,17 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       if (isSelected)
-                        Positioned(
-                          right: 0,
+                        PositionedDirectional(
+                          end: 0,
                           top: 0,
                           child: Container(
                             padding: EdgeInsets.all(spacing.padding ?? 4),
                             decoration: BoxDecoration(
                               color: colorPalette.iconHighlight,
-                              borderRadius: BorderRadius.only(
-                                bottomLeft:
+                              borderRadius: BorderRadiusDirectional.only(
+                                bottomStart:
                                     Radius.circular(spacing.radius2 ?? 8),
-                                topRight: Radius.circular(spacing.radius2 ?? 8),
+                                topEnd: Radius.circular(spacing.radius2 ?? 8),
                               ),
                             ),
                             child: Center(

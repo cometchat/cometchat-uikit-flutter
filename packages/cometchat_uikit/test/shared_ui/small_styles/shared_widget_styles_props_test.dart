@@ -297,14 +297,17 @@ void main() {
         isTrue,
         reason: 'subtitle',
       );
-      // The leading bar is the left side of a Border, not a fill — asserting
-      // a background colour here finds nothing.
+      // The leading bar is the start side of a BorderDirectional, not a fill
+      // — asserting a background colour here finds nothing.
       final bar = _decorations(tester)
           .map((d) => d.border)
-          .whereType<Border>()
-          .firstWhere((b) => b.left.color == _c3, orElse: () => const Border());
-      expect(bar.left.color, _c3, reason: 'leading bar tint');
-      expect(bar.left.width, 6, reason: 'leading bar width');
+          .whereType<BorderDirectional>()
+          .firstWhere(
+            (b) => b.start.color == _c3,
+            orElse: () => const BorderDirectional(),
+          );
+      expect(bar.start.color, _c3, reason: 'leading bar tint');
+      expect(bar.start.width, 6, reason: 'leading bar width');
     });
   });
 

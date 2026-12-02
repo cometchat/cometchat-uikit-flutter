@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../cometchat_chat_uikit.dart';
 import '../../../cometchat_chat_uikit.dart' as cc;
 import '../../../shared_ui/src/logging/cometchat_log.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 ///[CometChatGroupMembersController] is the view model for [CometChatGroupMembers]
 ///it contains all the business logic involved in changing the state of the UI of [CometChatGroupMembers]
@@ -471,16 +472,24 @@ class CometChatGroupMembersController
           );
         };
       case GroupMemberOptionConstants.changeScope:
+        final openerDirection = CometChatLayoutDirection.values.byName(
+          CometChatLayoutDirectionScope.resolve(context).name,
+        );
         showModalBottomSheet(
           context: context,
           barrierColor: (colorPalette.textPrimary ?? const Color(0xFF141414))
               .withValues(alpha: 0.8),
-          builder: (context) => SingleChildScrollView(
-            child: CometChatChangeScope(
-              group: group,
-              member: member,
-              onSave: changeScope,
-              style: changeScopeStyle,
+          builder: (_) => CometChatLayoutDirectionScope(
+            layoutDirection: openerDirection,
+            child: Builder(
+              builder: (context) => SingleChildScrollView(
+                child: CometChatChangeScope(
+                  group: group,
+                  member: member,
+                  onSave: changeScope,
+                  style: changeScopeStyle,
+                ),
+              ),
             ),
           ),
         );

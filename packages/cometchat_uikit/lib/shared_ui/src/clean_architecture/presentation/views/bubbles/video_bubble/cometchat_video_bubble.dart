@@ -6,6 +6,8 @@ import "../../../../clean_architecture.dart";
 import '../../../../../offline/offline_hub_event.dart';
 import '../../../../../offline/offline_media.dart';
 import 'video_player.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 ///[CometChatVideoBubble] creates a widget that gives video bubble
 ///
@@ -256,16 +258,24 @@ class _CometChatVideoBubbleState extends State<CometChatVideoBubble> {
             }
 
             if (videoUrl != null) {
+              final openerDirection = CometChatLayoutDirection.values.byName(
+                CometChatLayoutDirectionScope.resolve(context).name,
+              );
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => VideoPlayer(
-                    backIcon: colorPalette.primary,
-                    handleColor: colorPalette.borderLight,
-                    playedColor: colorPalette.primary,
-                    fullScreenBackground: colorPalette.black,
-                    videoUrl: videoUrl ?? "",
-                    playFromFile: playFromFile,
+                  builder: (_) => CometChatLayoutDirectionScope(
+                    layoutDirection: openerDirection,
+                    child: Builder(
+                      builder: (context) => VideoPlayer(
+                        backIcon: colorPalette.primary,
+                        handleColor: colorPalette.borderLight,
+                        playedColor: colorPalette.primary,
+                        fullScreenBackground: colorPalette.black,
+                        videoUrl: videoUrl ?? "",
+                        playFromFile: playFromFile,
+                      ),
+                    ),
                   ),
                 ),
               );

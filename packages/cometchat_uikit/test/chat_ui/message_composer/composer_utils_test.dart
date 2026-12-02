@@ -54,7 +54,11 @@ void main() {
       }
 
       expect(iconFor(CometChatMessageType.image), Icons.image_outlined);
-      expect(iconFor(CometChatMessageType.video), Icons.videocam_outlined);
+      // By glyph: video camera is drawn set to flip in RTL on Android and web.
+      expect(
+        iconFor(CometChatMessageType.video)?.codePoint,
+        Icons.videocam_outlined.codePoint,
+      );
       expect(iconFor(CometChatMessageType.audio), Icons.mic_outlined);
       expect(
         iconFor(CometChatMessageType.file),

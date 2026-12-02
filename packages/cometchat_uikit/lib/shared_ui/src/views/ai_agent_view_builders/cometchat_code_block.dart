@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../cometchat_uikit_shared.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 class CometChatAiAssistantCodeBlock extends StatefulWidget {
   const CometChatAiAssistantCodeBlock({
@@ -85,14 +86,22 @@ class _CometChatAiAssistantCodeBlockState
               GestureDetector(
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: widget.codes));
+                  final openerDirection = CometChatLayoutDirection.values
+                      .byName(
+                        CometChatLayoutDirectionScope.resolve(context).name,
+                      );
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       backgroundColor: widget.colorPalette?.background3,
-                      content: Text(
-                        'Code copied to clipboard',
-                        style: TextStyle(
-                          color:
-                              widget.colorPalette?.textPrimary ?? Colors.white,
+                      content: CometChatLayoutDirectionScope(
+                        layoutDirection: openerDirection,
+                        child: Text(
+                          'Code copied to clipboard',
+                          style: TextStyle(
+                            color:
+                                widget.colorPalette?.textPrimary ??
+                                Colors.white,
+                          ),
                         ),
                       ),
                     ),
@@ -108,96 +117,106 @@ class _CometChatAiAssistantCodeBlockState
           ),
         ),
 
-        // Scrollable code container with line numbers
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.only(
-              bottomLeft: Radius.circular(widget.spacing?.radius3 ?? 12),
-              bottomRight: Radius.circular(widget.spacing?.radius3 ?? 12),
+        // Scrollable code container with line numbers. Code reads left to right
+        // in every language, so the line numbers and code stay in that order
+        // in RTL too.
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(widget.spacing?.radius3 ?? 12),
+                bottomRight: Radius.circular(widget.spacing?.radius3 ?? 12),
+              ),
+              border: Border.all(
+                color: widget.colorPalette?.borderDark ?? Colors.transparent,
+                width: 1,
+              ),
             ),
-            border: Border.all(
-              color: widget.colorPalette?.borderDark ?? Colors.transparent,
-              width: 1,
-            ),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Line Numbers Column
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: widget.spacing?.padding2 ?? 8,
-                  vertical: widget.spacing?.padding5 ?? 12,
-                ),
-                decoration: BoxDecoration(
-                  color: widget.colorPalette?.background4,
-                  border: Border(
-                    right: BorderSide(
-                      color: widget.colorPalette?.borderDark ?? Colors.grey,
-                      width: 1,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Line Numbers Column
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: widget.spacing?.padding2 ?? 8,
+                    vertical: widget.spacing?.padding5 ?? 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: widget.colorPalette?.background4,
+                    // rtl-guard: ignore inside the code area, which is always left to right
+                    border: Border(
+                      right: BorderSide(
+                        color: widget.colorPalette?.borderDark ?? Colors.grey,
+                        width: 1,
+                      ),
+                    ),
+                    // rtl-guard: ignore inside the code area, which is always left to right
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(
+                        widget.spacing?.radius3 ?? 12,
+                      ),
                     ),
                   ),
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(widget.spacing?.radius3 ?? 12),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: List.generate(
-                    lineCount,
-                    (index) => Text(
-                      '${index + 1}',
-                      style: TextStyle(
-                        color: widget.colorPalette?.textTertiary ?? Colors.grey,
-                        fontSize: widget.typography?.body?.regular?.fontSize,
-                        fontFamily:
-                            widget.typography?.body?.regular?.fontFamily,
-                        height: 1.5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: List.generate(
+                      lineCount,
+                      (index) => Text(
+                        '${index + 1}',
+                        style: TextStyle(
+                          color:
+                              widget.colorPalette?.textTertiary ?? Colors.grey,
+                          fontSize: widget.typography?.body?.regular?.fontSize,
+                          fontFamily:
+                              widget.typography?.body?.regular?.fontFamily,
+                          height: 1.5,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
 
-              // Code Column with vertical + horizontal scrolling
-              Expanded(
-                child: Scrollbar(
-                  controller: _verticalController,
-                  thumbVisibility: true,
-                  child: SingleChildScrollView(
+                // Code Column with vertical + horizontal scrolling
+                Expanded(
+                  child: Scrollbar(
                     controller: _verticalController,
-                    scrollDirection: Axis.vertical,
+                    thumbVisibility: true,
                     child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      padding: EdgeInsets.all(widget.spacing?.padding5 ?? 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: List.generate(
-                          lineCount,
-                          (index) => Text(
-                            lines[index],
-                            style: _getSyntaxHighlightStyle(lines[index])
-                                .copyWith(
-                                  fontSize: widget
-                                      .typography
-                                      ?.body
-                                      ?.regular
-                                      ?.fontSize,
-                                  fontFamily: widget
-                                      .typography
-                                      ?.body
-                                      ?.regular
-                                      ?.fontFamily,
-                                  height: 1.5,
-                                ),
+                      controller: _verticalController,
+                      scrollDirection: Axis.vertical,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: EdgeInsets.all(widget.spacing?.padding5 ?? 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: List.generate(
+                            lineCount,
+                            (index) => Text(
+                              lines[index],
+                              style: _getSyntaxHighlightStyle(lines[index])
+                                  .copyWith(
+                                    fontSize: widget
+                                        .typography
+                                        ?.body
+                                        ?.regular
+                                        ?.fontSize,
+                                    fontFamily: widget
+                                        .typography
+                                        ?.body
+                                        ?.regular
+                                        ?.fontFamily,
+                                    height: 1.5,
+                                  ),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],

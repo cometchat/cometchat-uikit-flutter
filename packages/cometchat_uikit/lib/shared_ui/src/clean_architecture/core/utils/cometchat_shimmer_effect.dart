@@ -43,8 +43,10 @@ class _CometChatShimmerEffectState extends State<CometChatShimmerEffect>
         palette?.neutral400 ?? Colors.transparent,
       ],
       stops: const [0.1, 0.3, 0.4],
-      begin: const Alignment(-1.0, -0.3),
-      end: const Alignment(1.0, 0.3),
+      // From the start side to the end side, so the sweep runs right to left
+      // in RTL (F9, PR 661 review).
+      begin: const AlignmentDirectional(-1.0, -0.3),
+      end: const AlignmentDirectional(1.0, 0.3),
       tileMode: TileMode.clamp,
     );
   }
@@ -57,7 +59,16 @@ class _CometChatShimmerEffectState extends State<CometChatShimmerEffect>
       begin: baseGradient.begin,
       end: baseGradient.end,
       tileMode: baseGradient.tileMode,
-      transform: _SlidingGradientTransform(slidePercent: _controller.value),
+      // Mirror the slide only for a gradient that mirrors itself: the
+      // default one, built from AlignmentDirectional. A caller's gradient
+      // built from Alignment keeps its fixed orientation and slide
+      // (PR 661 round 2, F12).
+      transform: _SlidingGradientTransform(
+        slidePercent: _controller.value,
+        mirrored:
+            baseGradient.begin is AlignmentDirectional ||
+            baseGradient.end is AlignmentDirectional,
+      ),
     );
   }
 
@@ -70,7 +81,10 @@ class _CometChatShimmerEffectState extends State<CometChatShimmerEffect>
         animation: _controller,
         builder: (_, child) {
           return ShaderMask(
-            shaderCallback: (bounds) => _computedGradient.createShader(bounds),
+            shaderCallback: (bounds) => _computedGradient.createShader(
+              bounds,
+              textDirection: Directionality.of(context),
+            ),
             blendMode: BlendMode.srcATop,
             child: widget.child,
           );
@@ -83,10 +97,23 @@ class _CometChatShimmerEffectState extends State<CometChatShimmerEffect>
 class _SlidingGradientTransform extends GradientTransform {
   final double slidePercent;
 
-  const _SlidingGradientTransform({required this.slidePercent});
+  const _SlidingGradientTransform({
+    required this.slidePercent,
+    this.mirrored = false,
+  });
 
+  /// Whether the gradient follows the text direction, so its slide does too.
+  final bool mirrored;
+
+  /// Slides towards the end side for a [mirrored] gradient: rightwards in
+  /// LTR, leftwards in RTL. Any other gradient slides rightwards.
   @override
   Matrix4? transform(Rect bounds, {TextDirection? textDirection}) {
-    return Matrix4.translationValues(bounds.width * slidePercent, 0.0, 0.0);
+    final sign = mirrored && textDirection == TextDirection.rtl ? -1.0 : 1.0;
+    return Matrix4.translationValues(
+      sign * bounds.width * slidePercent,
+      0.0,
+      0.0,
+    );
   }
 }

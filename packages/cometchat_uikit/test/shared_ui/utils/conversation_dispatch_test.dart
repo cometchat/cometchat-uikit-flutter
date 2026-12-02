@@ -909,7 +909,9 @@ void main() {
             null,
           ),
         );
-        expect((w as Icon).icon, expected, reason: mime);
+        // Compared by glyph: video camera is drawn set to flip in RTL on
+        // Android and web (FL2.1).
+        expect((w as Icon).icon?.codePoint, expected.codePoint, reason: mime);
       });
     });
 
@@ -1156,7 +1158,7 @@ void main() {
           null,
         ),
       );
-      expect((w as Icon).icon, Icons.videocam);
+      expect((w as Icon).icon?.codePoint, Icons.videocam.codePoint);
     });
 
     final byAsset = <String, String>{

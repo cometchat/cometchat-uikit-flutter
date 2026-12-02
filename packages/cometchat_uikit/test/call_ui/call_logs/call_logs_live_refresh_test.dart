@@ -44,6 +44,8 @@ import '../helpers/call_bloc_harness.dart';
 import '../helpers/fake_call_logs_remote.dart';
 
 /// The chat SDK listeners the bloc registered, by id.
+// The kit still registers the chat SDK's CallListener (web ringing v1),
+// and lib suppresses the same deprecation line by line.
 // ignore: deprecated_member_use
 final _callListeners = <String, CallListener>{};
 final _connectionListeners = <String, ConnectionListener>{};

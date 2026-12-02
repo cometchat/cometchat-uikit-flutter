@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../cometchat_chat_uikit.dart';
 import '../../../../shared_ui/src/clean_architecture/core/utils/ui_event_target.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
 
 ///[StickerAuxiliaryButton] is the widget that represents the `StickersExtension`
 ///in the auxiliary button view of the [CometChatMessageComposer].
@@ -126,6 +127,7 @@ class _StickerAuxiliaryButtonState extends State<StickerAuxiliaryButton>
               Image.asset(
                 AssetConstants.smile,
                 package: UIConstants.packageName,
+                matchTextDirection: assetMirrorsInRtl(AssetConstants.smile),
                 height: 24,
                 width: 24,
                 color: inactiveColor,
@@ -134,6 +136,9 @@ class _StickerAuxiliaryButtonState extends State<StickerAuxiliaryButton>
               Image.asset(
                 AssetConstants.stickerFilled,
                 package: UIConstants.packageName,
+                matchTextDirection: assetMirrorsInRtl(
+                  AssetConstants.stickerFilled,
+                ),
                 height: 24,
                 width: 24,
                 color: activeColor,

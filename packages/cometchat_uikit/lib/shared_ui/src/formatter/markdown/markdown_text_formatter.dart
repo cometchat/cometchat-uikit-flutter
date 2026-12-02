@@ -569,8 +569,20 @@ class MarkdownTextFormatter extends CometChatTextFormatter {
           color: textColor,
         ),
         backgroundColor: backgroundColor,
-        padding: const EdgeInsets.only(left: 8, top: 4, bottom: 4, right: 4),
-        border: Border(left: BorderSide(color: borderColor, width: 3)),
+        padding: const EdgeInsetsDirectional.only(
+          start: 8,
+          top: 4,
+          bottom: 4,
+          end: 4,
+        ),
+        // The quote bar sits on the start side. AttributedText.border only
+        // takes a fixed-side Border (widened in the next major, ENG-41364),
+        // so pick the side from the current direction.
+        border: Directionality.of(context) == TextDirection.rtl
+            // rtl-guard: ignore picked for the current direction (see above)
+            ? Border(right: BorderSide(color: borderColor, width: 3))
+            // rtl-guard: ignore picked for the current direction (see above)
+            : Border(left: BorderSide(color: borderColor, width: 3)),
         isBlockElement: true,
         onTap: onTap,
       );

@@ -217,6 +217,9 @@ UINavigationControllerDelegate {
     /// On `callToneQueue`.
     private var ringtoneDeadline: Date?
 
+    /// Kept for the plugin's lifetime: it owns the keyboard-language channel.
+    private static var keyboardLanguageBridge: KeyboardLanguageBridge?
+
     // MARK: - Plugin Register
     public static func register(with registrar: FlutterPluginRegistrar) {
         let channel = FlutterMethodChannel(
@@ -235,6 +238,9 @@ UINavigationControllerDelegate {
             binaryMessenger: registrar.messenger()
         )
         keyboardHeightChannel.setStreamHandler(instance)
+
+        // Keyboard language for the composer's direction (RTL).
+        keyboardLanguageBridge = KeyboardLanguageBridge(messenger: registrar.messenger())
     }
 
     override init() {

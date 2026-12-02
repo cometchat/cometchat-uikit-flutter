@@ -1,5 +1,8 @@
 import '../../../../../../cometchat_uikit_shared.dart';
 import 'package:flutter/material.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
 
 /// `CometChatConfirmDialog` is a class that allows you to show a customizable confirmation dialog with a title, message, icon, and two buttons.
 ///
@@ -134,255 +137,276 @@ class CometChatConfirmDialog {
     final spacing = CometChatThemeHelper.getSpacing(context);
     final typography = CometChatThemeHelper.getTypography(context);
 
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(context).name,
+    );
     showDialog(
       context: context,
       useRootNavigator: useRootNavigator,
       barrierColor: confirmDialogStyle.shadow,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            side:
-                confirmDialogStyle.border ??
-                BorderSide(
-                  color: colorPalette.borderLight ?? Colors.transparent,
-                  width: 1,
-                ),
-            borderRadius:
-                confirmDialogStyle.borderRadius ??
-                BorderRadius.all(Radius.circular(spacing.radius4 ?? 0)),
-          ),
-          backgroundColor:
-              confirmDialogStyle.backgroundColor ?? colorPalette.background1,
-          insetPadding:
-              intentPadding ??
-              EdgeInsets.symmetric(horizontal: spacing.padding2 ?? 0),
-          titlePadding:
-              titlePadding ??
-              EdgeInsets.only(
-                left: spacing.padding6 ?? 0,
-                right: spacing.padding6 ?? 0,
-                bottom: spacing.padding2 ?? 0,
+      builder: (_) => CometChatLayoutDirectionScope(
+        layoutDirection: openerDirection,
+        child: Builder(
+          builder: (BuildContext context) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                side:
+                    confirmDialogStyle.border ??
+                    BorderSide(
+                      color: colorPalette.borderLight ?? Colors.transparent,
+                      width: 1,
+                    ),
+                borderRadius:
+                    confirmDialogStyle.borderRadius ??
+                    BorderRadius.all(Radius.circular(spacing.radius4 ?? 0)),
               ),
-          contentPadding:
-              contentPadding ??
-              EdgeInsets.only(
-                left: spacing.padding6 ?? 0,
-                right: spacing.padding6 ?? 0,
-                bottom: spacing.padding3 ?? 0,
-              ),
-          iconPadding:
-              iconPadding ??
-              EdgeInsets.only(
-                left: spacing.padding6 ?? 0,
-                right: spacing.padding6 ?? 0,
-                top: spacing.padding6 ?? 0,
-                bottom: spacing.padding3 ?? 0,
-              ),
-          actionsPadding:
-              actionsPadding ??
-              EdgeInsets.only(
-                left: spacing.padding6 ?? 0,
-                right: spacing.padding6 ?? 0,
-                bottom: spacing.padding3 ?? 0,
-              ),
-          icon: showIcon
-              ? Container(
-                  height: 80,
-                  width: 80,
-                  decoration: BoxDecoration(
-                    color:
-                        confirmDialogStyle.iconBackgroundColor ??
-                        colorPalette.background2,
-                    shape: BoxShape.circle,
+              backgroundColor:
+                  confirmDialogStyle.backgroundColor ??
+                  colorPalette.background1,
+              insetPadding:
+                  intentPadding ??
+                  EdgeInsets.symmetric(horizontal: spacing.padding2 ?? 0),
+              titlePadding:
+                  titlePadding ??
+                  EdgeInsets.only(
+                    left: spacing.padding6 ?? 0,
+                    right: spacing.padding6 ?? 0,
+                    bottom: spacing.padding2 ?? 0,
                   ),
-                  child:
-                      icon ??
-                      Icon(
-                        Icons.block,
+              contentPadding:
+                  contentPadding ??
+                  EdgeInsets.only(
+                    left: spacing.padding6 ?? 0,
+                    right: spacing.padding6 ?? 0,
+                    bottom: spacing.padding3 ?? 0,
+                  ),
+              iconPadding:
+                  iconPadding ??
+                  EdgeInsets.only(
+                    left: spacing.padding6 ?? 0,
+                    right: spacing.padding6 ?? 0,
+                    top: spacing.padding6 ?? 0,
+                    bottom: spacing.padding3 ?? 0,
+                  ),
+              actionsPadding:
+                  actionsPadding ??
+                  EdgeInsets.only(
+                    left: spacing.padding6 ?? 0,
+                    right: spacing.padding6 ?? 0,
+                    bottom: spacing.padding3 ?? 0,
+                  ),
+              icon: showIcon
+                  ? Container(
+                      height: 80,
+                      width: 80,
+                      decoration: BoxDecoration(
                         color:
-                            confirmDialogStyle.iconColor ?? colorPalette.error,
-                        size: 48,
+                            confirmDialogStyle.iconBackgroundColor ??
+                            colorPalette.background2,
+                        shape: BoxShape.circle,
                       ),
-                )
-              : const SizedBox(),
-          title: title ?? Text(Translations.of(context).blockContact),
-          titleTextStyle:
-              TextStyle(
-                    fontSize: typography.heading2?.medium?.fontSize,
-                    fontWeight: typography.heading2?.medium?.fontWeight,
-                    fontFamily: typography.heading2?.medium?.fontFamily,
-                    color:
-                        confirmDialogStyle.titleTextColor ??
-                        colorPalette.textPrimary,
-                  )
-                  .merge(confirmDialogStyle.titleTextStyle)
-                  .copyWith(color: confirmDialogStyle.titleTextColor),
-          contentTextStyle:
-              TextStyle(
-                    fontSize: typography.body?.regular?.fontSize,
-                    fontWeight: typography.body?.regular?.fontWeight,
-                    fontFamily: typography.body?.regular?.fontFamily,
-                    color:
-                        confirmDialogStyle.messageTextColor ??
-                        colorPalette.textSecondary,
-                  )
-                  .merge(confirmDialogStyle.messageTextStyle)
-                  .copyWith(color: confirmDialogStyle.messageTextColor),
-          content:
-              messageText ??
-              const Text(
-                "Are you sure you want to block this contact? You won’t receive messages from them anymore.",
-                textAlign: TextAlign.center,
-              ),
-          actionsAlignment: MainAxisAlignment.center,
-          actions: [
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: spacing.margin3 ?? 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  if (cancelButtonText != null)
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(right: spacing.padding2 ?? 0),
-                        child: TextButton(
-                          onPressed: onCancel != null
-                              ? () => onCancel!(context)
-                              : () {
-                                  Navigator.of(context).pop();
-                                },
-                          style: ButtonStyle(
-                            backgroundColor: WidgetStateProperty.all(
-                              confirmDialogStyle.cancelButtonBackground,
+                      child:
+                          icon ??
+                          Icon(
+                            Icons.block,
+                            color:
+                                confirmDialogStyle.iconColor ??
+                                colorPalette.error,
+                            size: 48,
+                          ),
+                    )
+                  : const SizedBox(),
+              title:
+                  title ??
+                  Text(
+                    Translations.of(context).blockContact,
+                    textDirection: kitTextDirection(context),
+                    textAlign: screenStartAlign(context),
+                  ),
+              titleTextStyle:
+                  TextStyle(
+                        fontSize: typography.heading2?.medium?.fontSize,
+                        fontWeight: typography.heading2?.medium?.fontWeight,
+                        fontFamily: typography.heading2?.medium?.fontFamily,
+                        color:
+                            confirmDialogStyle.titleTextColor ??
+                            colorPalette.textPrimary,
+                      )
+                      .merge(confirmDialogStyle.titleTextStyle)
+                      .copyWith(color: confirmDialogStyle.titleTextColor),
+              contentTextStyle:
+                  TextStyle(
+                        fontSize: typography.body?.regular?.fontSize,
+                        fontWeight: typography.body?.regular?.fontWeight,
+                        fontFamily: typography.body?.regular?.fontFamily,
+                        color:
+                            confirmDialogStyle.messageTextColor ??
+                            colorPalette.textSecondary,
+                      )
+                      .merge(confirmDialogStyle.messageTextStyle)
+                      .copyWith(color: confirmDialogStyle.messageTextColor),
+              content:
+                  messageText ??
+                  const Text(
+                    "Are you sure you want to block this contact? You won’t receive messages from them anymore.",
+                    textAlign: TextAlign.center,
+                  ),
+              actionsAlignment: MainAxisAlignment.center,
+              actions: [
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: spacing.margin3 ?? 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      if (cancelButtonText != null)
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              end: spacing.padding2 ?? 0,
                             ),
-                            side: WidgetStateProperty.all(
-                              BorderSide(
-                                color:
-                                    colorPalette.borderDark ??
-                                    Colors.transparent,
-                                width: 1,
+                            child: TextButton(
+                              onPressed: onCancel != null
+                                  ? () => onCancel!(context)
+                                  : () {
+                                      Navigator.of(context).pop();
+                                    },
+                              style: ButtonStyle(
+                                backgroundColor: WidgetStateProperty.all(
+                                  confirmDialogStyle.cancelButtonBackground,
+                                ),
+                                side: WidgetStateProperty.all(
+                                  BorderSide(
+                                    color:
+                                        colorPalette.borderDark ??
+                                        Colors.transparent,
+                                    width: 1,
+                                  ),
+                                ),
+                                shape: WidgetStateProperty.all(
+                                  RoundedRectangleBorder(
+                                    side: BorderSide(
+                                      color:
+                                          colorPalette.borderDark ??
+                                          Colors.transparent,
+                                      width: 1,
+                                    ),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(spacing.radius2 ?? 0),
+                                    ),
+                                  ),
+                                ),
                               ),
+                              child:
+                                  cancelButtonTextWidget ??
+                                  Text(
+                                    cancelButtonText ?? "",
+                                    style:
+                                        TextStyle(
+                                              fontSize: typography
+                                                  .button
+                                                  ?.medium
+                                                  ?.fontSize,
+                                              fontWeight: typography
+                                                  .button
+                                                  ?.medium
+                                                  ?.fontWeight,
+                                              fontFamily: typography
+                                                  .button
+                                                  ?.medium
+                                                  ?.fontFamily,
+                                              color:
+                                                  confirmDialogStyle
+                                                      .cancelButtonTextColor ??
+                                                  colorPalette.textPrimary,
+                                            )
+                                            .merge(
+                                              confirmDialogStyle
+                                                  .cancelButtonTextStyle,
+                                            )
+                                            .copyWith(
+                                              color: confirmDialogStyle
+                                                  .cancelButtonTextColor,
+                                            ),
+                                  ),
                             ),
-                            shape: WidgetStateProperty.all(
-                              RoundedRectangleBorder(
-                                side: BorderSide(
+                          ),
+                        ),
+                      if (confirmButtonText != null)
+                        Expanded(
+                          child: TextButton(
+                            onPressed: onConfirm != null
+                                ? () => onConfirm!(context)
+                                : () {
+                                    Navigator.of(context).pop();
+                                  },
+                            style: ButtonStyle(
+                              backgroundColor: WidgetStateProperty.all(
+                                confirmDialogStyle.confirmButtonBackground,
+                              ),
+                              side: WidgetStateProperty.all(
+                                BorderSide(
                                   color:
                                       colorPalette.borderDark ??
                                       Colors.transparent,
-                                  width: 1,
-                                ),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(spacing.radius2 ?? 0),
+                                  width: 0,
                                 ),
                               ),
-                            ),
-                          ),
-                          child:
-                              cancelButtonTextWidget ??
-                              Text(
-                                cancelButtonText ?? "",
-                                style:
-                                    TextStyle(
-                                          fontSize: typography
-                                              .button
-                                              ?.medium
-                                              ?.fontSize,
-                                          fontWeight: typography
-                                              .button
-                                              ?.medium
-                                              ?.fontWeight,
-                                          fontFamily: typography
-                                              .button
-                                              ?.medium
-                                              ?.fontFamily,
-                                          color:
-                                              confirmDialogStyle
-                                                  .cancelButtonTextColor ??
-                                              colorPalette.textPrimary,
-                                        )
-                                        .merge(
-                                          confirmDialogStyle
-                                              .cancelButtonTextStyle,
-                                        )
-                                        .copyWith(
-                                          color: confirmDialogStyle
-                                              .cancelButtonTextColor,
-                                        ),
-                              ),
-                        ),
-                      ),
-                    ),
-                  if (confirmButtonText != null)
-                    Expanded(
-                      child: TextButton(
-                        onPressed: onConfirm != null
-                            ? () => onConfirm!(context)
-                            : () {
-                                Navigator.of(context).pop();
-                              },
-                        style: ButtonStyle(
-                          backgroundColor: WidgetStateProperty.all(
-                            confirmDialogStyle.confirmButtonBackground,
-                          ),
-                          side: WidgetStateProperty.all(
-                            BorderSide(
-                              color:
-                                  colorPalette.borderDark ?? Colors.transparent,
-                              width: 0,
-                            ),
-                          ),
-                          shape: WidgetStateProperty.all(
-                            RoundedRectangleBorder(
-                              side: BorderSide(
-                                color:
-                                    colorPalette.borderDark ??
-                                    Colors.transparent,
-                                width: 0,
-                              ),
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(spacing.radius2 ?? 0),
+                              shape: WidgetStateProperty.all(
+                                RoundedRectangleBorder(
+                                  side: BorderSide(
+                                    color:
+                                        colorPalette.borderDark ??
+                                        Colors.transparent,
+                                    width: 0,
+                                  ),
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(spacing.radius2 ?? 0),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                        child:
-                            confirmButtonTextWidget ??
-                            Text(
-                              confirmButtonText!,
-                              style:
-                                  TextStyle(
-                                        fontSize:
-                                            typography.button?.medium?.fontSize,
-                                        fontWeight: typography
-                                            .button
-                                            ?.medium
-                                            ?.fontWeight,
-                                        fontFamily: typography
-                                            .button
-                                            ?.medium
-                                            ?.fontFamily,
-                                        color:
+                            child:
+                                confirmButtonTextWidget ??
+                                Text(
+                                  confirmButtonText!,
+                                  style:
+                                      TextStyle(
+                                            fontSize: typography
+                                                .button
+                                                ?.medium
+                                                ?.fontSize,
+                                            fontWeight: typography
+                                                .button
+                                                ?.medium
+                                                ?.fontWeight,
+                                            fontFamily: typography
+                                                .button
+                                                ?.medium
+                                                ?.fontFamily,
+                                            color:
+                                                confirmDialogStyle
+                                                    .confirmButtonTextColor ??
+                                                colorPalette.textPrimary,
+                                          )
+                                          .merge(
                                             confirmDialogStyle
-                                                .confirmButtonTextColor ??
-                                            colorPalette.textPrimary,
-                                      )
-                                      .merge(
-                                        confirmDialogStyle
-                                            .confirmButtonTextStyle,
-                                      )
-                                      .copyWith(
-                                        color: confirmDialogStyle
-                                            .confirmButtonTextColor,
-                                      ),
-                            ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
+                                                .confirmButtonTextStyle,
+                                          )
+                                          .copyWith(
+                                            color: confirmDialogStyle
+                                                .confirmButtonTextColor,
+                                          ),
+                                ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }

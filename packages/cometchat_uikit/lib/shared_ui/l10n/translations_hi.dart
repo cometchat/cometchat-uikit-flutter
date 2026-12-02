@@ -655,6 +655,15 @@ class TranslationsHi extends Translations {
 
   @override
   String get newMessages => 'नए संदेश';
+  @override
+  String get newLabel => 'नए';
+
+  @override
+  String get notificationFeedEmptyTitle => 'यहाँ अभी कुछ नहीं है';
+
+  @override
+  String get notificationFeedEmptySubtitle =>
+      'नई गतिविधि उपलब्ध होने पर यहाँ दिखाई देगी।';
 
   @override
   String get newMessage => 'नया संदेश';

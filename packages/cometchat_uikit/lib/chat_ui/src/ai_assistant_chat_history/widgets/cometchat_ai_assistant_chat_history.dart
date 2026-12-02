@@ -4,6 +4,9 @@ import '../../../../shared_ui/cometchat_uikit_shared.dart';
 import '../../../../cometchat_chat_uikit.dart' as cc;
 import '../bloc/bloc.dart';
 import '../cometchat_ai_assistant_chat_history_style.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 /// A BLoC-based widget that displays AI assistant conversation history.
 ///
@@ -25,6 +28,7 @@ import '../cometchat_ai_assistant_chat_history_style.dart';
 class CometChatAIAssistantChatHistory extends StatefulWidget {
   const CometChatAIAssistantChatHistory({
     super.key,
+    this.layoutDirection,
     this.user,
     this.group,
     this.messagesRequestBuilder,
@@ -85,13 +89,24 @@ class CometChatAIAssistantChatHistory extends StatefulWidget {
   final bool? hideStickyDate;
   final bool? hideDateSeparator;
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   @override
   State<CometChatAIAssistantChatHistory> createState() =>
       _CometChatAIAssistantChatHistoryState();
 }
 
 class _CometChatAIAssistantChatHistoryState
-    extends State<CometChatAIAssistantChatHistory> {
+    extends State<CometChatAIAssistantChatHistory>
+    with LayoutDirectionOwner<CometChatAIAssistantChatHistory> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   late AIAssistantChatHistoryBloc _bloc;
   bool _isExternalBloc = false;
   late ScrollController _scrollController;
@@ -185,6 +200,15 @@ class _CometChatAIAssistantChatHistoryState
 
   @override
   Widget build(BuildContext context) {
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
+
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     return BlocProvider.value(
       value: _bloc,
       child: CometChatListBase(
@@ -205,7 +229,9 @@ class _CometChatAIAssistantChatHistoryState
                 ),
               ),
             ),
-        leadingIconPadding: EdgeInsets.only(left: _spacing.padding ?? 0),
+        leadingIconPadding: EdgeInsetsDirectional.only(
+          start: _spacing.padding ?? 0,
+        ),
         hideSearch: true,
         style: ListBaseStyle(
           height: widget.height,
@@ -359,6 +385,7 @@ class _CometChatAIAssistantChatHistoryState
                 Text(
                   widget.emptyStateSubtitleText ??
                       cc.Translations.of(context).startChatByTappingNewChat,
+                  textDirection: kitTextDirection(context),
                   textAlign: TextAlign.center,
                   style:
                       TextStyle(
@@ -427,9 +454,9 @@ class _CometChatAIAssistantChatHistoryState
                 ),
                 // Sticky date header
                 if (widget.hideStickyDate != true)
-                  Positioned(
+                  PositionedDirectional(
                     top: 0,
-                    left: 0,
+                    start: 0,
                     child: ValueListenableBuilder<DateTime?>(
                       valueListenable: _bloc.stickyDateNotifier,
                       builder: (context, stickyDate, _) {
@@ -564,7 +591,9 @@ class _CometChatAIAssistantChatHistoryState
             child: Row(
               children: [
                 Padding(
-                  padding: EdgeInsets.only(right: _spacing.padding2 ?? 0),
+                  padding: EdgeInsetsDirectional.only(
+                    end: _spacing.padding2 ?? 0,
+                  ),
                   child: Icon(
                     Icons.add,
                     color:
@@ -619,10 +648,12 @@ class _CometChatAIAssistantChatHistoryState
       ),
       title: Text(
         cc.Translations.of(context).deleteConversation,
+        textDirection: kitTextDirection(context),
         textAlign: TextAlign.center,
       ),
       messageText: Text(
         cc.Translations.of(context).confirmDeleteConversation,
+        textDirection: kitTextDirection(context),
         textAlign: TextAlign.center,
       ),
       onCancel: (dialogContext) => Navigator.of(dialogContext).pop(),

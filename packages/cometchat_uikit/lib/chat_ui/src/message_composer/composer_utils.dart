@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
 
 /// Utility helpers for the message composer.
 class ComposerUtils {
@@ -20,7 +21,7 @@ class ComposerUtils {
         icon = Icons.image_outlined;
         break;
       case CometChatMessageType.video:
-        icon = Icons.videocam_outlined;
+        icon = platformMirroredIcon(Icons.videocam_outlined, context);
         break;
       case CometChatMessageType.audio:
         icon = Icons.mic_outlined;

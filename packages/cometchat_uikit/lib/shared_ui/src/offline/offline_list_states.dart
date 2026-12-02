@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../cometchat_chat_uikit.dart' show CometChatThemeHelper;
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 import 'contract_ids.dart';
 
 /// The offline state a list shows when the device is offline and nothing is
@@ -42,8 +43,12 @@ abstract final class OfflineListStates {
                 color: colorPalette.iconSecondary,
               ),
               SizedBox(height: spacing.padding3 ?? 12),
+              // The kit's own sentences read in the kit language's
+              // direction, so "Search needs an internet connection." keeps
+              // its full stop at the end in an English kit set to RTL.
               Text(
                 text,
+                textDirection: kitTextDirection(context),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: textColor ?? colorPalette.textPrimary,
@@ -56,6 +61,7 @@ abstract final class OfflineListStates {
                 SizedBox(height: spacing.padding1 ?? 4),
                 Text(
                   subtitle,
+                  textDirection: kitTextDirection(context),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: colorPalette.textSecondary,

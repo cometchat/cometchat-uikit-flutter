@@ -2,6 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
 import '../../../../shared_ui/src/logging/cometchat_log.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
 
 ///[CometChatCreatePoll] is a widget used to create a poll bubble
 ///```dart
@@ -170,6 +173,17 @@ class _CometChatCreatePollState extends State<CometChatCreatePoll> {
                               ),
                               // Options TextField
                               ReorderableListView(
+                                // Each option row draws its own handle at its
+                                // start side. On desktop (and web on a
+                                // desktop OS) Flutter's default adds a second
+                                // handle at the end, so it is off there
+                                // (PR 661 round 2, F5). On Android and iOS the
+                                // default adds no handle, only long-press to
+                                // reorder the whole row, as before 6.5.0, so
+                                // it stays on (round 4, F40).
+                                buildDefaultDragHandles: _keepsRowLongPress(
+                                  Theme.of(context).platform,
+                                ),
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
                                 // `onReorderItem` needs Flutter 3.41; the package floor stays at 3.38.9 (DEPR1).
@@ -260,8 +274,8 @@ class _CometChatCreatePollState extends State<CometChatCreatePoll> {
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
                                       Padding(
-                                        padding: EdgeInsets.only(
-                                          right: spacing.padding1 ?? 2,
+                                        padding: EdgeInsetsDirectional.only(
+                                          end: spacing.padding1 ?? 2,
                                         ),
                                         child: Icon(
                                           Icons.error_outline,
@@ -280,6 +294,10 @@ class _CometChatCreatePollState extends State<CometChatCreatePoll> {
                                                   context,
                                                 ).somethingWrong
                                               : "",
+                                          textDirection: kitTextDirection(
+                                            context,
+                                          ),
+                                          textAlign: screenStartAlign(context),
                                           style: TextStyle(
                                             color: colorPalette.error,
                                             fontSize: typography
@@ -432,7 +450,7 @@ class _CometChatCreatePollState extends State<CometChatCreatePoll> {
           ),
         ),
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Padding(
             padding: EdgeInsets.all(spacing.padding3 ?? 12),
             child: Text(
@@ -542,6 +560,24 @@ class _CometChatCreatePollState extends State<CometChatCreatePoll> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          // The handle sits at the start of the row, as in the design's
+          // Create Poll story: left in LTR, right in RTL (ENG-57574).
+          if (_answers[index].isNotEmpty)
+            ReorderableDragStartListener(
+              index: index,
+              child: IconButton(
+                tooltip: Translations.of(context).reorderOption,
+                onPressed: () {},
+                icon: Image.asset(
+                  excludeFromSemantics: true,
+                  AssetConstants.drag,
+                  height: 24,
+                  width: 24,
+                  package: UIConstants.packageName,
+                  color: colorPalette.iconSecondary,
+                ),
+              ),
+            ),
           Expanded(
             child: Padding(
               padding: EdgeInsets.only(bottom: spacing.padding2 ?? 0),
@@ -607,22 +643,6 @@ class _CometChatCreatePollState extends State<CometChatCreatePoll> {
               ),
             ),
           ),
-          if (_answers[index].isNotEmpty)
-            ReorderableDragStartListener(
-              index: index,
-              child: IconButton(
-                tooltip: Translations.of(context).reorderOption,
-                onPressed: () {},
-                icon: Image.asset(
-                  excludeFromSemantics: true,
-                  AssetConstants.drag,
-                  height: 24,
-                  width: 24,
-                  package: UIConstants.packageName,
-                  color: colorPalette.iconSecondary,
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -754,6 +774,18 @@ class _CometChatCreatePollState extends State<CometChatCreatePoll> {
 }
 
 ///[showCometChatCreatePoll] is a function used to show the create poll widget
+/// Whether the options list keeps Flutter's default drag starters on
+/// [platform]: long-press on the whole row on touch platforms. Desktop gets
+/// a default handle instead, which would duplicate the row's own.
+bool _keepsRowLongPress(TargetPlatform platform) => switch (platform) {
+  TargetPlatform.android ||
+  TargetPlatform.iOS ||
+  TargetPlatform.fuchsia => true,
+  TargetPlatform.linux ||
+  TargetPlatform.windows ||
+  TargetPlatform.macOS => false,
+};
+
 Future<String?> showCometChatCreatePoll({
   required BuildContext context,
   required CometChatColorPalette colorPalette,
@@ -764,39 +796,53 @@ Future<String?> showCometChatCreatePoll({
   BaseMessage? quotedMessage,
   Group? groupObject,
   User? userObject,
+  CometChatLayoutDirection? layoutDirection,
 }) {
+  // [layoutDirection] is the opening component's own setting, for a caller
+  // whose [context] is above that component's scope.
+  final openerDirection = CometChatLayoutDirection.values.byName(
+    CometChatLayoutDirectionScope.resolve(
+      context,
+      layoutDirection: layoutDirection,
+    ).name,
+  );
   return showModalBottomSheet(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
     isDismissible: true,
     backgroundColor: colorPalette.background1,
-    builder: (context) {
-      return Theme(
-        data: Theme.of(context).copyWith(
-          scaffoldBackgroundColor: colorPalette.background1,
-          canvasColor: colorPalette.background1,
-        ),
-        child: Material(
-          color: colorPalette.background1,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(spacing.radius6 ?? 0),
-          ),
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom,
+    builder: (_) => CometChatLayoutDirectionScope(
+      layoutDirection: openerDirection,
+      child: Builder(
+        builder: (context) {
+          return Theme(
+            data: Theme.of(context).copyWith(
+              scaffoldBackgroundColor: colorPalette.background1,
+              canvasColor: colorPalette.background1,
             ),
-            child: CometChatCreatePoll(
-              user: uid,
-              group: guid,
-              title: title,
-              quotedMessage: quotedMessage,
-              groupObject: groupObject,
-              userObject: userObject,
+            child: Material(
+              color: colorPalette.background1,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(spacing.radius6 ?? 0),
+              ),
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                ),
+                child: CometChatCreatePoll(
+                  user: uid,
+                  group: guid,
+                  title: title,
+                  quotedMessage: quotedMessage,
+                  groupObject: groupObject,
+                  userObject: userObject,
+                ),
+              ),
             ),
-          ),
-        ),
-      );
-    },
+          );
+        },
+      ),
+    ),
   );
 }

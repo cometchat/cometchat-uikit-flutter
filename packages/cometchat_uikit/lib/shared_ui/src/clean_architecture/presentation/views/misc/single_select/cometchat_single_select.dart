@@ -65,7 +65,7 @@ class _CometChatSingleSelectState extends State<CometChatSingleSelect> {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 border: index > 0
-                    ? const Border(left: BorderSide(width: 1))
+                    ? const BorderDirectional(start: BorderSide(width: 1))
                     : null,
               ),
               // The button used to sit inside a Row(mainAxisSize: max), which
@@ -102,7 +102,7 @@ class _CometChatSingleSelectState extends State<CometChatSingleSelect> {
           return DecoratedBox(
             decoration: BoxDecoration(
               border: index > 0
-                  ? const Border(left: BorderSide(width: 1))
+                  ? const BorderDirectional(start: BorderSide(width: 1))
                   : null,
             ),
             child: CometChatSingleSelectButton(

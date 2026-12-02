@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared_ui/cometchat_uikit_shared.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 /// Opens [options] as a menu anchored on the row [rowContext] belongs to, and
 /// runs the chosen option's `onClick` once, after the menu has closed. Opens
@@ -27,6 +28,7 @@ void showListOptionsMenu({
       Navigator.of(rowContext).overlay?.context.findRenderObject()
           as RenderBox?;
   if (row != null && overlay != null) {
+    // rtl-guard: ignore the menu anchors on the row's own on-screen rect
     position = RelativeRect.fromRect(
       Rect.fromPoints(
         row.localToGlobal(Offset.zero, ancestor: overlay),
@@ -36,6 +38,9 @@ void showListOptionsMenu({
     );
   }
 
+  final openerDirection = CometChatLayoutDirection.values.byName(
+    CometChatLayoutDirectionScope.resolve(rowContext).name,
+  );
   showMenu<CometChatOption>(
     context: rowContext,
     position: position,
@@ -54,9 +59,12 @@ void showListOptionsMenu({
       for (final option in options)
         CustomPopupMenuItem<CometChatOption>(
           value: option,
-          child: GetMenuView(
-            option: option,
-            iconTint: option.iconTint ?? colorPalette.iconSecondary,
+          child: CometChatLayoutDirectionScope(
+            layoutDirection: openerDirection,
+            child: GetMenuView(
+              option: option,
+              iconTint: option.iconTint ?? colorPalette.iconSecondary,
+            ),
           ),
         ),
     ],

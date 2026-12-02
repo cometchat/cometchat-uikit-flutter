@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../../../../shared_ui/cometchat_uikit_shared.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
 
 /// Utility class for message composer attachment options.
 /// These methods are only used by the composer.
@@ -75,7 +76,7 @@ class ComposerAttachmentUtils {
       id: MessageTypeConstants.attachVideo,
       title: Translations.of(context).attachVideo,
       icon: Icon(
-        Icons.videocam_rounded,
+        platformMirroredIcon(Icons.videocam_rounded, context),
         color: style?.iconColor ?? colorPalette.iconHighlight,
         size: 24,
       ),

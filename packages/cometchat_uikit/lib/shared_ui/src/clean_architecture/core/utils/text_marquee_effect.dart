@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../l10n/translations.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart'
+    show contentDirectionOr, screenStartAlign;
 
 class CometChatMarquee extends StatefulWidget {
   final String text;
@@ -42,7 +44,7 @@ class _CometChatMarqueeState extends State<CometChatMarquee>
           style: widget.style ?? const TextStyle(fontSize: 20),
         ),
         maxLines: 1,
-        textDirection: TextDirection.ltr,
+        textDirection: contentDirectionOr(context, widget.text),
       )..layout();
 
       _textWidth = textPainter.width;
@@ -78,11 +80,17 @@ class _CometChatMarqueeState extends State<CometChatMarquee>
 
   @override
   Widget build(BuildContext context) {
+    // The text reads in its own direction, so a cut-off English line in an
+    // RTL header ends in "…" at its end (ENG-57563); it still lines up with
+    // the screen.
+    final textDirection = contentDirectionOr(context, widget.text);
     final textWidget = Text(
       widget.text,
       style: widget.style,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
+      textDirection: textDirection,
+      textAlign: screenStartAlign(context),
     );
 
     // If text doesn't require scrolling, return just the text
@@ -112,14 +120,20 @@ class _CometChatMarqueeState extends State<CometChatMarquee>
               offset = -(_textWidth + widget.blankSpace) * scrollValue;
             }
 
-            return Stack(
-              children: [
-                Positioned(left: offset, child: textWidget),
-                Positioned(
-                  left: offset + _textWidth + widget.blankSpace,
-                  child: textWidget,
-                ),
-              ],
+            // Anchored at the text's own start: an Arabic line starts on the
+            // right and scrolls right, an English one starts on the left and
+            // scrolls left, so its first word is what shows first.
+            return Directionality(
+              textDirection: textDirection,
+              child: Stack(
+                children: [
+                  PositionedDirectional(start: offset, child: textWidget),
+                  PositionedDirectional(
+                    start: offset + _textWidth + widget.blankSpace,
+                    child: textWidget,
+                  ),
+                ],
+              ),
             );
           },
         ),

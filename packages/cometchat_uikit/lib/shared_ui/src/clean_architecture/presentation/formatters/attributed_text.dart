@@ -26,6 +26,7 @@ class AttributedText {
     this.borderRadius,
     this.border,
     this.isBlockElement = false,
+    this.isolated = false,
   });
 
   ///[start] is an integer value which is used to store the start index of the text
@@ -59,6 +60,15 @@ class AttributedText {
   ///[isBlockElement] indicates if this is a block-level element (like code block or blockquote)
   ///Block elements should take full width and have distinct visual styling
   bool isBlockElement;
+
+  ///[isolated] draws the text sealed in its own direction (Unicode first
+  ///strong isolate), so a mention reads "@name" whatever the line around
+  ///it: "@Demo User 84" for an English name, with the "@" before an Arabic
+  ///name in Arabic reading order. Display only; the text passed to [onTap],
+  ///sent or copied is unchanged. The text is sealed only where it changes
+  ///the line: in a right-to-left screen, or in a line with right-to-left
+  ///letters. A left-to-right line in a left-to-right screen is drawn as is.
+  bool isolated;
 
   @override
   String toString() {

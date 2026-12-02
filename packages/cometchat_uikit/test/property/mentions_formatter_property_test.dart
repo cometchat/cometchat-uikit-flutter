@@ -4,6 +4,8 @@
 ///   flutter test test/property/mentions_formatter_property_test.dart
 library;
 
+import 'package:cometchat_chat_uikit/src/content_direction.dart'
+    show hasRtlLetter;
 import 'dart:math';
 
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
@@ -121,7 +123,13 @@ void main() {
         final m = RegExp(r'^<@uid:(.*)>$', dotAll: true).firstMatch(p);
         if (m == null) return p;
         final name = byUid[m.group(1)];
-        return name == null ? p : '@$name'; // unknown uid: raw token, verbatim
+        // A known mention is drawn sealed in its own direction (RTL D-a)
+        // when the line or the name has a right-to-left letter, so it reads
+        // "@name" in any line; in this left-to-right screen an all-LTR
+        // mention is drawn as it is. An unknown uid stays the raw token.
+        if (name == null) return p;
+        final seal = hasRtlLetter(c.text) || hasRtlLetter(name);
+        return seal ? '\u2068@$name\u2069' : '@$name';
       }).join();
 
       final spans = FormatterUtils.buildTextSpan(

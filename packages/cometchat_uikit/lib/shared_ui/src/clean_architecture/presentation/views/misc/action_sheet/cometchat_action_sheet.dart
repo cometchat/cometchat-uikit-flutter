@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../../cometchat_uikit_shared.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 ///[CometChatAttachmentOptionSheet] is a widget that displays a list of options to choose from in a bottom sheet.
 /// ```dart
@@ -207,12 +208,22 @@ Future<ActionItem?>? showCometChatAttachmentOptionSheet({
   required CometChatColorPalette colorPalette,
   final CometChatAttachmentOptionSheetStyle? style,
 }) {
+  final openerDirection = CometChatLayoutDirection.values.byName(
+    CometChatLayoutDirectionScope.resolve(context).name,
+  );
   return showModalBottomSheet<ActionItem>(
     backgroundColor: colorPalette.background1,
     context: context,
     isScrollControlled: true,
     isDismissible: true,
-    builder: (BuildContext context) =>
-        CometChatAttachmentOptionSheet(actionItems: actionItems, style: style),
+    builder: (_) => CometChatLayoutDirectionScope(
+      layoutDirection: openerDirection,
+      child: Builder(
+        builder: (BuildContext context) => CometChatAttachmentOptionSheet(
+          actionItems: actionItems,
+          style: style,
+        ),
+      ),
+    ),
   );
 }

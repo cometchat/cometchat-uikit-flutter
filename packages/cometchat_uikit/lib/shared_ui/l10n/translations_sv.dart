@@ -655,6 +655,15 @@ class TranslationsSv extends Translations {
 
   @override
   String get newMessages => 'nya meddelanden';
+  @override
+  String get newLabel => 'Nya';
+
+  @override
+  String get notificationFeedEmptyTitle => 'Inget här än';
+
+  @override
+  String get notificationFeedEmptySubtitle =>
+      'Ny aktivitet visas här när den är tillgänglig.';
 
   @override
   String get newMessage => 'nytt meddelande';

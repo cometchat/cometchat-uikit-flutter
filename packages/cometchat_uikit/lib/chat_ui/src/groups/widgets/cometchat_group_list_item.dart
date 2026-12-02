@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// [CometChatGroupListItem] is a dedicated widget for displaying a single group list item.
 ///
@@ -275,9 +276,9 @@ class CometChatGroupListItem extends StatelessWidget {
     CometChatSpacing effectiveSpacing,
   ) {
     return Padding(
-      padding: EdgeInsets.only(
-        left: effectiveSpacing.padding3 ?? 12,
-        right: effectiveSpacing.padding2 ?? 8,
+      padding: EdgeInsetsDirectional.only(
+        start: effectiveSpacing.padding3 ?? 12,
+        end: effectiveSpacing.padding2 ?? 8,
       ),
       child: SizedBox(
         width: 20,
@@ -321,7 +322,9 @@ class CometChatGroupListItem extends StatelessWidget {
       final customView = leadingView!(group);
       if (customView != null) {
         return Padding(
-          padding: EdgeInsets.only(right: effectiveSpacing.padding3 ?? 12),
+          padding: EdgeInsetsDirectional.only(
+            end: effectiveSpacing.padding3 ?? 12,
+          ),
           child: customView,
         );
       }
@@ -341,7 +344,7 @@ class CometChatGroupListItem extends StatelessWidget {
             );
 
     return Padding(
-      padding: EdgeInsets.only(right: effectiveSpacing.padding3 ?? 12),
+      padding: EdgeInsetsDirectional.only(end: effectiveSpacing.padding3 ?? 12),
       child: Stack(
         children: [
           CometChatAvatar(
@@ -354,8 +357,8 @@ class CometChatGroupListItem extends StatelessWidget {
             style: effectiveAvatarStyle,
           ),
           if (_shouldShowStatusIndicator())
-            Positioned(
-              right: 0,
+            PositionedDirectional(
+              end: 0,
               bottom: 0,
               child: CometChatStatusIndicator(
                 height: statusIndicatorHeight ?? 14,
@@ -437,7 +440,7 @@ class CometChatGroupListItem extends StatelessWidget {
         '$memberCount ${memberCount == 1 ? Translations.of(context).member : Translations.of(context).members}';
 
     return Text(
-      memberText,
+      kitDigits(context, memberText),
       style:
           (effectiveStyle.subtitleTextStyle ??
                   effectiveTypography.body?.regular)
@@ -462,7 +465,9 @@ class CometChatGroupListItem extends StatelessWidget {
       final customView = trailingView!(group);
       if (customView != null) {
         return Padding(
-          padding: EdgeInsets.only(left: effectiveSpacing.padding2 ?? 8),
+          padding: EdgeInsetsDirectional.only(
+            start: effectiveSpacing.padding2 ?? 8,
+          ),
           child: customView,
         );
       }

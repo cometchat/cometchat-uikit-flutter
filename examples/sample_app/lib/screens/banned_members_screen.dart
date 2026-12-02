@@ -423,7 +423,7 @@ class _BannedMembersScreenState extends State<BannedMembersScreen>
           child: Row(
             children: [
               Padding(
-                padding: EdgeInsets.only(right: _spacing.padding3 ?? 0),
+                padding: EdgeInsetsDirectional.only(end: _spacing.padding3 ?? 0),
                 child: const CircleAvatar(
                     radius: 24, backgroundColor: Colors.grey),
               ),

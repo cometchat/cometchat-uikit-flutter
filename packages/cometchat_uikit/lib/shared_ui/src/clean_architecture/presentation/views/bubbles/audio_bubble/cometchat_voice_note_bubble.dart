@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 import "../../../../clean_architecture.dart";
 import 'package:flutter/scheduler.dart';
 
 import '../../../../../logging/cometchat_log.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 import '../../../../../offline/offline_media.dart';
 
 /// [CometChatVoiceNoteBubble] renders a single audio message with the classic
@@ -294,7 +296,7 @@ class _CometChatVoiceNoteBubbleState extends State<CometChatVoiceNoteBubble>
     audioBars = List.generate(getBarCount(), (index) {
       return AnimatedContainer(
         duration: const Duration(milliseconds: 400),
-        margin: const EdgeInsets.only(right: 2.69),
+        margin: const EdgeInsetsDirectional.only(end: 2.69),
         width: barWidth,
         height: _staticBarHeight(index),
         decoration: BoxDecoration(
@@ -451,200 +453,217 @@ class _CometChatVoiceNoteBubbleState extends State<CometChatVoiceNoteBubble>
             audioBubbleStyle.borderRadius ??
             BorderRadius.circular(spacing.radius3 ?? 0),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          GestureDetector(
-            onTap: () async {
-              if (playState == PlayStates.playing) {
-                await _audioState?.pauseAudio();
-                AudioBubbleStream().controller.sink.add(
-                  AudioBubbleEvents(
-                    id: tag,
-                    action: AudioBubbleActions.pausePlayer,
-                  ),
-                );
-              } else {
-                await _audioState?.playAudio();
-              }
-            },
-            child: isInitializing
-                ? Padding(
-                    padding: EdgeInsets.all(spacing.padding1 ?? 0),
-                    child: SizedBox(
-                      height: 24,
-                      width: 24,
-                      child: CircularProgressIndicator(
-                        color:
-                            audioBubbleStyle.backgroundColor ??
-                            colorPalette.extendedPrimary200,
-                        strokeWidth: 3,
-                      ),
+      // The player (play, waveform, duration, download) stays left to right in
+      // every language (FL4.2, ENG-41278); the bubble's time and receipts sit
+      // outside it and follow the screen.
+      child: CometChatLayoutDirectionScope(
+        isMediaPlayer: true,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            GestureDetector(
+              onTap: () async {
+                if (playState == PlayStates.playing) {
+                  await _audioState?.pauseAudio();
+                  AudioBubbleStream().controller.sink.add(
+                    AudioBubbleEvents(
+                      id: tag,
+                      action: AudioBubbleActions.pausePlayer,
                     ),
-                  )
-                : CircleAvatar(
-                    backgroundColor:
-                        audioBubbleStyle.playIconBackgroundColor ??
-                        colorPalette.white,
-                    child: playState == PlayStates.playing
-                        ? widget.pauseIcon ??
-                              Icon(
-                                Icons.pause,
-                                size: 32,
-                                color:
-                                    audioBubbleStyle.playIconColor ??
-                                    colorPalette.primary,
-                              )
-                        : widget.playIcon ??
-                              Icon(
-                                Icons.play_arrow_rounded,
-                                size: 32,
-                                color:
-                                    audioBubbleStyle.playIconColor ??
-                                    colorPalette.primary,
-                              ),
-                  ),
-          ),
-          // Bar visualization
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(left: spacing.padding3 ?? 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: EdgeInsets.only(bottom: spacing.padding ?? 0),
-                    child: SizedBox(
-                      height: 20,
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        physics: const NeverScrollableScrollPhysics(),
-                        child: Row(
-                          children: playState == PlayStates.playing
-                              ? List.generate(getBarCount(), (index) {
-                                  // During playback, prefer the timer-driven
-                                  // `barHeights` (lively animation). Fall back
-                                  // to the deterministic static height so the
-                                  // waveform doesn't flicker on unrelated
-                                  // rebuilds (keyboard, theme, scroll).
-                                  final h = index < barHeights.length
-                                      ? barHeights[index]
-                                      : _staticBarHeight(index);
-                                  return AnimatedContainer(
-                                    duration: const Duration(milliseconds: 400),
-                                    margin: const EdgeInsets.only(right: 2.69),
-                                    width: barWidth,
-                                    height: h,
-                                    decoration: BoxDecoration(
-                                      color:
-                                          audioBubbleStyle.audioBarColor ??
-                                          (widget.alignment ==
-                                                  BubbleAlignment.right
-                                              ? colorPalette.white
-                                              : colorPalette.primary),
-                                      borderRadius: BorderRadius.circular(
-                                        spacing.radiusMax ?? 0,
+                  );
+                } else {
+                  await _audioState?.playAudio();
+                }
+              },
+              child: isInitializing
+                  ? Padding(
+                      padding: EdgeInsets.all(spacing.padding1 ?? 0),
+                      child: SizedBox(
+                        height: 24,
+                        width: 24,
+                        child: CircularProgressIndicator(
+                          color:
+                              audioBubbleStyle.backgroundColor ??
+                              colorPalette.extendedPrimary200,
+                          strokeWidth: 3,
+                        ),
+                      ),
+                    )
+                  : CircleAvatar(
+                      backgroundColor:
+                          audioBubbleStyle.playIconBackgroundColor ??
+                          colorPalette.white,
+                      child: playState == PlayStates.playing
+                          ? widget.pauseIcon ??
+                                Icon(
+                                  Icons.pause,
+                                  size: 32,
+                                  color:
+                                      audioBubbleStyle.playIconColor ??
+                                      colorPalette.primary,
+                                )
+                          : widget.playIcon ??
+                                Icon(
+                                  Icons.play_arrow_rounded,
+                                  size: 32,
+                                  color:
+                                      audioBubbleStyle.playIconColor ??
+                                      colorPalette.primary,
+                                ),
+                    ),
+            ),
+            // Bar visualization
+            Expanded(
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: spacing.padding3 ?? 0,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(bottom: spacing.padding ?? 0),
+                      child: SizedBox(
+                        height: 20,
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          physics: const NeverScrollableScrollPhysics(),
+                          child: Row(
+                            children: playState == PlayStates.playing
+                                ? List.generate(getBarCount(), (index) {
+                                    // During playback, prefer the timer-driven
+                                    // `barHeights` (lively animation). Fall back
+                                    // to the deterministic static height so the
+                                    // waveform doesn't flicker on unrelated
+                                    // rebuilds (keyboard, theme, scroll).
+                                    final h = index < barHeights.length
+                                        ? barHeights[index]
+                                        : _staticBarHeight(index);
+                                    return AnimatedContainer(
+                                      duration: const Duration(
+                                        milliseconds: 400,
                                       ),
-                                    ),
-                                  );
-                                })
-                              : audioBars,
+                                      margin: const EdgeInsetsDirectional.only(
+                                        end: 2.69,
+                                      ),
+                                      width: barWidth,
+                                      height: h,
+                                      decoration: BoxDecoration(
+                                        color:
+                                            audioBubbleStyle.audioBarColor ??
+                                            (widget.alignment ==
+                                                    BubbleAlignment.right
+                                                ? colorPalette.white
+                                                : colorPalette.primary),
+                                        borderRadius: BorderRadius.circular(
+                                          spacing.radiusMax ?? 0,
+                                        ),
+                                      ),
+                                    );
+                                  })
+                                : audioBars,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Text(
-                    '${formatDuration(currentPosition)}/'
-                    '${formatDuration(totalDuration)}',
-                    style:
-                        TextStyle(
-                              color:
-                                  audioBubbleStyle.durationTextColor ??
-                                  (widget.alignment == BubbleAlignment.right
-                                      ? colorPalette.white
-                                      : colorPalette.neutral600),
-                              fontWeight:
-                                  typography.caption2?.regular?.fontWeight,
-                              fontSize: typography.caption2?.regular?.fontSize,
-                              fontFamily:
-                                  typography.caption2?.regular?.fontFamily,
-                            )
-                            .merge(audioBubbleStyle.durationTextStyle)
-                            .copyWith(
-                              color: audioBubbleStyle.durationTextColor,
-                            ),
-                  ),
-                ],
+                    Text(
+                      kitDigits(
+                        context,
+                        '${formatDuration(currentPosition)}/'
+                        '${formatDuration(totalDuration)}',
+                      ),
+                      style:
+                          TextStyle(
+                                color:
+                                    audioBubbleStyle.durationTextColor ??
+                                    (widget.alignment == BubbleAlignment.right
+                                        ? colorPalette.white
+                                        : colorPalette.neutral600),
+                                fontWeight:
+                                    typography.caption2?.regular?.fontWeight,
+                                fontSize:
+                                    typography.caption2?.regular?.fontSize,
+                                fontFamily:
+                                    typography.caption2?.regular?.fontFamily,
+                              )
+                              .merge(audioBubbleStyle.durationTextStyle)
+                              .copyWith(
+                                color: audioBubbleStyle.durationTextColor,
+                              ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(left: spacing.padding ?? 0),
-            child: widget.alignment == BubbleAlignment.left && !isFileExists
-                ? SizedBox(
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        if (isFileDownloading)
-                          SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              value: progress,
-                              backgroundColor: colorPalette.extendedPrimary200,
-                              color: colorPalette.primary,
-                              strokeWidth: 2.5,
+            Padding(
+              padding: EdgeInsetsDirectional.only(start: spacing.padding ?? 0),
+              child: widget.alignment == BubbleAlignment.left && !isFileExists
+                  ? SizedBox(
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          if (isFileDownloading)
+                            SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                value: progress,
+                                backgroundColor:
+                                    colorPalette.extendedPrimary200,
+                                color: colorPalette.primary,
+                                strokeWidth: 2.5,
+                              ),
                             ),
-                          ),
-                        IconButton(
-                          tooltip: Translations.of(context).download,
-                          onPressed: () async {
-                            if (widget.audioUrl != null) {
-                              isFileDownloading = true;
-                              setState(() {});
-                              _startTicker();
-                              try {
-                                String? path = await BubbleUtils.downloadFile(
-                                  widget.audioUrl!,
-                                  fileName,
-                                );
-                                if (path == null) {
-                                  isFileExists = false;
-                                } else {
-                                  isFileExists = true;
-                                }
-                              } catch (e) {
-                                ccLog("Error downloading file: $e");
-                                isFileExists = false;
-                              } finally {
-                                _ticker?.stop();
-                                _ticker?.dispose();
-                                isFileDownloading = false;
+                          IconButton(
+                            tooltip: Translations.of(context).download,
+                            onPressed: () async {
+                              if (widget.audioUrl != null) {
+                                isFileDownloading = true;
                                 setState(() {});
+                                _startTicker();
+                                try {
+                                  String? path = await BubbleUtils.downloadFile(
+                                    widget.audioUrl!,
+                                    fileName,
+                                  );
+                                  if (path == null) {
+                                    isFileExists = false;
+                                  } else {
+                                    isFileExists = true;
+                                  }
+                                } catch (e) {
+                                  ccLog("Error downloading file: $e");
+                                  isFileExists = false;
+                                } finally {
+                                  _ticker?.stop();
+                                  _ticker?.dispose();
+                                  isFileDownloading = false;
+                                  setState(() {});
+                                }
                               }
-                            }
-                          },
-                          icon: Image.asset(
-                            excludeFromSemantics: true,
-                            isFileDownloading
-                                ? AssetConstants.close
-                                : AssetConstants.download,
-                            height: isFileDownloading ? 15 : 24,
-                            width: isFileDownloading ? 15 : 24,
-                            package: UIConstants.packageName,
-                            color: getDownloadButtonColor(
-                              context,
-                              audioBubbleStyle,
-                              colorPalette,
+                            },
+                            icon: Image.asset(
+                              excludeFromSemantics: true,
+                              isFileDownloading
+                                  ? AssetConstants.close
+                                  : AssetConstants.download,
+                              height: isFileDownloading ? 15 : 24,
+                              width: isFileDownloading ? 15 : 24,
+                              package: UIConstants.packageName,
+                              color: getDownloadButtonColor(
+                                context,
+                                audioBubbleStyle,
+                                colorPalette,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  )
-                : const SizedBox(),
-          ),
-        ],
+                        ],
+                      ),
+                    )
+                  : const SizedBox(),
+            ),
+          ],
+        ),
       ),
     );
   }

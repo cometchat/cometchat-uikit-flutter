@@ -653,6 +653,15 @@ class TranslationsLt extends Translations {
 
   @override
   String get newMessages => 'naujos žinutės';
+  @override
+  String get newLabel => 'Naujos';
+
+  @override
+  String get notificationFeedEmptyTitle => 'Kol kas čia nieko nėra';
+
+  @override
+  String get notificationFeedEmptySubtitle =>
+      'Nauja veikla čia bus rodoma, kai tik atsiras.';
 
   @override
   String get newMessage => 'nauja žinutė';

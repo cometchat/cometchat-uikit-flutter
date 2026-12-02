@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import '../../../helpers/layout_direction_probe.dart';
 
 class MockMessageListBloc extends MockBloc<MessageListEvent, MessageListState>
     implements MessageListBloc {}
@@ -368,6 +369,27 @@ void main() {
       );
       await _settle(tester);
       expect(tester.getSize(find.byType(CometChatMessageList)).height, 321);
+    });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CometChatMessageList(
+              user: _bob,
+              messageListBloc: _mock(),
+              layoutDirection: CometChatLayoutDirection.rtl,
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+      expect(
+        directionInside(tester, find.byType(CometChatMessageList)),
+        TextDirection.rtl,
+      );
     });
 
     testWidgets('width reaches the root container', (tester) async {

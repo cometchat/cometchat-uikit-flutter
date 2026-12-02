@@ -83,6 +83,9 @@ void _walkWidget(Widget? w, StringBuffer b, BuildContext context) {
     _walkWidget(w.child, b, context);
   } else if (w is Padding) {
     _walkWidget(w.child, b, context);
+  } else if (w is Directionality) {
+    // A code block is kept left to right (FL3.1).
+    _walkWidget(w.child, b, context);
   } else {
     fail('visibleText: unexpected widget ${w.runtimeType} inside a span');
   }

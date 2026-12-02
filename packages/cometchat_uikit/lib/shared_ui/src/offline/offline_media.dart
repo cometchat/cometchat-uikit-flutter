@@ -4,6 +4,8 @@ import 'package:cometchat_sdk/cometchat_sdk.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 import '../../l10n/translations.dart';
 import '../clean_architecture/core/utils/platform_utils/platform_file_utils.dart'
     as platform;
@@ -310,17 +312,26 @@ class OfflineMediaPlaceholder extends StatelessWidget {
             if (name.isNotEmpty)
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 160),
+                // The file name reads in its own direction, so the "…" lands
+                // at the end of an English name in an RTL chat.
                 child: Text(
                   name,
+                  textDirection: contentDirectionOr(context, name),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: muted, fontSize: 12),
                 ),
               ),
             if (size.isNotEmpty)
-              Text(size, style: TextStyle(color: muted, fontSize: 11)),
+              // In the kit language's digits, like the file bubble's size.
+              Text(
+                kitDigits(context, size),
+                textDirection: kitTextDirection(context),
+                style: TextStyle(color: muted, fontSize: 11),
+              ),
             Text(
               Translations.of(context).mediaAvailableWhenOnline,
+              textDirection: kitTextDirection(context),
               style: TextStyle(color: muted, fontSize: 11),
             ),
           ],

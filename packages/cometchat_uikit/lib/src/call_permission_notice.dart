@@ -8,6 +8,8 @@ import '../call_ui/src/call_settings/call_navigation_context.dart';
 import '../cometchat_chat_uikit.dart'
     show CometChatLocalize, CometChatThemeHelper;
 import '../shared_ui/src/logging/cometchat_log.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
 
 /// What the user sees when an incoming call cannot be answered because the
 /// microphone (and the camera, for a video call) was refused, and the app
@@ -41,6 +43,8 @@ abstract final class CallPermissionNotice {
           isVideoCall
               ? translations.cameraAndMicrophoneRequiredToAnswerCall
               : translations.microphoneRequiredToAnswerCall,
+          textDirection: kitTextDirection(context),
+          textAlign: screenStartAlign(context),
           style: TextStyle(
             color: colors.white,
             fontSize: typography.button?.medium?.fontSize,

@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' as intl;
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart' as cc;
 import 'package:cometchat_chat_uikit/cometchat_calls_uikit.dart';
 import 'package:http/http.dart' show Client, Request;
 import 'package:sample_app/utils/feature_flags.dart';
+import 'package:sample_app/widgets/direction_menu.dart';
 import 'package:sample_app/utils/component_toggles.dart';
 import 'package:sample_app/screens/messages_screen.dart';
 import 'package:sample_app/screens/contacts_screen.dart';
@@ -16,12 +18,12 @@ import 'package:sample_app/screens/call_log_details_screen.dart';
 import 'package:sample_app/screens/join_protected_group_screen.dart';
 import 'package:sample_app/screens/login_screen.dart';
 import 'package:sample_app/screens/thread_screen.dart';
-import 'package:sample_app/screens/threads_screen.dart';
 
 // Mobile-only imports — guarded by kIsWeb at call sites
 import 'package:sample_app/utils/call_error_snackbar.dart';
 import 'package:sample_app/utils/call_placement.dart';
 import 'package:sample_app/utils/message_header_offline.dart';
+import 'package:sample_app/utils/rtl_icons.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -33,11 +35,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  /// A new key gives the Calls tab a new CometChatCallLogs, which loads its
-  /// logs again: the custom error view's Retry. A plain setState kept the
-  /// same CometChatCallLogs, and so its error, so Retry did nothing.
-  Key _callLogsKey = UniqueKey();
-
   final _toggles = ComponentToggles.instance;
   late CometChatColorPalette _colorPalette;
 
@@ -45,17 +42,6 @@ class _HomeScreenState extends State<HomeScreen> {
   // UI event listener for mention tap → open chat navigation
   final String _uiListenerId =
       'home_screen_ui_${DateTime.now().millisecondsSinceEpoch}';
-
-  static const _tabTitlesMobile = [
-    'Chats',
-    'Calls',
-    'Users',
-    'Groups',
-    'Notifications'
-  ];
-  static const _tabTitlesWeb = ['Chats', 'Users', 'Groups', 'Notifications'];
-  static List<String> get _tabTitles =>
-      kIsWeb ? _tabTitlesWeb : _tabTitlesMobile;
 
   @override
   void initState() {
@@ -84,20 +70,9 @@ class _HomeScreenState extends State<HomeScreen> {
     _colorPalette = CometChatThemeHelper.getColorPalette(context);
     return Scaffold(
       backgroundColor: _colorPalette.background1,
-      appBar: AppBar(
-        backgroundColor: _colorPalette.background1,
-        title: Text(
-          _tabTitles[_currentIndex],
-          style: TextStyle(
-            color: _colorPalette.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        actions: [
-          if (FeatureFlags.showProfileMenu) _buildProfileMenu(),
-        ],
-      ),
+      // No header of the app's own: each tab shows its component's header
+      // (title, and the profile menu as a trailing option), as the Android
+      // sample app does, so it follows the kit's direction and language.
       body: _buildBody(),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
@@ -106,32 +81,28 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedItemColor: _colorPalette.primary,
         unselectedItemColor: _colorPalette.textSecondary,
         type: BottomNavigationBarType.fixed,
+        // The labels are drawn under each icon (see _TabIcon) instead of by
+        // the bar, so each reads in its own direction: a cut-off English
+        // label in RTL ends in "…" at its end, not its start.
+        showSelectedLabels: false,
+        showUnselectedLabels: false,
         items: [
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.chat_outlined),
-            activeIcon: Icon(Icons.chat_rounded),
-            label: 'Chats',
+          _tab(Icons.chat_outlined, Icons.chat_rounded, 'Chats'),
+          if (!kIsWeb) _tab(Icons.call_outlined, Icons.call_rounded, 'Calls'),
+          _tab(
+            Icons.person_outline_rounded,
+            Icons.person_rounded,
+            'Users',
           ),
-          if (!kIsWeb)
-            const BottomNavigationBarItem(
-              icon: Icon(Icons.call_outlined),
-              activeIcon: Icon(Icons.call_rounded),
-              label: 'Calls',
-            ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline_rounded),
-            activeIcon: Icon(Icons.person_rounded),
-            label: 'Users',
+          _tab(
+            Icons.people_alt_outlined,
+            Icons.people_alt_rounded,
+            'Groups',
           ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.people_alt_outlined),
-            activeIcon: Icon(Icons.people_alt_rounded),
-            label: 'Groups',
-          ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.notifications_outlined),
-            activeIcon: Icon(Icons.notifications_rounded),
-            label: 'Notifications',
+          _tab(
+            Icons.notifications_outlined,
+            Icons.notifications_rounded,
+            'Notifications',
           ),
         ],
       ),
@@ -188,12 +159,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// The trailing options in each tab's header: the profile menu, as the
+  /// Android sample app passes its avatar to the Chats header.
+  List<Widget> get _headerOptions =>
+      [if (FeatureFlags.showProfileMenu) _buildProfileMenu()];
+
   Widget _buildProfileMenu() {
     final loggedInUser = CometChatUIKit.loggedInUser;
     final typography = CometChatThemeHelper.getTypography(context);
     final spacing = CometChatThemeHelper.getSpacing(context);
 
-    return PopupMenuButton<String>(
+    return Builder(
+      builder: (buttonContext) => PopupMenuButton<String>(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
@@ -206,9 +183,9 @@ class _HomeScreenState extends State<HomeScreen> {
       menuPadding: const EdgeInsets.symmetric(vertical: 8),
       padding: EdgeInsets.zero,
       icon: Padding(
-        padding: EdgeInsets.only(
-          left: spacing.padding3 ?? 0,
-          right: spacing.padding4 ?? 0,
+        padding: EdgeInsetsDirectional.only(
+          start: spacing.padding3 ?? 0,
+          end: spacing.padding4 ?? 0,
         ),
         child: CometChatAvatar(
           width: 40,
@@ -234,6 +211,13 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             );
             break;
+          case '/display':
+            // The kit's layout direction (RTL FL1.4): Auto, LTR or RTL, in a
+            // small menu at the profile button.
+            // The button's own context: this menu is built in every tab's
+            // header, so a shared GlobalKey would clash.
+            await showDirectionMenu(buttonContext);
+            break;
           case '/logout':
             await CometChatUIKit.logout(
               onSuccess: (_) {
@@ -244,7 +228,23 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               },
               onError: (e) {
-                debugPrint('Logout error: ${e.message}');
+                debugPrint('Logout error: ${e.code} ${e.message}');
+                // Logout needs the server: offline the SDK keeps the user
+                // logged in and reports a connection error (ENG-58485).
+                // Say so instead of closing the menu and doing nothing.
+                if (!mounted) return;
+                final t = cc.Translations.of(context);
+                final offline = e.code == 'ERR_CONNECTION' ||
+                    e.code == 'ERR_NETWORK_TIMEOUT';
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      offline
+                          ? t.noInternetConnection
+                          : t.somethingWentWrongError,
+                    ),
+                  ),
+                );
               },
             );
             break;
@@ -261,7 +261,7 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsetsDirectional.only(end: 12),
                 child: Icon(
                   Icons.add_box_outlined,
                   color: _colorPalette.iconSecondary,
@@ -287,7 +287,7 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsetsDirectional.only(end: 12),
                 child: Icon(
                   Icons.bookmark_border,
                   color: _colorPalette.iconSecondary,
@@ -308,12 +308,38 @@ class _HomeScreenState extends State<HomeScreen> {
         PopupMenuItem(
           height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 12),
+          value: '/display',
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 12),
+                child: Icon(
+                  Icons.format_textdirection_r_to_l,
+                  color: _colorPalette.iconSecondary,
+                  size: 22,
+                ),
+              ),
+              Text(
+                'Layout direction',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: _colorPalette.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           enabled: false,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsetsDirectional.only(end: 12),
                 child: Icon(
                   Icons.account_circle_outlined,
                   color: _colorPalette.iconSecondary,
@@ -339,9 +365,9 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsetsDirectional.only(end: 12),
                 child: Icon(
-                  Icons.logout,
+                  RtlIcons.logout,
                   color: _colorPalette.error,
                   size: 22,
                 ),
@@ -372,6 +398,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ],
+      ),
     );
   }
 
@@ -380,8 +407,8 @@ class _HomeScreenState extends State<HomeScreen> {
     // On mobile: 0=Chats, 1=Calls, 2=Users, 3=Groups, 4=Notifications
     if (!kIsWeb && _currentIndex == 1) {
       return CometChatCallLogs(
-        key: _callLogsKey,
-        hideAppbar: true,
+        showBackButton: false,
+        appBarOptions: _headerOptions,
         onItemClick: (callLog) => _openCallLogDetails(context, callLog),
         onError: (Exception error) {
           // A call placed from a log row that failed; see
@@ -393,86 +420,18 @@ class _HomeScreenState extends State<HomeScreen> {
           final errorMessage =
               error is CometChatException ? error.message : error.toString();
           debugPrint('CallLogs error: $errorMessage');
+          // The kit's own error and empty states show in the kit language
+          // (ENG-58484); the raw error stays in the log, not on screen.
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Call logs error: $errorMessage'),
+              content: Text(
+                cc.Translations.of(context).somethingWentWrongError,
+              ),
               backgroundColor: Colors.red,
               duration: const Duration(seconds: 3),
             ),
           );
         },
-        errorStateView: (context) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.error_outline,
-                size: 64,
-                color: _colorPalette.iconSecondary,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Unable to load call logs',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: _colorPalette.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Please check your connection and try again',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: _colorPalette.textSecondary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton.icon(
-                onPressed: () {
-                  setState(() => _callLogsKey = UniqueKey());
-                },
-                icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _colorPalette.primary,
-                  foregroundColor: Colors.white,
-                ),
-              ),
-            ],
-          ),
-        ),
-        emptyStateView: (context) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.call_outlined,
-                size: 64,
-                color: _colorPalette.iconSecondary,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'No call logs yet',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: _colorPalette.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Make or receive calls to see them here',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: _colorPalette.textSecondary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
       );
     }
 
@@ -501,20 +460,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildConversationsTab() {
-    return Column(
-      children: [
-        // Search above the conversation list; the list's own built-in
-        // search bar is hidden in favour of this one.
-        InboxSearchBar(onTap: () => _openSearch(context)),
-        Expanded(child: _buildConversationsList()),
-      ],
-    );
-  }
+  Widget _buildConversationsTab() => _buildConversationsList();
 
   Widget _buildConversationsList() {
     return CometChatConversations(
-      hideAppbar: true,
+      appBarOptions: _headerOptions,
+      // The list's own search bar, under its header; a tap opens the
+      // Search screen (it isn't typed into).
+      hideSearch: false,
+      searchReadOnly: true,
+      onSearchTap: () => _openSearch(context),
       textFormatters: [
         CometChatMentionsFormatter(),
         MarkdownTextFormatter(),
@@ -522,7 +477,6 @@ class _HomeScreenState extends State<HomeScreen> {
         CometChatPhoneNumberFormatter(),
         CometChatEmailFormatter(),
       ],
-      hideSearch: true,
       onItemTap: (conversation) {
         final user = conversation.conversationWith is User
             ? conversation.conversationWith as User
@@ -543,7 +497,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildUsersTab() {
     return CometChatUsers(
-      hideAppbar: true,
+      showBackButton: false,
+      appBarOptions: (_) => _headerOptions,
       onItemTap: (_, user) => _openUserChat(context, user),
       hideSearch: _toggles.usersHideSearch.value,
       stickyHeaderVisibility: _toggles.usersStickyHeader.value,
@@ -554,14 +509,15 @@ class _HomeScreenState extends State<HomeScreen> {
     return Stack(
       children: [
         CometChatGroups(
-          hideAppbar: true,
+          showBackButton: false,
+          appBarOptions: (_) => _headerOptions,
           onItemTap: (_, group) => _openGroupChat(context, group),
           hideSearch: _toggles.groupsHideSearch.value,
           groupTypeVisibility: _toggles.groupsGroupTypeVisibility.value,
         ),
-        Positioned(
+        PositionedDirectional(
           bottom: 16,
-          right: 16,
+          end: 16,
           child: FloatingActionButton(
             heroTag: 'create_group',
             backgroundColor: _colorPalette.primary,
@@ -579,8 +535,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildNotificationsTab() {
+    // The feed's own header: its title in the kit's language, no back
+    // button and no profile menu (it has no slot for one).
     return CometChatNotificationFeed(
-      showHeader: false,
       onItemClick: (feedItem) {
         debugPrint('Notification tapped: ${feedItem.id}');
       },
@@ -1056,5 +1013,47 @@ class _HomeScreenUIEventListener with CometChatUIEventListener {
   @override
   void ccCardActionClicked(BaseMessage message, dynamic action) {
     onCardActionClicked?.call(message, action);
+  }
+}
+
+/// A bottom bar tab whose label is drawn by [_TabIcon].
+BottomNavigationBarItem _tab(IconData icon, IconData activeIcon, String label) =>
+    BottomNavigationBarItem(
+      icon: _TabIcon(icon: icon, label: label),
+      activeIcon: _TabIcon(icon: activeIcon, label: label),
+      label: label,
+    );
+
+/// A tab's icon with its label under it. The label reads in its own
+/// direction, from its first letter, so a cut-off English label in an RTL
+/// app ends in "…" at its end; the bar draws its own labels in the screen's
+/// direction and has no way to change that. Both take the bar's selected or
+/// unselected colour through [IconTheme].
+class _TabIcon extends StatelessWidget {
+  const _TabIcon({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = IconTheme.of(context).color;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          textDirection: intl.Bidi.startsWithRtl(label)
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          style: TextStyle(fontSize: 12, color: color),
+        ),
+      ],
+    );
   }
 }

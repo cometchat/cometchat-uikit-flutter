@@ -1,5 +1,6 @@
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
 import 'package:flutter/material.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 ///[CometChatChangeScope] is a stateful widget which allows user to change the scope of a group member
 ///
@@ -142,6 +143,7 @@ class _CometChatChangeScopeState extends State<CometChatChangeScope> {
               padding: EdgeInsets.symmetric(horizontal: spacing.padding10 ?? 0),
               child: Text(
                 Translations.of(context).changeScopeSubtitle,
+                textDirection: kitTextDirection(context),
                 style: TextStyle(
                   fontSize: typography.body?.regular?.fontSize,
                   fontWeight: typography.body?.regular?.fontWeight,
@@ -184,7 +186,9 @@ class _CometChatChangeScopeState extends State<CometChatChangeScope> {
               children: [
                 Expanded(
                   child: Padding(
-                    padding: EdgeInsets.only(right: spacing.padding2 ?? 0),
+                    padding: EdgeInsetsDirectional.only(
+                      end: spacing.padding2 ?? 0,
+                    ),
                     child: TextButton(
                       onPressed: () {
                         Navigator.of(context).pop();
@@ -363,7 +367,11 @@ class _CometChatChangeScopeState extends State<CometChatChangeScope> {
         selected: isSelected,
         trailing: Transform.scale(
           scale: 1.2,
-          origin: const Offset(-10, 0),
+          // Anchored 10px towards the label, which is on the start side.
+          origin: Offset(
+            Directionality.of(context) == TextDirection.rtl ? 10 : -10,
+            0,
+          ),
           child: Radio(
             value: scopes[index].toLowerCase(),
             // ignore: deprecated_member_use  (RadioGroup requires Flutter 3.32+, above this package's floor)

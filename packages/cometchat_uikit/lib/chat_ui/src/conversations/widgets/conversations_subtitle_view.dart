@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../../cometchat_chat_uikit.dart';
 import '../../../../cometchat_chat_uikit.dart' as cc;
 import '../utils/conversation_subtitle_utils.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
 
 /// A widget that displays the subtitle area for a conversation list item.
 ///
@@ -133,7 +136,7 @@ class ConversationsSubtitleView extends StatelessWidget {
               // Show thread indicator arrow if message has replies
               if ((conversation.lastMessage?.replyCount ?? 0) > 0) ...[
                 Icon(
-                  Icons.subdirectory_arrow_right,
+                  threadArrowIconAt(context),
                   color: colorPalette.iconSecondary,
                   size: 16,
                 ),
@@ -175,6 +178,8 @@ class ConversationsSubtitleView extends StatelessWidget {
           Expanded(
             child: Text(
               typingIndicatorText ?? _getTypingText(context),
+              textDirection: kitTextDirection(context),
+              textAlign: screenStartAlign(context),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colorPalette.textHighlight,
@@ -225,7 +230,7 @@ class ConversationsSubtitleView extends StatelessWidget {
       );
 
       return Padding(
-        padding: EdgeInsets.only(right: spacing.padding1 ?? 0),
+        padding: EdgeInsetsDirectional.only(end: spacing.padding1 ?? 0),
         child: CometChatReceipt(
           status: status,
           style: receiptStyle,
@@ -279,7 +284,7 @@ class ConversationsSubtitleView extends StatelessWidget {
       if (conversation.conversationWith is User) {
         return cc.Translations.of(context).isTyping;
       } else {
-        return '${typingIndicators.first.sender.name} ${cc.Translations.of(context).isTyping}';
+        return '${isolatedAt(context, typingIndicators.first.sender.name)} ${cc.Translations.of(context).isTyping}';
       }
     }
 

@@ -653,6 +653,15 @@ class TranslationsRu extends Translations {
 
   @override
   String get newMessages => 'новые сообщения';
+  @override
+  String get newLabel => 'Новые';
+
+  @override
+  String get notificationFeedEmptyTitle => 'Здесь пока ничего нет';
+
+  @override
+  String get notificationFeedEmptySubtitle =>
+      'Новые события появятся здесь, когда они будут доступны.';
 
   @override
   String get newMessage => 'новое сообщение';

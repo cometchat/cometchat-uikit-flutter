@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../l10n/translations.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// A floating action button that appears when the user scrolls away from the bottom
 ///
@@ -30,7 +31,8 @@ class ScrollToBottomButton extends StatelessWidget {
   /// Position from the bottom edge
   final double bottom;
 
-  /// Position from the right edge
+  /// Distance from the end edge: the right edge in LTR, the left edge in
+  /// RTL.
   final double right;
 
   /// Unread message count to display as a badge (0 or null = no badge)
@@ -64,9 +66,9 @@ class ScrollToBottomButton extends StatelessWidget {
     final bgColor = backgroundColor ?? theme.colorScheme.surface;
     final fgColor = iconColor ?? theme.colorScheme.onSurface;
 
-    return Positioned(
+    return PositionedDirectional(
       bottom: bottom,
-      right: right,
+      end: right,
       child: FadeTransition(
         opacity: animation,
         child: ScaleTransition(
@@ -87,7 +89,10 @@ class ScrollToBottomButton extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    unreadCount > 99 ? '99+' : '$unreadCount',
+                    kitDigits(
+                      context,
+                      unreadCount > 99 ? '99+' : '$unreadCount',
+                    ),
                     style: TextStyle(
                       color: badgeTextColor ?? theme.colorScheme.onError,
                       fontSize: 11,

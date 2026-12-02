@@ -245,7 +245,9 @@ class _CometChatMessageBubbleState extends State<CometChatMessageBubble> {
                           Padding(
                             padding: EdgeInsets.all(spacing.padding1 ?? 4),
                             child: Align(
-                              alignment: Alignment.centerRight,
+                              // Time and receipts sit at the bubble's end
+                              // side, in either direction (ENG-41363).
+                              alignment: AlignmentDirectional.centerEnd,
                               child: widget.statusInfoView!,
                             ),
                           ),

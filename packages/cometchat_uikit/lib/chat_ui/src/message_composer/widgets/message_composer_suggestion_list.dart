@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart'
+    show contentDirectionOr, isolatedAt, screenStartAlign;
 
 /// A widget that displays the suggestion list for mentions and other formatters.
 ///
@@ -133,6 +135,7 @@ class MessageComposerSuggestionList extends StatelessWidget {
               return const SizedBox();
             }
             return _buildSuggestionItem(
+              context,
               suggestions[index],
               effectiveColorPalette,
               effectiveSpacing,
@@ -156,6 +159,7 @@ class MessageComposerSuggestionList extends StatelessWidget {
   }
 
   Widget _buildSuggestionItem(
+    BuildContext context,
     SuggestionListItem item,
     CometChatColorPalette colorPalette,
     CometChatSpacing spacing,
@@ -180,7 +184,9 @@ class MessageComposerSuggestionList extends StatelessWidget {
             children: [
               if (item.avatarName != null || item.avatarUrl != null)
                 Padding(
-                  padding: EdgeInsets.only(right: spacing.padding3 ?? 12),
+                  padding: EdgeInsetsDirectional.only(
+                    end: spacing.padding3 ?? 12,
+                  ),
                   child: CometChatAvatar(
                     name: item.avatarName,
                     image: item.avatarUrl,
@@ -192,7 +198,10 @@ class MessageComposerSuggestionList extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        item.title ?? "",
+                        // One label in its own direction, so "@all" or
+                        // "@Demo User 84" keeps its "@" in front in any
+                        // screen (RTL D-a).
+                        isolatedAt(context, item.title ?? ""),
                         style:
                             TextStyle(
                                   fontSize:
@@ -212,26 +221,34 @@ class MessageComposerSuggestionList extends StatelessWidget {
                     const SizedBox(width: 4),
                     if (item.subtitle != null)
                       Expanded(
-                        child: Text(
-                          item.subtitle!,
-                          style:
-                              TextStyle(
-                                    fontSize:
-                                        typography.body?.regular?.fontSize,
-                                    fontWeight:
-                                        typography.body?.regular?.fontWeight,
-                                    fontFamily:
-                                        typography.body?.regular?.fontFamily,
-                                    color: colorPalette.textSecondary,
-                                  )
-                                  .merge(effectiveStyle.textStyle)
-                                  .copyWith(
-                                    color: effectiveStyle.textColor?.withValues(
-                                      alpha: 0.6,
+                        child: Builder(
+                          builder: (context) => Text(
+                            item.subtitle!,
+                            // Its own direction, so a cut-off English line in
+                            // an RTL list ends in "…" at its end (ENG-57564).
+                            textDirection: contentDirectionOr(
+                              context,
+                              item.subtitle,
+                            ),
+                            textAlign: screenStartAlign(context),
+                            style:
+                                TextStyle(
+                                      fontSize:
+                                          typography.body?.regular?.fontSize,
+                                      fontWeight:
+                                          typography.body?.regular?.fontWeight,
+                                      fontFamily:
+                                          typography.body?.regular?.fontFamily,
+                                      color: colorPalette.textSecondary,
+                                    )
+                                    .merge(effectiveStyle.textStyle)
+                                    .copyWith(
+                                      color: effectiveStyle.textColor
+                                          ?.withValues(alpha: 0.6),
                                     ),
-                                  ),
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
                         ),
                       ),
                   ],

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../../shared_ui/cometchat_uikit_shared.dart';
 import '../../../../shared_ui/cometchat_uikit_shared.dart' as cc;
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// Utility class for building conversation subtitle widgets.
 /// These methods are only used by the conversations module.
@@ -65,7 +67,7 @@ class ConversationSubtitleUtils {
           ),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(left: spacing.padding ?? 0),
+              padding: EdgeInsetsDirectional.only(start: spacing.padding ?? 0),
               child: Text(
                 Translations.of(context).thisMessageDeleted,
                 maxLines: 1,
@@ -86,9 +88,10 @@ class ConversationSubtitleUtils {
           prefix = "";
         } else if (lastMessage.sender?.uid !=
             CometChatUIKit.loggedInUser?.uid) {
-          prefix = "${lastMessage.sender?.name}: ";
+          // The name keeps its own direction inside the line (FL3.1).
+          prefix = "${isolatedAt(context, lastMessage.sender?.name ?? '')}: ";
         } else {
-          prefix = "${cc.Translations.of(context).you}: ";
+          prefix = "${isolatedAt(context, cc.Translations.of(context).you)}: ";
         }
       }
 
@@ -102,6 +105,22 @@ class ConversationSubtitleUtils {
           lastMessage is MediaMessage &&
           (lastMessage.caption?.trim().isNotEmpty ?? false);
 
+      // What someone typed (a text message, a caption, a card's text)
+      // follows the screen's direction, as the design's conversation item
+      // does (Phase 4 decision D-c). Every other preview is text the kit
+      // writes in its own language ("3 Images", "Sticker", a call, an
+      // action): it reads in that language's direction, lined up with the
+      // screen's start, with any name in it sealed (decision D-d). Arabic
+      // reads right to left, as the design's action labels do; English stays
+      // left to right in a kit set to RTL, like the dates (FL3.1).
+      final bool typed =
+          lastMessage is TextMessage ||
+          (lastMessage is MediaMessage &&
+              (lastMessage.caption?.trim().isNotEmpty ?? false)) ||
+          (lastMessage is CardMessage &&
+              (lastMessage.getText()?.isNotEmpty ?? false));
+      final bool kitSentence = !typed;
+
       Widget previewText() {
         final preview = getLastConversationMessage(conversation, context);
         if (!formatMediaCaption) {
@@ -110,6 +129,12 @@ class ConversationSubtitleUtils {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: subtitleStyle0,
+            textDirection: kitSentence
+                ? textDirectionOfLocale(kitLocaleOf(context))
+                : null,
+            textAlign: kitSentence
+                ? screenStartAlign(context)
+                : TextAlign.start,
           );
         }
         final formatters = additionalConfigurations.textFormatters!;
@@ -139,21 +164,26 @@ class ConversationSubtitleUtils {
           additionalConfigurations.textFormatters!.isNotEmpty &&
           lastMessage is TextMessage) {
         String text = (lastMessage).text;
+        final hasPrefix = prefix != null && prefix.isNotEmpty;
+        final content = FormatterUtils.buildTextSpan(
+          text,
+          additionalConfigurations.textFormatters,
+          context,
+          BubbleAlignment.left,
+          forConversation: true,
+          textStyle: subtitleStyle0,
+        );
 
+        // The line follows the screen's direction, as the design's
+        // conversation item does (Phase 4 decision D-c); a "Name: " prefix
+        // sits at its start with the name sealed (FL3.1).
         return RichText(
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           text: TextSpan(
-            text: prefix,
+            text: hasPrefix ? prefix : null,
             style: subtitleStyle0,
-            children: FormatterUtils.buildTextSpan(
-              text,
-              additionalConfigurations.textFormatters,
-              context,
-              BubbleAlignment.left,
-              forConversation: true,
-              textStyle: subtitleStyle0,
-            ),
+            children: content,
           ),
           textScaler: MediaQuery.textScalerOf(context),
         );
@@ -167,7 +197,9 @@ class ConversationSubtitleUtils {
               Flexible(
                 fit: FlexFit.loose,
                 child: Padding(
-                  padding: EdgeInsets.only(left: spacing.padding ?? 0),
+                  padding: EdgeInsetsDirectional.only(
+                    start: spacing.padding ?? 0,
+                  ),
                   child: Text(
                     prefix,
                     maxLines: 1,
@@ -179,7 +211,9 @@ class ConversationSubtitleUtils {
               icon,
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.only(left: spacing.padding ?? 0),
+                  padding: EdgeInsetsDirectional.only(
+                    start: spacing.padding ?? 0,
+                  ),
                   child: previewText(),
                 ),
               ),
@@ -193,7 +227,9 @@ class ConversationSubtitleUtils {
             icon,
             Expanded(
               child: Padding(
-                padding: EdgeInsets.only(left: spacing.padding ?? 0),
+                padding: EdgeInsetsDirectional.only(
+                  start: spacing.padding ?? 0,
+                ),
                 child: previewText(),
               ),
             ),

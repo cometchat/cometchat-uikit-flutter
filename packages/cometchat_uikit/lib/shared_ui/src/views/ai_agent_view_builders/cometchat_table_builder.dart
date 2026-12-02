@@ -75,6 +75,16 @@ class _CometChatAiAssistantTableBuilderState
     TextAlign align, {
     double? maxWidth,
   }) {
+    // gpt_markdown reports a column with no alignment as left, so left and
+    // right are read as start and end: the table lines up with the text
+    // around it in either direction.
+    align = switch (align) {
+      // rtl-guard: ignore gpt_markdown's value, mapped to start/end here
+      TextAlign.left => TextAlign.start,
+      // rtl-guard: ignore gpt_markdown's value, mapped to start/end here
+      TextAlign.right => TextAlign.end,
+      _ => align,
+    };
     text = text.trim();
     Widget content;
 
@@ -204,12 +214,17 @@ class _CometChatAiAssistantTableBuilderState
       case TextAlign.center:
         content = Center(child: content);
         break;
-      case TextAlign.right:
-        content = Align(alignment: Alignment.centerRight, child: content);
+      case TextAlign.end:
+        content = Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: content,
+        );
         break;
-      case TextAlign.left:
       default:
-        content = Align(alignment: Alignment.centerLeft, child: content);
+        content = Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: content,
+        );
         break;
     }
 
@@ -234,7 +249,8 @@ class _CometChatAiAssistantTableBuilderState
         final TextPainter tp = TextPainter(
           text: TextSpan(text: cellText, style: textStyle),
           maxLines: null,
-          textDirection: widget.config?.textDirection ?? TextDirection.ltr,
+          textDirection:
+              widget.config?.textDirection ?? Directionality.of(context),
         )..layout(minWidth: 0, maxWidth: double.infinity);
 
         if (tp.width > maxWidth) maxWidth = tp.width;

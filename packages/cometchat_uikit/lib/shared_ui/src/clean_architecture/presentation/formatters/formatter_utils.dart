@@ -5,6 +5,8 @@ import 'attributed_text.dart';
 import '../theme/theme.dart';
 import '../../../../cometchat_uikit_shared.dart' show BubbleAlignment;
 import '../../../formatter/markdown/markdown_text_formatter.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart'
+    show hasRtlLetter, isolated, needsIsolates;
 
 ///[FormatterUtils] is an utility class which is used to style the text in the message bubble and the conversation subtitle
 class FormatterUtils {
@@ -25,6 +27,23 @@ class FormatterUtils {
   /// **The box sits on the middle of the line.** The default,
   /// [PlaceholderAlignment.bottom], hangs the box below the surrounding
   /// baseline and grows the line box by roughly the font's ascent.
+  /// [child], kept left to right when it is a code block ([isCode]): code
+  /// reads that way in every language (FL3.1, ENG-41276).
+  /// [text] as drawn for [attr]: sealed in its own direction when the
+  /// formatter asked for it ([AttributedText.isolated]), as mentions do, so
+  /// "@name" keeps its "@" in front of the name in any line. Display only.
+  /// [seal] is [needsIsolates] for the line. A left-to-right run in a
+  /// left-to-right line and screen is drawn as it is, the same as before
+  /// 6.5.0; a run with right-to-left letters, such as an Arabic name in an
+  /// English message, is always sealed.
+  static String _shown(AttributedText attr, String text, bool seal) =>
+      attr.isolated && (seal || hasRtlLetter(text)) ? isolated(text) : text;
+
+  static Widget _codeStaysLtr({required bool isCode, required Widget child}) =>
+      isCode
+      ? Directionality(textDirection: TextDirection.ltr, child: child)
+      : child;
+
   static WidgetSpan _inlineSpan({
     required Widget child,
     PlaceholderAlignment alignment = PlaceholderAlignment.middle,
@@ -278,6 +297,7 @@ class FormatterUtils {
     BubbleAlignment? alignment,
     TextStyle defaultStyle,
   ) {
+    final seal = needsIsolates(context, segmentText);
     final List<InlineSpan> spans = [];
 
     // Filter inline elements that fall within this segment
@@ -313,8 +333,12 @@ class FormatterUtils {
               borderRadius: BorderRadius.circular(attr.borderRadius ?? 0),
             ),
             child: Text(
-              attr.underlyingText ??
-                  segmentText.substring(relativeStart, relativeEnd),
+              _shown(
+                attr,
+                attr.underlyingText ??
+                    segmentText.substring(relativeStart, relativeEnd),
+                seal,
+              ),
               style: attr.style ?? defaultStyle,
             ),
           ),
@@ -348,6 +372,7 @@ class FormatterUtils {
     bool forConversation = false,
     TextStyle? textStyle,
   }) {
+    final seal = needsIsolates(context, text);
     List<InlineSpan> textSpan = [];
     List<AttributedText> attributedTexts = [];
     for (CometChatTextFormatter formatter in formatters ?? []) {
@@ -434,7 +459,11 @@ class FormatterUtils {
               ? lines.first.trim()
               : displayText.trim();
           final hasMore = lines.length > 1;
-          final truncatedText = hasMore ? '$firstLine ...' : firstLine;
+          final truncatedText = _shown(
+            attributedText,
+            hasMore ? '$firstLine ...' : firstLine,
+            seal,
+          );
 
           textSpan.add(
             _inlineSpan(
@@ -463,13 +492,16 @@ class FormatterUtils {
         } else if (!attributedText.isBlockElement &&
             attributedText.border == null) {
           // Inline elements with background/padding (mentions, inline code)
-          final displayText =
-              attributedText.underlyingText ??
-              (attributedText.start >= 0 &&
-                      attributedText.end <= text.length &&
-                      attributedText.start <= attributedText.end
-                  ? text.substring(attributedText.start, attributedText.end)
-                  : '');
+          final displayText = _shown(
+            attributedText,
+            attributedText.underlyingText ??
+                (attributedText.start >= 0 &&
+                        attributedText.end <= text.length &&
+                        attributedText.start <= attributedText.end
+                    ? text.substring(attributedText.start, attributedText.end)
+                    : ''),
+            seal,
+          );
 
           textSpan.add(
             _inlineSpan(
@@ -530,35 +562,52 @@ class FormatterUtils {
           );
         } else {
           // Block elements (code blocks, blockquotes) — need WidgetSpan for
-          // full-width layout, borders, and multi-line content
+          // full-width layout, borders, and multi-line content. A code block
+          // (monospace) reads left to right in every language; a quote
+          // follows the message (FL3.1, ENG-41276).
+          final isCode = attributedText.style?.fontFamily == 'monospace';
           textSpan.add(
             _inlineSpan(
-              child: Container(
-                padding: attributedText.padding,
-                decoration: BoxDecoration(
-                  color: attributedText.backgroundColor,
-                  borderRadius: BorderRadius.circular(
-                    attributedText.borderRadius ?? 0,
+              child: _codeStaysLtr(
+                isCode: isCode,
+                child: Container(
+                  padding: attributedText.padding,
+                  decoration: BoxDecoration(
+                    color: attributedText.backgroundColor,
+                    borderRadius: BorderRadius.circular(
+                      attributedText.borderRadius ?? 0,
+                    ),
+                    border: attributedText.border,
                   ),
-                  border: attributedText.border,
-                ),
-                child: attributedText.onTap != null
-                    ? GestureDetector(
-                        behavior: HitTestBehavior.translucent,
-                        onTap: () {
-                          // Add safety check for substring operation
-                          if (attributedText.start >= 0 &&
-                              attributedText.end <= text.length &&
-                              attributedText.start <= attributedText.end) {
-                            attributedText.onTap!(
-                              text.substring(
-                                attributedText.start,
-                                attributedText.end,
-                              ),
-                            );
-                          }
-                        },
-                        child: _buildAttributedTextContent(
+                  child: attributedText.onTap != null
+                      ? GestureDetector(
+                          behavior: HitTestBehavior.translucent,
+                          onTap: () {
+                            // Add safety check for substring operation
+                            if (attributedText.start >= 0 &&
+                                attributedText.end <= text.length &&
+                                attributedText.start <= attributedText.end) {
+                              attributedText.onTap!(
+                                text.substring(
+                                  attributedText.start,
+                                  attributedText.end,
+                                ),
+                              );
+                            }
+                          },
+                          child: _buildAttributedTextContent(
+                            attributedText: attributedText,
+                            originalText: text,
+                            formatters: formatters,
+                            context: context,
+                            alignment: alignment,
+                            forConversation: forConversation,
+                            textStyle: textStyle,
+                            colorPalette: colorPalette,
+                            typography: typography,
+                          ),
+                        )
+                      : _buildAttributedTextContent(
                           attributedText: attributedText,
                           originalText: text,
                           formatters: formatters,
@@ -569,31 +618,23 @@ class FormatterUtils {
                           colorPalette: colorPalette,
                           typography: typography,
                         ),
-                      )
-                    : _buildAttributedTextContent(
-                        attributedText: attributedText,
-                        originalText: text,
-                        formatters: formatters,
-                        context: context,
-                        alignment: alignment,
-                        forConversation: forConversation,
-                        textStyle: textStyle,
-                        colorPalette: colorPalette,
-                        typography: typography,
-                      ),
+                ),
               ),
             ),
           );
         }
       } else {
         // Simple inline text replacement - use TextSpan for proper inline flow
-        final displayText =
-            attributedText.underlyingText ??
-            (attributedText.start >= 0 &&
-                    attributedText.end <= text.length &&
-                    attributedText.start <= attributedText.end
-                ? text.substring(attributedText.start, attributedText.end)
-                : '');
+        final displayText = _shown(
+          attributedText,
+          attributedText.underlyingText ??
+              (attributedText.start >= 0 &&
+                      attributedText.end <= text.length &&
+                      attributedText.start <= attributedText.end
+                  ? text.substring(attributedText.start, attributedText.end)
+                  : ''),
+          seal,
+        );
 
         if (forConversation) {
           // For conversation subtitles, always use TextSpan so the parent
@@ -701,6 +742,7 @@ class FormatterUtils {
     BuildContext context,
     TextStyle? textStyle,
   ) {
+    final seal = needsIsolates(context, text);
     List<InlineSpan> textSpan = [];
     List<AttributedText> attributedTexts = [];
     for (CometChatTextFormatter formatter in formatters ?? []) {
@@ -768,6 +810,7 @@ class FormatterUtils {
 
       // Collapse newlines so formatted text stays on a single line
       displayText = displayText.replaceAll(RegExp(r'\n+'), ' ').trim();
+      displayText = _shown(attributedText, displayText, seal);
 
       final spanStyle =
           attributedText.style ??
@@ -934,6 +977,7 @@ class FormatterUtils {
                 displayText,
                 inlineAttrs,
                 defaultStyle,
+                needsIsolates(context, originalText),
               ),
             ),
           );
@@ -950,6 +994,7 @@ class FormatterUtils {
     String text,
     List<AttributedText> attrs,
     TextStyle defaultStyle,
+    bool seal,
   ) {
     final List<InlineSpan> spans = [];
     attrs.sort((a, b) => a.start.compareTo(b.start));
@@ -971,8 +1016,11 @@ class FormatterUtils {
       }
 
       // Add the attributed segment
-      final segmentText =
-          attr.underlyingText ?? text.substring(attr.start, attr.end);
+      final segmentText = _shown(
+        attr,
+        attr.underlyingText ?? text.substring(attr.start, attr.end),
+        seal,
+      );
       spans.add(TextSpan(text: segmentText, style: attr.style ?? defaultStyle));
 
       currentPos = attr.end;

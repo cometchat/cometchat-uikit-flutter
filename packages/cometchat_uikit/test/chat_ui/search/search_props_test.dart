@@ -30,6 +30,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network_image_mock/network_image_mock.dart';
+import '../../helpers/layout_direction_probe.dart';
 
 // ─── Mocks & fakes ───────────────────────────────────────────────────────────
 
@@ -923,6 +924,26 @@ void main() {
       await tester.pump();
 
       expect(empties, 1);
+    });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      await mockNetworkImagesFor(
+        () => tester.pumpWidget(
+          _wrap(
+            CometChatSearch(
+              searchBloc: _blocIn(_bothState(SearchStatus.empty)),
+              layoutDirection: CometChatLayoutDirection.rtl,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        directionInside(tester, find.byType(CometChatSearch)),
+        TextDirection.rtl,
+      );
     });
 
     testWidgets('onError fires on the error state', (tester) async {

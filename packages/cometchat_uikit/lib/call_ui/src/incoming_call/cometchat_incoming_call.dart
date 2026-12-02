@@ -8,6 +8,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../cometchat_calls_uikit.dart';
 import '../../../cometchat_chat_uikit.dart';
 import '../../../src/call_errors.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
 
 /// [CometChatIncomingCall] is the incoming call banner: the caller, the
 /// kind of call, and Decline and Accept. With `UIKitSettings.enableCalls`
@@ -293,6 +295,8 @@ class _CometChatIncomingCallState extends State<CometChatIncomingCall> {
             SnackBar(
               content: Text(
                 Translations.of(context).popScreenDisabled,
+                textDirection: kitTextDirection(context),
+                textAlign: screenStartAlign(context),
                 style: TextStyle(
                   color: _colorPalette.white,
                   fontSize: _typography.button?.medium?.fontSize,
@@ -409,6 +413,8 @@ class _CometChatIncomingCallState extends State<CometChatIncomingCall> {
         backgroundColor: _colorPalette.error,
         content: Text(
           Translations.of(context).somethingWentWrongError,
+          textDirection: kitTextDirection(context),
+          textAlign: screenStartAlign(context),
           style: TextStyle(
             color: _colorPalette.white,
             fontSize: _typography.button?.medium?.fontSize,
@@ -428,6 +434,7 @@ class _CometChatIncomingCallState extends State<CometChatIncomingCall> {
         // Decline button
         Expanded(
           child: Padding(
+            // rtl-guard: ignore deprecated, left unchanged per DEPRECATION_POLICY
             padding: EdgeInsets.only(right: _spacing.padding2 ?? 0),
             // Off once either button is tapped, as Accept: the first tap
             // wins.
@@ -561,6 +568,7 @@ class _CometChatIncomingCallState extends State<CometChatIncomingCall> {
     return Row(
       children: [
         Padding(
+          // rtl-guard: ignore deprecated, left unchanged per DEPRECATION_POLICY
           padding: EdgeInsets.only(right: _spacing.padding ?? 0),
           child:
               widget.callIcon ??
@@ -574,6 +582,8 @@ class _CometChatIncomingCallState extends State<CometChatIncomingCall> {
           state.status == IncomingCallStatus.accepting
               ? Translations.of(context).connecting
               : _incomingCallBloc.getSubtitle(context),
+          textDirection: kitTextDirection(context),
+          textAlign: screenStartAlign(context),
           style:
               TextStyle(
                     fontSize: _typography.body?.regular?.fontSize,

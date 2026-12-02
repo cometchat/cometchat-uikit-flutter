@@ -30,6 +30,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network_image_mock/network_image_mock.dart';
+import '../../helpers/layout_direction_probe.dart';
 
 // ─── Mocks & fakes ───────────────────────────────────────────────────────────
 
@@ -171,6 +172,26 @@ void main() {
       await tester.pump();
 
       expect(find.byType(AppBar), findsNothing);
+    });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      await mockNetworkImagesFor(
+        () => tester.pumpWidget(
+          _wrap(
+            CometChatGroups(
+              groupsBloc: _loadedBloc(),
+              layoutDirection: CometChatLayoutDirection.rtl,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        directionInside(tester, find.byType(CometChatGroups)),
+        TextDirection.rtl,
+      );
     });
 
     testWidgets('showBackButton false removes the back icon', (tester) async {

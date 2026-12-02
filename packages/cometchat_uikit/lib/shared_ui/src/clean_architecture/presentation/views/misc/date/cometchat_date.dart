@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../../cometchat_uikit_shared.dart';
-import 'package:intl/intl.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 enum DateTimePattern { timeFormat, dayDateFormat, dayDateTimeFormat }
 
@@ -63,17 +63,17 @@ class CometChatDate extends StatelessWidget {
             dt2.add(Duration(days: -dt2.weekday)).day);
   }
 
-  String _getTime(DateTime date, String timeFormatter) {
+  String _getTime(DateTime date, String timeFormatter, String locale) {
     String formattedTime;
     if (dateTimeFormatterCallback?.time(date.millisecondsSinceEpoch) != null) {
       formattedTime =
           dateTimeFormatterCallback?.time(date.millisecondsSinceEpoch) ??
-          DateFormat(timeFormatter).format(date);
+          formatDateIn(locale, timeFormatter, date);
     } else {
       formattedTime =
           CometChatUIKit.authenticationSettings?.dateTimeFormatterCallback
               ?.time(date.millisecondsSinceEpoch) ??
-          DateFormat(timeFormatter).format(date);
+          formatDateIn(locale, timeFormatter, date);
     }
     // Convert AM/PM to lowercase
     return formattedTime.replaceAll('AM', 'am').replaceAll('PM', 'pm');
@@ -108,34 +108,39 @@ class CometChatDate extends StatelessWidget {
     DateTime date,
     String weekFormatter,
     String dateFormatter,
+    String locale,
   ) {
     if (dateTimeFormatterCallback?.lastWeek(date.millisecondsSinceEpoch) !=
         null) {
       return dateTimeFormatterCallback?.lastWeek(date.millisecondsSinceEpoch) ??
-          DateFormat(weekFormatter).format(date);
+          formatDateIn(locale, weekFormatter, date);
     } else {
       return CometChatUIKit.authenticationSettings?.dateTimeFormatterCallback
               ?.lastWeek(date.millisecondsSinceEpoch) ??
-          DateFormat(dateFormatter).format(date);
+          formatDateIn(locale, dateFormatter, date);
     }
   }
 
-  String _getOtherDays(DateTime date, String dateFormatter) {
+  String _getOtherDays(DateTime date, String dateFormatter, String locale) {
     if (dateTimeFormatterCallback?.otherDays(date.millisecondsSinceEpoch) !=
         null) {
       return dateTimeFormatterCallback?.otherDays(
             date.millisecondsSinceEpoch,
           ) ??
-          DateFormat(dateFormatter).format(date);
+          formatDateIn(locale, dateFormatter, date);
     } else {
       return CometChatUIKit.authenticationSettings?.dateTimeFormatterCallback
               ?.otherDays(date.millisecondsSinceEpoch) ??
-          DateFormat(dateFormatter).format(date);
+          formatDateIn(locale, dateFormatter, date);
     }
   }
 
-  String _getDateLogic1(DateTime date, {required String timeFormatter}) {
-    return _getTime(date, timeFormatter);
+  String _getDateLogic1(
+    DateTime date,
+    String locale, {
+    required String timeFormatter,
+  }) {
+    return _getTime(date, timeFormatter, locale);
   }
 
   String _getDateLogic2(
@@ -152,9 +157,14 @@ class CometChatDate extends StatelessWidget {
     } else if (_isSameDate(todayDate, date.add(const Duration(days: 1)))) {
       return _getYesterday(date, context);
     } else if (_isSameWeek(todayDate, date)) {
-      return _getLastWeek(date, weekFormatter, dateFormatter);
+      return _getLastWeek(
+        date,
+        weekFormatter,
+        dateFormatter,
+        kitLocaleOf(context),
+      );
     } else {
-      return _getOtherDays(date, dateFormatter);
+      return _getOtherDays(date, dateFormatter, kitLocaleOf(context));
     }
   }
 
@@ -168,13 +178,18 @@ class CometChatDate extends StatelessWidget {
   }) {
     DateTime todayDate = DateTime.now();
     if (_isSameDate(todayDate, date)) {
-      return _getTime(date, timeFormatter);
+      return _getTime(date, timeFormatter, kitLocaleOf(context));
     } else if (_isSameDate(todayDate, date.add(const Duration(days: 1)))) {
       return _getYesterday(date, context);
     } else if (_isSameWeek(todayDate, date)) {
-      return _getLastWeek(date, weekFormatter, dateFormatter);
+      return _getLastWeek(
+        date,
+        weekFormatter,
+        dateFormatter,
+        kitLocaleOf(context),
+      );
     } else {
-      return _getOtherDays(date, dateFormatter);
+      return _getOtherDays(date, dateFormatter, kitLocaleOf(context));
     }
   }
 
@@ -189,7 +204,11 @@ class CometChatDate extends StatelessWidget {
   }) {
     switch (datePattern) {
       case DateTimePattern.timeFormat:
-        return _getDateLogic1(date, timeFormatter: timeFormatter);
+        return _getDateLogic1(
+          date,
+          kitLocaleOf(context),
+          timeFormatter: timeFormatter,
+        );
       case DateTimePattern.dayDateFormat:
         return _getDateLogic2(
           date,
@@ -209,7 +228,11 @@ class CometChatDate extends StatelessWidget {
           dateFormatter2: dateFormatter2,
         );
       default:
-        return _getDateLogic1(date, timeFormatter: timeFormatter);
+        return _getDateLogic1(
+          date,
+          kitLocaleOf(context),
+          timeFormatter: timeFormatter,
+        );
     }
   }
 
@@ -244,6 +267,17 @@ class CometChatDate extends StatelessWidget {
       );
     }
 
+    // A date the kit formats reads in its own language's direction, so
+    // "4:56 pm" keeps that order inside an RTL screen (FL3.1, ENG-41276). The
+    // line still lines up with the screen's start side. A developer's own
+    // string (customDateString, dateTimeFormatterCallback) is left as given.
+    final kitMade =
+        customDateString == null &&
+        dateTimeFormatterCallback == null &&
+        CometChatUIKit.authenticationSettings?.dateTimeFormatterCallback ==
+            null;
+    final screenIsRtl = Directionality.of(context) == TextDirection.rtl;
+
     return Container(
       padding:
           padding ??
@@ -270,6 +304,13 @@ class CometChatDate extends StatelessWidget {
       ),
       child: Text(
         date,
+        textDirection: kitMade
+            ? textDirectionOfLocale(kitLocaleOf(context))
+            : null,
+        textAlign: kitMade
+            // rtl-guard: ignore the screen's start side, picked for its direction
+            ? (screenIsRtl ? TextAlign.right : TextAlign.left)
+            : null,
         // Callers pass `overflow: TextOverflow.ellipsis` in the *style* with no
         // maxLines, which makes the paragraph ellipsise against whatever height
         // it is given rather than wrap. One line at default text size (no

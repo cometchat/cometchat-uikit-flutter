@@ -24,6 +24,7 @@ import 'package:cometchat_chat_uikit/chat_ui/src/message_composer/widgets/messag
 import 'package:cometchat_chat_uikit/chat_ui/src/message_composer/widgets/message_composer_auxiliary_buttons.dart';
 
 import '../../../helpers/fake_sdk_moderation.dart';
+import '../../../helpers/layout_direction_probe.dart';
 
 // ─── Mocks & fakes ───────────────────────────────────────────────────────────
 
@@ -345,6 +346,25 @@ void main() {
       );
       await tester.pump();
       expect(find.byKey(_iconKey), findsWidgets);
+      await _drain(tester);
+    });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          CometChatMessageComposer(
+            user: FakeUser(),
+            layoutDirection: CometChatLayoutDirection.rtl,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        directionInside(tester, find.byType(CometChatMessageComposer)),
+        TextDirection.rtl,
+      );
       await _drain(tester);
     });
 

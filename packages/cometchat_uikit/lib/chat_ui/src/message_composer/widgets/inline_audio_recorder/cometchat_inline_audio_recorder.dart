@@ -4,10 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 import '../../../../../shared_ui/src/logging/cometchat_log.dart';
 import 'web_audio_recorder_stub.dart'
     if (dart.library.js_interop) 'web_audio_recorder.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// An inline audio recorder widget that replaces the text input in the composer
 /// when recording audio. Shows a waveform visualization with recording controls.
@@ -414,18 +416,31 @@ class _CometChatInlineAudioRecorderState
 
                 SizedBox(width: _spacing.padding2 ?? 8),
 
-                // Recording indicator (red dot) or Play button
-                _buildRecordingIndicatorOrPlayButton(state),
+                // The recording dot or play button, the waveform and the
+                // duration form the player part, which stays left to right in
+                // every language (FL4.2, ENG-41278). The buttons around it
+                // follow the screen, as in the design's Media Recorder.
+                Expanded(
+                  child: CometChatLayoutDirectionScope(
+                    isMediaPlayer: true,
+                    child: Row(
+                      children: [
+                        // Recording indicator (red dot) or Play button
+                        _buildRecordingIndicatorOrPlayButton(state),
 
-                SizedBox(width: _spacing.padding2 ?? 8),
+                        SizedBox(width: _spacing.padding2 ?? 8),
 
-                // Waveform visualization
-                Expanded(child: _buildWaveform(state)),
+                        // Waveform visualization
+                        Expanded(child: _buildWaveform(state)),
 
-                SizedBox(width: _spacing.padding2 ?? 8),
+                        SizedBox(width: _spacing.padding2 ?? 8),
 
-                // Duration display
-                _buildDurationDisplay(state),
+                        // Duration display
+                        _buildDurationDisplay(state),
+                      ],
+                    ),
+                  ),
+                ),
 
                 SizedBox(width: _spacing.padding2 ?? 8),
 
@@ -660,7 +675,7 @@ class _CometChatInlineAudioRecorderState
         : state.duration;
 
     return Text(
-      _formatDuration(duration),
+      kitDigits(context, _formatDuration(duration)),
       style: TextStyle(
         color: _style.durationTextColor ?? _colorPalette.textSecondary,
         fontSize: _typography.caption1?.regular?.fontSize ?? 12,

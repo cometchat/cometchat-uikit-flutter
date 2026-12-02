@@ -2,6 +2,8 @@ import '_microphone_visualizer.dart' show MicrophoneVisualizer;
 import "../../../../clean_architecture.dart";
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 ///[CometChatMediaRecorder] is a class that allows users to record audio  messages.
 ///It has a start button to start recording, a stop button to stop recording, a play button to play the recorded message, a pause button to pause the recorded message, a submit button to submit the recorded message and a close button to close the media recorder.
@@ -339,6 +341,9 @@ class _CometChatMediaRecorderState extends State<CometChatMediaRecorder> {
               excludeFromSemantics: true,
               AssetConstants.mediaRecorderSendIcon,
               package: UIConstants.packageName,
+              matchTextDirection: assetMirrorsInRtl(
+                AssetConstants.mediaRecorderSendIcon,
+              ),
               color: mediaRecorderStyle.sendButtonIconColor,
             ),
         onPressed: () {
@@ -435,7 +440,7 @@ class _CometChatMediaRecorderState extends State<CometChatMediaRecorder> {
         ),
         state.duration > Duration.zero
             ? Text(
-                _formatDuration(state.duration),
+                kitDigits(context, _formatDuration(state.duration)),
                 style: TextStyle(
                   color:
                       mediaRecorderStyle.textColor ??

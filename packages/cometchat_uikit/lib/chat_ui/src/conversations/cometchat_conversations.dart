@@ -1,14 +1,17 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../cometchat_chat_uikit.dart';
 import '../../../cometchat_chat_uikit.dart' as cc;
 import '../../../shared_ui/src/clean_architecture/core/utils/thread_toast.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 import '../../../shared_ui/src/offline/conversations_offline.dart';
 import '../../../shared_ui/src/offline/offline_hub.dart';
 import '../../../shared_ui/src/offline/offline_list_errors.dart';
 import '../../../shared_ui/src/offline/offline_notice.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/offline/offline_notice_snack_bar.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 ///[CometChatConversations] is a component that shows all conversations involving the logged in user with the help of [CometChatListBase] and [CometChatListItem]
 ///By default, for each conversation that will be listed, the name of the user or group the logged in user is having conversation with will be displayed in the title of every list item,
@@ -49,6 +52,7 @@ class CometChatConversations extends StatefulWidget {
 
   const CometChatConversations({
     super.key,
+    this.layoutDirection,
     this.conversationsProtocol,
     this.subtitleView,
     this.listItemView,
@@ -385,12 +389,25 @@ class CometChatConversations extends StatefulWidget {
   ///[searchContentPadding] provides padding to the search content
   final EdgeInsetsGeometry? searchContentPadding;
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   @override
   State<CometChatConversations> createState() => _CometChatConversationsState();
 }
 
 class _CometChatConversationsState extends State<CometChatConversations>
-    with AutomaticKeepAliveClientMixin, RouteAware {
+    with
+        AutomaticKeepAliveClientMixin,
+        RouteAware,
+        LayoutDirectionOwner<CometChatConversations> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   late CometChatConversationsStyle style;
   late CometChatStatusIndicatorStyle statusStyle;
   late CometChatTypingIndicatorStyle typingStyle;
@@ -588,18 +605,12 @@ class _CometChatConversationsState extends State<CometChatConversations>
       case UnsentMaybeLost():
         text = t.unsentMessagesMaybeLost;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(text),
-        duration: const Duration(seconds: 2),
-        action: (copyText != null && copyText.isNotEmpty)
-            ? SnackBarAction(
-                label: t.copy,
-                onPressed: () =>
-                    Clipboard.setData(ClipboardData(text: copyText!)),
-              )
-            : null,
-      ),
+    showOfflineNoticeSnackBar(
+      context,
+      text: text,
+      copyLabel: t.copy,
+      copyText: copyText,
+      layoutDirection: widget.layoutDirection,
     );
   }
 
@@ -635,7 +646,15 @@ class _CometChatConversationsState extends State<CometChatConversations>
   Widget build(BuildContext context) {
     // Required for AutomaticKeepAliveClientMixin
     super.build(context);
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
 
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     // When route is not active (another screen on top), return cached widget
     // This prevents expensive rebuilds during keyboard animation on the messages screen
     if (!_isRouteActive && widget.routeObserver != null) {
@@ -658,7 +677,7 @@ class _CometChatConversationsState extends State<CometChatConversations>
                     : 0;
                 return Text(
                   selectedCount > 0
-                      ? "$selectedCount"
+                      ? kitDigits(context, "$selectedCount")
                       : widget.title ?? cc.Translations.of(context).chats,
                   style:
                       TextStyle(
@@ -1179,10 +1198,12 @@ class _CometChatConversationsState extends State<CometChatConversations>
       ),
       title: Text(
         cc.Translations.of(context).deleteConversation,
+        textDirection: kitTextDirection(context),
         textAlign: TextAlign.center,
       ),
       messageText: Text(
         cc.Translations.of(context).confirmDeleteConversation,
+        textDirection: kitTextDirection(context),
         textAlign: TextAlign.center,
       ),
       onCancel: (dialogContext) {
@@ -1332,13 +1353,15 @@ class _ConversationContextMenuState extends State<_ConversationContextMenu> {
     return MenuAnchor(
       controller: _controller,
       onClose: widget.onDismissed,
-      // Alignment.topRight puts the menu's LEFT edge on the row's right
-      // edge, which runs it off screen. Shifting left by the menu's own
-      // width plus the gutter lands its right edge inside the row instead —
-      // hence the fixed item width below, so the shift is exact.
+      // The row's top end corner (top right in LTR) puts the menu's start
+      // edge on the row's end edge, which runs it off screen. Shifting back
+      // by the menu's own width plus the gutter lands its end edge inside
+      // the row instead — hence the fixed item width below, so the shift is
+      // exact. With a directional alignment MenuAnchor flips this offset in
+      // RTL, so the menu mirrors to the row's left edge there.
       alignmentOffset: const Offset(-(_menuWidth + 16), -8),
       style: MenuStyle(
-        alignment: Alignment.topRight,
+        alignment: AlignmentDirectional.topEnd,
         backgroundColor: WidgetStatePropertyAll(
           palette.background1 ?? palette.white,
         ),

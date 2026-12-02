@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../../cometchat_uikit_shared.dart'
     show ListItemStyle, CometChatListItem, CometChatAvatarStyle;
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 import '../../../../../offline/message_list_offline_reads.dart'
     show isNotConnectedError;
 import '../../../../../offline/offline_gate.dart';
@@ -324,7 +325,7 @@ class _CometChatReactionListState extends State<CometChatReactionList> {
           ),
         ),
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -334,7 +335,9 @@ class _CometChatReactionListState extends State<CometChatReactionList> {
                 _buildReactionTab(
                   state,
                   ReactionConstants.allReactions,
-                  "${Translations.of(context).all} ${state.getReactionCount(ReactionConstants.allReactions)}",
+                  // Only the count takes the kit's digits.
+                  "${Translations.of(context).all} "
+                  "${kitDigits(context, '${state.getReactionCount(ReactionConstants.allReactions)}')}",
                   reactionListStyle,
                   colorPalette,
                   typography,
@@ -344,7 +347,10 @@ class _CometChatReactionListState extends State<CometChatReactionList> {
                   (reaction) => _buildReactionTab(
                     state,
                     reaction,
-                    "$reaction ${state.getReactionCount(reaction)}",
+                    // The emoji is shown as given, so a keycap such as 2️⃣
+                    // keeps its digit; only the count takes the kit's digits.
+                    "$reaction "
+                    "${kitDigits(context, '${state.getReactionCount(reaction)}')}",
                     reactionListStyle,
                     colorPalette,
                     typography,
@@ -652,7 +658,9 @@ class _CometChatReactionListState extends State<CometChatReactionList> {
                     Flexible(
                       flex: 4,
                       child: Container(
-                        margin: EdgeInsets.only(left: spacing.padding3 ?? 0),
+                        margin: EdgeInsetsDirectional.only(
+                          start: spacing.padding3 ?? 0,
+                        ),
                         height: 18,
                         decoration: BoxDecoration(
                           color: colorPalette.background1,

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
 
 /// A widget that displays the send button for the message composer.
 ///
@@ -152,6 +153,7 @@ class MessageComposerSendButton extends StatelessWidget {
     return Image.asset(
       AssetConstants.send,
       package: UIConstants.packageName,
+      matchTextDirection: assetMirrorsInRtl(AssetConstants.send),
       height: 20,
       width: 20,
       color: sendButtonIconColor ?? colorPalette.iconWhite,

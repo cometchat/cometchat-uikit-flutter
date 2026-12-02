@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../../../shared_ui/src/rich_text_formatting/domain/entities/format_type.dart';
 import 'cometchat_rich_text_toolbar_style.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
 
 /// A single button in the rich text formatting toolbar
 class RichTextToolbarButton extends StatelessWidget {
@@ -79,7 +80,11 @@ class RichTextToolbarButton extends StatelessWidget {
               color: backgroundColor,
               borderRadius: BorderRadius.circular(4),
             ),
-            child: Icon(formatType.icon, size: iconSize, color: iconColor),
+            child: Icon(
+              formatIconFor(formatType, Directionality.of(context)),
+              size: iconSize,
+              color: iconColor,
+            ),
           ),
         ),
       ),

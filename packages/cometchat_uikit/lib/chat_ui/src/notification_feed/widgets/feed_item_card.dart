@@ -8,6 +8,9 @@ import 'package:cometchat_cards/cometchat_cards.dart';
 import '../cometchat_notification_feed_style.dart';
 import '../utils/feed_visibility_tracker.dart';
 import '../utils/timestamp_grouper.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// A single feed item card that wraps [CometChatCardView] from cards-flutter.
 ///
@@ -108,7 +111,8 @@ class _FeedItemCardState extends State<FeedItemCard> {
         'body': [content],
       });
     }
-    final locale = Localizations.localeOf(context).toString();
+    // The kit's own language (FL3.1), which also picks its digits.
+    final locale = kitLocaleOf(context);
 
     return _VisibilityDetectorWidget(
       onVisibilityChanged: _handleVisibilityChanged,
@@ -141,9 +145,9 @@ class _FeedItemCardState extends State<FeedItemCard> {
                     width: 4,
                     decoration: BoxDecoration(
                       color: widget.style.unreadIndicatorColor ?? Colors.blue,
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(12),
-                        bottomLeft: Radius.circular(12),
+                      borderRadius: const BorderRadiusDirectional.only(
+                        topStart: Radius.circular(12),
+                        bottomStart: Radius.circular(12),
                       ),
                     ),
                   ),
@@ -194,10 +198,20 @@ class _FeedItemCardState extends State<FeedItemCard> {
                             widget.onClicked?.call();
                             widget.onActionClick?.call(widget.feedItem, action);
                             // Show toast for button/link taps
+                            final openerDirection = CometChatLayoutDirection
+                                .values
+                                .byName(
+                                  CometChatLayoutDirectionScope.resolve(
+                                    context,
+                                  ).name,
+                                );
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(
-                                  'Action: ${action.action.type} (${action.elementId})',
+                                content: CometChatLayoutDirectionScope(
+                                  layoutDirection: openerDirection,
+                                  child: Text(
+                                    'Action: ${action.action.type} (${action.elementId})',
+                                  ),
                                 ),
                                 duration: const Duration(seconds: 2),
                                 behavior: SnackBarBehavior.floating,

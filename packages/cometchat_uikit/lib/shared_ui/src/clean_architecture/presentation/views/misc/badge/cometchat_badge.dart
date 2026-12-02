@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../../cometchat_uikit_shared.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 ///[CometChatBadge] is a widget to display a small amount of information about its a component like a count or status
 /// ```dart
@@ -72,7 +73,7 @@ class CometChatBadge extends StatelessWidget {
             ),
             child: FittedBox(
               child: Text(
-                "${count <= 999 ? count : '999+'}",
+                kitDigits(context, "${count <= 999 ? count : '999+'}"),
                 style:
                     TextStyle(
                           color:

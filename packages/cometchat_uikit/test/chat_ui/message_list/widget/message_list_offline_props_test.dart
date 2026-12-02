@@ -453,4 +453,37 @@ void main() {
       expect(find.text(TranslationsEn().somethingWentWrongError), findsNothing);
     });
   });
+
+  // RTL ENG-41329: the message list's offline notice opens in the list's
+  // direction, with Copy on the list's side when it differs from the app's.
+  group('CometChatMessageList offline notices in RTL', () {
+    testWidgets('an LTR app with the list set to RTL: the text reads from '
+        'the right and Copy sits on the left', (tester) async {
+      final notices = StreamController<OfflineNotice>.broadcast();
+      addTearDown(notices.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CometChatMessageList(
+              user: _bob,
+              messageListBloc: _mock(notices.stream),
+              layoutDirection: CometChatLayoutDirection.rtl,
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+      notices.add(const UnsentRemoved('hello'));
+      await _settle(tester, 4);
+
+      final message = tester.widget<Text>(find.text('Unsent message removed'));
+      expect(message.textAlign, TextAlign.right);
+      expect(message.textDirection, TextDirection.ltr);
+      expect(tester.widget<SnackBar>(find.byType(SnackBar)).action, isNull);
+      expect(
+        tester.getCenter(find.text('Copy')).dx,
+        lessThan(tester.getCenter(find.text('Unsent message removed')).dx),
+      );
+    });
+  });
 }

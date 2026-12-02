@@ -39,8 +39,8 @@ class CometChatQuickView extends StatelessWidget {
               decoration: BoxDecoration(
                 color: quickViewStyle?.background ?? Colors.white,
                 shape: BoxShape.rectangle,
-                border: Border(
-                  left: BorderSide(
+                border: BorderDirectional(
+                  start: BorderSide(
                     color:
                         quickViewStyle?.leadingBarTint ??
                         Colors.transparent, // Border color

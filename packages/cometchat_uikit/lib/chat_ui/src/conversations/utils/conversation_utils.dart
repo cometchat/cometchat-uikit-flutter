@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Action;
 import '../../../../cometchat_chat_uikit.dart';
 import 'action_type_constants.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
 
 /// Utility class for conversation-related operations.
 ///
@@ -64,7 +65,10 @@ class ConversationUtils {
   ///
   /// Returns appropriate icon for different message types.
   /// Returns null for plain text messages without special features.
-  static IconData? getMessageTypeIcon(BaseMessage? message) {
+  static IconData? getMessageTypeIcon(
+    BuildContext context,
+    BaseMessage? message,
+  ) {
     if (message == null) return null;
 
     // Check if message is deleted
@@ -78,7 +82,7 @@ class ConversationUtils {
     }
 
     if (message is MediaMessage) {
-      return _getMediaMessageIcon(message);
+      return _getMediaMessageIcon(context, message);
     } else if (message is CustomMessage) {
       return _getCustomMessageIcon(message);
     }
@@ -184,7 +188,10 @@ class ConversationUtils {
     }
   }
 
-  static IconData? _getMediaMessageIcon(MediaMessage message) {
+  static IconData? _getMediaMessageIcon(
+    BuildContext context,
+    MediaMessage message,
+  ) {
     switch (message.type) {
       case CometChatMessageType.image:
         // Check if it's a GIF
@@ -193,7 +200,7 @@ class ConversationUtils {
         }
         return Icons.image_outlined;
       case CometChatMessageType.video:
-        return Icons.videocam_outlined;
+        return platformMirroredIcon(Icons.videocam_outlined, context);
       case CometChatMessageType.audio:
         return Icons.mic_outlined;
       case CometChatMessageType.file:

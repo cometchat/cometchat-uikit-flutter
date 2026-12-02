@@ -305,7 +305,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen>
         child: Row(
           children: [
             Padding(
-              padding: EdgeInsets.only(right: _spacing.padding1 ?? 2),
+              padding: EdgeInsetsDirectional.only(end: _spacing.padding1 ?? 2),
               child: Icon(Icons.error_outline,
                   color: _colorPalette.error, size: 16),
             ),

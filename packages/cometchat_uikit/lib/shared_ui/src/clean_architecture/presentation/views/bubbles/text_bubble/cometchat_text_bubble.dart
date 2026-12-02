@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import "../../../../clean_architecture.dart";
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
+import 'package:cometchat_chat_uikit/src/bubble_lines.dart';
 
 ///[CometChatTextBubble] is a widget that gives text bubble
 /// ```dart
@@ -199,21 +201,64 @@ class _CometChatTextBubbleState extends State<CometChatTextBubble> {
               spacing.padding2 ?? 0,
               0,
             ),
-        child: RichText(
-          textScaler: _cachedTextScaler,
-          // Text should always be left-aligned within the bubble
-          textAlign: TextAlign.left,
-          text: TextSpan(
-            style: textStyle,
-            // Pass the bubble style down as well: the spans set their own
-            // style, which would otherwise override this parent's.
-            children: FormatterUtils.buildTextSpan(
-              message,
-              widget.formatters,
-              context,
-              widget.alignment,
-              textStyle: textStyle,
-            ),
+        // The message reads in its own language's direction, whatever the
+        // screen's (FL3.1, ENG-41276): English starts on the left in an RTL
+        // chat, Arabic on the right in an LTR one. The spans are built under
+        // it so quotes and lists follow it too. A message with several lines
+        // reads each line by its own first letter, as Android's text view
+        // does for each paragraph (RTL, 16 Nov).
+        child: Directionality(
+          textDirection: contentDirectionOr(context, message),
+          child: Builder(
+            builder: (context) {
+              final spans = FormatterUtils.buildTextSpan(
+                message!,
+                widget.formatters,
+                context,
+                widget.alignment,
+                textStyle: textStyle,
+              );
+              final lines = message.contains('\n')
+                  ? splitIntoLines(spans)
+                  : const <BubbleLine>[];
+              if (lines.length < 2) {
+                return RichText(
+                  textScaler: _cachedTextScaler,
+                  textAlign: TextAlign.start,
+                  text: TextSpan(
+                    style: textStyle,
+                    // Pass the bubble style down as well: the spans set
+                    // their own style, which would otherwise override this
+                    // parent's.
+                    children: spans,
+                  ),
+                );
+              }
+              final bubbleDirection = Directionality.of(context);
+              // As wide as the widest line, every line stretched to that
+              // width and lined up at its own start.
+              return IntrinsicWidth(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final line in lines)
+                      RichText(
+                        textScaler: _cachedTextScaler,
+                        textDirection: line.direction ?? bubbleDirection,
+                        textAlign: TextAlign.start,
+                        text: TextSpan(
+                          style: textStyle,
+                          // An empty line keeps its height.
+                          children: line.spans.isEmpty
+                              ? const [TextSpan(text: ' ')]
+                              : line.spans,
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
           ),
         ),
       ),

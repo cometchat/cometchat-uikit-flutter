@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../cometchat_chat_uikit.dart';
 import '../../shared/list_options_menu.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 import '../../../../shared_ui/src/offline/offline_list_states.dart';
 import '../../../../shared_ui/src/offline/offline_presence.dart';
 import '../bloc/users_offline.dart';
@@ -131,7 +132,9 @@ class UsersList extends StatelessWidget {
             child: Row(
               children: [
                 Padding(
-                  padding: EdgeInsets.only(right: spacing.padding3 ?? 0),
+                  padding: EdgeInsetsDirectional.only(
+                    end: spacing.padding3 ?? 0,
+                  ),
                   child: const CircleAvatar(
                     radius: 24,
                     backgroundColor: Colors.grey,
@@ -188,6 +191,7 @@ class UsersList extends StatelessWidget {
             ),
             Text(
               Translations.of(context).addContactsToStartConversations,
+              textDirection: kitTextDirection(context),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color:
@@ -399,11 +403,11 @@ class UsersList extends StatelessWidget {
                             style.itemTitleTextColor ??
                             colorPalette.textPrimary,
                       ).merge(style.itemTitleTextStyle),
-                      padding: EdgeInsets.only(
-                        left: (showCheckbox || state.selectedUsers.isNotEmpty)
+                      padding: EdgeInsetsDirectional.only(
+                        start: (showCheckbox || state.selectedUsers.isNotEmpty)
                             ? 0
                             : spacing.padding4 ?? 0,
-                        right: spacing.padding4 ?? 0,
+                        end: spacing.padding4 ?? 0,
                         top: spacing.padding2 ?? 0,
                         bottom: spacing.padding2 ?? 0,
                       ),

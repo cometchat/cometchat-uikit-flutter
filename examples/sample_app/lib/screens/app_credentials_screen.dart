@@ -244,8 +244,8 @@ class _AppCredentialsScreenState extends State<AppCredentialsScreen> {
                                   final selected = _selectedRegion == r;
                                   return Expanded(
                                     child: Padding(
-                                      padding: EdgeInsets.only(
-                                        right: r != _regions.last
+                                      padding: EdgeInsetsDirectional.only(
+                                        end: r != _regions.last
                                             ? (_spacing.padding2 ?? 8)
                                             : 0,
                                       ),

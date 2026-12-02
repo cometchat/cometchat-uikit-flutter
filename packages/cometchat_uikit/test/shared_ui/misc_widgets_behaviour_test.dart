@@ -231,8 +231,11 @@ void main() {
           .map((c) => c.decoration)
           .whereType<BoxDecoration>()
           .firstWhere((d) => d.color == Colors.white);
-      expect((inner.border! as Border).left.color, Colors.transparent);
-      expect((inner.border! as Border).left.width, 4.0);
+      expect(
+        (inner.border! as BorderDirectional).start.color,
+        Colors.transparent,
+      );
+      expect((inner.border! as BorderDirectional).start.width, 4.0);
       expect(find.text('later'), findsOneWidget);
     });
   });

@@ -1,5 +1,6 @@
 import 'package:cometchat_sdk/cometchat_sdk.dart' hide CardMessage;
 import 'package:intl/intl.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// Represents a group of feed items sharing the same calendar day.
 class TimestampGroup {
@@ -114,15 +115,15 @@ String getRelativeTime(int sentAtSeconds, String locale) {
 
   if (sentAtDay == today) {
     // Today — show time only (e.g., "2:35 PM")
-    return DateFormat.jm(locale).format(sentAt);
+    return formatDateIn(locale, 'jm', sentAt);
   } else if (sentAtDay == yesterday) {
     // Yesterday
     return 'Yesterday';
   } else if (now.difference(sentAt).inDays < 7) {
     // Within this week — show day name (e.g., "Monday")
-    return DateFormat.EEEE(locale).format(sentAt);
+    return formatDateIn(locale, 'EEEE', sentAt);
   } else {
     // Older — show full date (e.g., "25/05/2026")
-    return DateFormat('dd/MM/yyyy').format(sentAt);
+    return formatDateIn(locale, 'dd/MM/yyyy', sentAt);
   }
 }

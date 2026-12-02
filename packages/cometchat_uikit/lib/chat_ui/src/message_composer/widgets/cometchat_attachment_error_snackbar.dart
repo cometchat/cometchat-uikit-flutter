@@ -1,5 +1,6 @@
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
 import 'package:flutter/material.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 /// Styling for every attachment **error alert** the composer raises — one class
 /// for both surfaces, since they are the same notice in two places:
@@ -75,6 +76,9 @@ abstract final class CometChatAttachmentErrorSnackBar {
         : tile.errorMessage ?? Translations.of(context).uploadFailed;
 
     messenger.hideCurrentSnackBar();
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(context).name,
+    );
     messenger.showSnackBar(
       SnackBar(
         behavior: style?.behavior ?? SnackBarBehavior.floating,
@@ -84,32 +88,35 @@ abstract final class CometChatAttachmentErrorSnackBar {
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         margin: style?.margin,
         duration: style?.duration ?? const Duration(seconds: 3),
-        content: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            style?.icon ??
-                Icon(
-                  Icons.error_outline,
-                  size: 18,
-                  color: style?.iconColor ?? colors.error,
+        content: CometChatLayoutDirectionScope(
+          layoutDirection: openerDirection,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              style?.icon ??
+                  Icon(
+                    Icons.error_outline,
+                    size: 18,
+                    color: style?.iconColor ?? colors.error,
+                  ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  // neutral50 (not white): it inverts with the neutral900 fill —
+                  // white on near-black in light, near-black on white in dark.
+                  // Hardcoded white rendered white-on-white in dark theme.
+                  style: TextStyle(
+                    color: colors.neutral50,
+                    fontSize: typography.body?.regular?.fontSize ?? 13,
+                    fontFamily: typography.body?.regular?.fontFamily,
+                  ).merge(style?.textStyle),
                 ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                message,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                // neutral50 (not white): it inverts with the neutral900 fill —
-                // white on near-black in light, near-black on white in dark.
-                // Hardcoded white rendered white-on-white in dark theme.
-                style: TextStyle(
-                  color: colors.neutral50,
-                  fontSize: typography.body?.regular?.fontSize ?? 13,
-                  fontFamily: typography.body?.regular?.fontFamily,
-                ).merge(style?.textStyle),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

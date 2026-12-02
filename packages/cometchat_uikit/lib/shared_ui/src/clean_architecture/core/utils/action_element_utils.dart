@@ -11,6 +11,8 @@ import '../../presentation/views/misc/web_view/web_view_style.dart';
 import '../../presentation/views/misc/web_view/cometchat_web_view.dart';
 import '../../../utils/network_utils.dart';
 import '../../../logging/cometchat_log.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 class ActionElementUtils {
   static final defaultHeader = {
@@ -87,14 +89,22 @@ class ActionElementUtils {
           element.action! as URLNavigationAction;
 
       if (context != null) {
+        final openerDirection = CometChatLayoutDirection.values.byName(
+          CometChatLayoutDirectionScope.resolve(context).name,
+        );
         unawaited(
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => CometChatWebView(
-                title: "WEB",
-                webViewUrl: apiNavigationAction.url,
-                webViewStyle: const WebViewStyle(),
+              builder: (_) => CometChatLayoutDirectionScope(
+                layoutDirection: openerDirection,
+                child: Builder(
+                  builder: (context) => CometChatWebView(
+                    title: "WEB",
+                    webViewUrl: apiNavigationAction.url,
+                    webViewStyle: const WebViewStyle(),
+                  ),
+                ),
               ),
             ),
           ),

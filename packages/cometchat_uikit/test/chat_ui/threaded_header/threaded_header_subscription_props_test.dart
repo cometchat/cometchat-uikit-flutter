@@ -34,6 +34,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network_image_mock/network_image_mock.dart';
+import '../../helpers/layout_direction_probe.dart';
 
 // ─── Sentinels ───────────────────────────────────────────────────────────────
 
@@ -379,6 +380,31 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
 
     expect(controls, [_subscribeLabel]);
+  });
+
+  testWidgets('layoutDirection rtl lays the component out right to left', (
+    tester,
+  ) async {
+    await sdk.SdkRegistry.clear();
+    sdk.SdkRegistry.register(_FakeSdkClient(_FakeBackend()));
+    final parent = _parent(subscribed: false);
+    late final TextDirection direction;
+    await mockNetworkImagesFor(() async {
+      await tester.pumpWidget(
+        _wrap(
+          CometChatThreadedHeader(
+            parentMessage: parent,
+            loggedInUser: _me,
+            threadedHeaderBloc: _headerBloc(parent),
+            layoutDirection: CometChatLayoutDirection.rtl,
+          ),
+        ),
+      );
+      await tester.pump();
+      direction = directionInside(tester, find.byType(CometChatThreadedHeader));
+    });
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(direction, TextDirection.rtl);
   });
 
   // parentMessage can move to another root on a mounted header. Whatever the

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../cometchat_chat_uikit.dart';
 import '../../../../cometchat_chat_uikit.dart' as cc;
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// A widget that displays the empty state for the conversations list.
 ///
@@ -88,6 +89,7 @@ class ConversationsEmptyView extends StatelessWidget {
             // Subtitle text - "Start a new chat or invite..."
             Text(
               cc.Translations.of(context).startNewChatOrInvite,
+              textDirection: kitTextDirection(context),
               textAlign: TextAlign.center,
               style:
                   TextStyle(

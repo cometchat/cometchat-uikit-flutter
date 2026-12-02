@@ -704,6 +704,7 @@ final _matrix = <_Row>[
     'one typer in a group is named',
     conversation: _group,
     set: () => _Props(typingIndicators: [_typer(_cara)]),
+    // Left-to-right screen: drawn as it is, the same as before 6.5.0.
     probe: (t) => _says(t, 'Cara ${_tr(t).isTyping}'),
     before: false,
     expected: true,
@@ -991,8 +992,8 @@ final _matrix = <_Row>[
       spacing: _spacing.copyWith(padding1: 9.5),
     ),
     probe: (t) => _padAbove(t, _inView(find.byType(CometChatReceipt))),
-    before: const EdgeInsets.only(right: 4),
-    expected: const EdgeInsets.only(right: 9.5),
+    before: const EdgeInsetsDirectional.only(end: 4),
+    expected: const EdgeInsetsDirectional.only(end: 9.5),
   ),
 
   // ── typography, one row per read site ─────────────────────────────────────

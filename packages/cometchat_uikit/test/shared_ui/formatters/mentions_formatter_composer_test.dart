@@ -22,6 +22,8 @@ import 'package:cometchat_sdk/cometchat_sdk.dart' as cc;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/rtl_mirror.dart';
+
 final _me = cc.User(uid: 'me', name: 'Me');
 final _bob = cc.User(uid: 'u2', name: 'Bob');
 final _carol = cc.User(uid: 'u3', name: 'Carol');
@@ -424,6 +426,48 @@ void main() {
       await tester.pump();
     });
 
+    testWidgets('the warning banner\'s icon-to-text gap mirrors in RTL '
+        '(FL1.1)', (tester) async {
+      final h = _Harness();
+      addTearDown(h.dispose);
+      h.formatter
+        ..mentionsLimit = 1
+        ..mentionCount.add('u2');
+      h.type('@', previous: '');
+
+      final builder = panel.builders.last;
+      const frame = Key('banner');
+      await expectMirrored(
+        tester,
+        build: (d) => MaterialApp(
+          localizationsDelegates: Translations.localizationsDelegates,
+          supportedLocales: const [Locale('en')],
+          home: Directionality(
+            textDirection: d,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                key: frame,
+                width: 780,
+                child: Builder(builder: builder),
+              ),
+            ),
+          ),
+        ),
+        frame: find.byKey(frame),
+        measure: () => [
+          tester.getRect(find.byType(Image)),
+          tester.getRect(
+            find.text(
+              Translations.of(
+                tester.element(find.byKey(frame)),
+              ).mentionsMaxLimitHit,
+            ),
+          ),
+        ],
+      );
+    });
+
     test('emptying the field closes the list and forgets every mention', () {
       final h = _Harness();
       addTearDown(h.dispose);
@@ -715,9 +759,12 @@ void main() {
       h.type('@', previous: '');
 
       expect(h.lastSuggestions.map((s) => s.id), ['all']);
-      expect(h.searches, [
-        '@',
-      ], reason: 'not a "no results" search — the @all row is still there');
+      const onlyTheTrigger = ['@'];
+      expect(
+        h.searches,
+        onlyTheTrigger,
+        reason: 'not a "no results" search — the @all row is still there',
+      );
     });
 
     test('a custom label id is carried on the suggestion', () {

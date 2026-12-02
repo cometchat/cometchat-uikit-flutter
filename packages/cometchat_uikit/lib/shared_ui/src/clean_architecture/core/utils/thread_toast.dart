@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// The transient dark-pill toast used by the thread-subscription surfaces
 /// ("You won't/'ll be notified about new replies.", failure copy).
@@ -54,33 +57,41 @@ class CometChatThreadToast {
     if (_entry?.mounted ?? false) _entry?.remove();
     _entry = null;
 
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(context).name,
+    );
     final entry = OverlayEntry(
+      // rtl-guard: ignore rect is the panel's physical box in overlay space
       builder: (_) => Positioned(
         left: rect.left,
         width: rect.width,
         bottom: (overlayRender.size.height - rect.bottom) + _bottomClearance,
-        child: IgnorePointer(
-          child: Center(
-            child: Semantics(
-              liveRegion: true,
-              child: Material(
-                color: Colors.transparent,
-                child: Container(
-                  constraints: BoxConstraints(
-                    maxWidth: math.min(400, math.max(0, rect.width - 32)),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xE6212121),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    text,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+        child: CometChatLayoutDirectionScope(
+          layoutDirection: openerDirection,
+          child: IgnorePointer(
+            child: Center(
+              child: Semantics(
+                liveRegion: true,
+                child: Material(
+                  color: Colors.transparent,
+                  child: Container(
+                    constraints: BoxConstraints(
+                      maxWidth: math.min(400, math.max(0, rect.width - 32)),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xE6212121),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      text,
+                      textDirection: kitTextDirection(context),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                    ),
                   ),
                 ),
               ),

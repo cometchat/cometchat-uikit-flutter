@@ -1,6 +1,5 @@
 import "package:cometchat_sdk/cometchat_sdk.dart" hide CardMessage;
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../data/models/additional_configurations.dart';
 
 // Import all necessary dependencies
@@ -35,6 +34,7 @@ import '../../data/models/extension_bubble_styles/cometchat_outgoing_message_bub
 import '../../data/models/extension_bubble_styles/cometchat_incoming_message_bubble_style.dart';
 import '../../data/models/cometchat_message_template.dart';
 import '../constants/enums.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// A utility class for message related operations.
 /// This class contains methods required for message related operations.
@@ -301,7 +301,7 @@ class MessageUtils {
             if (message.editedAt != null &&
                 message.category == MessageCategoryConstants.message)
               Padding(
-                padding: EdgeInsets.only(right: spacing.padding1 ?? 0),
+                padding: EdgeInsetsDirectional.only(end: spacing.padding1 ?? 0),
                 child: Text(
                   Translations.of(context).edited,
                   style: TextStyle(
@@ -361,7 +361,7 @@ class MessageUtils {
             message.receiver is Group &&
             alignment == BubbleAlignment.left)
         ? Padding(
-            padding: EdgeInsets.only(right: spacing.padding2 ?? 0),
+            padding: EdgeInsetsDirectional.only(end: spacing.padding2 ?? 0),
             child: CometChatAvatar(
               image: message.sender?.avatar,
               name: message.sender?.name,
@@ -464,7 +464,7 @@ class MessageUtils {
                 // pushing the date out of the row.
                 Flexible(child: nameText),
                 Text(
-                  ' • ${DateFormat('dd/MM/yyyy').format(sentAt)}',
+                  ' • ${formatKitDate(context, 'dd/MM/yyyy', sentAt)}',
                   style: TextStyle(
                     fontSize: typography.caption1?.regular?.fontSize,
                     color: colorPalette.textSecondary,
@@ -520,7 +520,7 @@ class MessageUtils {
     ReceiptStatus status = MessageReceiptUtils.getReceiptStatus(message);
 
     return Padding(
-      padding: EdgeInsets.only(left: spacing.padding1 ?? 0),
+      padding: EdgeInsetsDirectional.only(start: spacing.padding1 ?? 0),
       child: CometChatReceipt(
         status: status,
         size: 16,

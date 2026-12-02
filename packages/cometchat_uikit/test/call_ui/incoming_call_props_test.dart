@@ -320,4 +320,50 @@ void main() {
       });
     });
   });
+
+  // RTL ENG-41329: the error snackbar reads in the UI Kit's language direction
+  // from the screen's start side, like the screen's other snackbar.
+  group('CometChatIncomingCall error snackbar in RTL', () {
+    testWidgets('an English error in an RTL screen reads left to right from '
+        'the right', (tester) async {
+      const idle = IncomingCallState();
+      const failed = IncomingCallState(
+        status: IncomingCallStatus.error,
+        errorMessage: 'join failed',
+      );
+      final bloc = MockIncomingCallBloc();
+      whenListen(
+        bloc,
+        Stream<IncomingCallState>.value(failed),
+        initialState: idle,
+      );
+      when(() => bloc.isClosed).thenReturn(false);
+
+      await mockNetworkImagesFor(() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: Translations.localizationsDelegates,
+            supportedLocales: const [Locale('en')],
+            builder: (context, child) =>
+                Directionality(textDirection: TextDirection.rtl, child: child!),
+            home: Scaffold(
+              body: SizedBox(
+                width: 1000,
+                child: CometChatIncomingCall(
+                  call: _call(),
+                  incomingCallBloc: bloc,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+      });
+
+      final message = tester.widget<Text>(find.text('Something went wrong'));
+      expect(message.textDirection, TextDirection.ltr);
+      expect(message.textAlign, TextAlign.right);
+    });
+  });
 }

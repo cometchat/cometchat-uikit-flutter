@@ -2,14 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../cometchat_chat_uikit.dart';
 import '../../../cometchat_chat_uikit.dart' as cc;
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 import '../../../shared_ui/src/offline/offline_list_errors.dart';
 import 'bloc/users_offline.dart' show UsersConnectToLoad;
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 /// [CometChatUsers] is a component that displays a list of users
 /// using Clean Architecture with BLoC pattern.
 class CometChatUsers extends StatefulWidget {
   const CometChatUsers({
     super.key,
+    this.layoutDirection,
     this.usersStyle = const CometChatUsersStyle(),
     this.scrollController,
     this.searchPlaceholder,
@@ -109,12 +113,22 @@ class CometChatUsers extends StatefulWidget {
   final Widget? Function(BuildContext context, User user)? leadingView;
   final Widget? Function(BuildContext context, User user)? titleView;
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   @override
   State<CometChatUsers> createState() => _CometChatUsersState();
 }
 
 class _CometChatUsersState extends State<CometChatUsers>
-    with AutomaticKeepAliveClientMixin {
+    with AutomaticKeepAliveClientMixin, LayoutDirectionOwner<CometChatUsers> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   late UsersBloc usersBloc;
   bool _isExternalBloc = false;
   bool _themeInitialized = false;
@@ -232,7 +246,15 @@ class _CometChatUsersState extends State<CometChatUsers>
   Widget build(BuildContext context) {
     // Required for AutomaticKeepAliveClientMixin
     super.build(context);
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
 
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     return RepaintBoundary(
       child: BlocListener<UsersBloc, UsersState>(
         bloc: usersBloc,
@@ -318,7 +340,7 @@ class _CometChatUsersState extends State<CometChatUsers>
             : 0;
         return Text(
           selectedCount > 0
-              ? "$selectedCount"
+              ? kitDigits(context, "$selectedCount")
               : widget.title ?? cc.Translations.of(context).users,
           style: TextStyle(
             color: colorPalette.textPrimary,

@@ -82,7 +82,8 @@ class _MessageComposerAuxiliaryButtonsState
       begin: 0.0,
       end: 1.0,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-    // Slide from right (toward send button) when hiding
+    // Slide towards the send button (the end side) when hiding
+    // rtl-guard: ignore SlideTransition(textDirection:) below flips the dx in RTL
     _slideAnimation = Tween<Offset>(
       begin: const Offset(1.5, 0.0),
       end: Offset.zero,
@@ -143,7 +144,9 @@ class _MessageComposerAuxiliaryButtonsState
                 effectiveColorPalette,
                 axisAlignment: -1.0, // Collapse toward the left (+ button)
                 needsLeftMargin: false,
-                padding: EdgeInsets.only(right: hasAuxOptions ? 12.0 : 0.0),
+                padding: EdgeInsetsDirectional.only(
+                  end: hasAuxOptions ? 12.0 : 0.0,
+                ),
               ),
               if (hasAuxOptions) widget.auxiliaryOptions!,
             ] else ...[
@@ -193,6 +196,8 @@ class _MessageComposerAuxiliaryButtonsState
           axisAlignment: axisAlignment,
           child: SlideTransition(
             position: _slideAnimation,
+            // Slides towards the send button, which is at the end side.
+            textDirection: Directionality.of(context),
             child: FadeTransition(opacity: _opacityAnimation, child: button),
           ),
         );
@@ -215,7 +220,9 @@ class _MessageComposerAuxiliaryButtonsState
       child: Container(
         height: 24,
         width: 24,
-        margin: needsLeftMargin ? const EdgeInsets.only(left: 12) : null,
+        margin: needsLeftMargin
+            ? const EdgeInsetsDirectional.only(start: 12)
+            : null,
         child: IconButton(
           tooltip: Translations.of(context).recordVoiceMessage,
           padding: const EdgeInsets.all(0),

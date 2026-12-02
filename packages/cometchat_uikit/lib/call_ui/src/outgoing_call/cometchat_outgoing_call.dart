@@ -4,6 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../cometchat_calls_uikit.dart';
 import '../../../cometchat_chat_uikit.dart';
 import '../../../src/active_call_tracker.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 /// [CometChatOutgoingCall] is a widget which is used to show outgoing call screen
 /// when the logged-in user calls another user.
@@ -148,6 +152,7 @@ class CometChatOutgoingCall extends StatefulWidget {
 
   const CometChatOutgoingCall({
     super.key,
+    this.layoutDirection,
     required this.call,
     this.user,
     this.onError,
@@ -167,11 +172,22 @@ class CometChatOutgoingCall extends StatefulWidget {
     this.bloc,
   });
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   @override
   State<CometChatOutgoingCall> createState() => _CometChatOutgoingCallState();
 }
 
-class _CometChatOutgoingCallState extends State<CometChatOutgoingCall> {
+class _CometChatOutgoingCallState extends State<CometChatOutgoingCall>
+    with LayoutDirectionOwner<CometChatOutgoingCall> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   late OutgoingCallBloc _bloc;
   bool _isExternalBloc = false;
 
@@ -237,21 +253,41 @@ class _CometChatOutgoingCallState extends State<CometChatOutgoingCall> {
 
   @override
   Widget build(BuildContext context) {
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
+
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     return BlocProvider<OutgoingCallBloc>.value(
       value: _bloc,
       child: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, result) {
           if (!didPop) {
+            final openerDirection = CometChatLayoutDirection.values.byName(
+              CometChatLayoutDirectionScope.resolve(
+                context,
+                layoutDirection: widget.layoutDirection,
+              ).name,
+            );
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(
-                  CometChatLocalize.of(context).popScreenDisabled,
-                  style: TextStyle(
-                    color: _colorPalette.white,
-                    fontSize: _typography.button?.medium?.fontSize,
-                    fontWeight: _typography.button?.medium?.fontWeight,
-                    fontFamily: _typography.button?.medium?.fontFamily,
+                content: CometChatLayoutDirectionScope(
+                  layoutDirection: openerDirection,
+                  child: Text(
+                    CometChatLocalize.of(context).popScreenDisabled,
+                    textDirection: kitTextDirection(context),
+                    textAlign: screenStartAlign(context),
+                    style: TextStyle(
+                      color: _colorPalette.white,
+                      fontSize: _typography.button?.medium?.fontSize,
+                      fontWeight: _typography.button?.medium?.fontWeight,
+                      fontFamily: _typography.button?.medium?.fontFamily,
+                    ),
                   ),
                 ),
                 backgroundColor: _colorPalette.error,
@@ -344,6 +380,8 @@ class _CometChatOutgoingCallState extends State<CometChatOutgoingCall> {
       padding: EdgeInsets.only(bottom: _spacing.padding10 ?? 0),
       child: Text(
         calleeRinging ? translations.ringing : translations.calling,
+        textDirection: kitTextDirection(context),
+        textAlign: screenStartAlign(context),
         style: TextStyle(
           fontSize: _typography.body?.regular?.fontSize,
           fontWeight: _typography.body?.regular?.fontWeight,
@@ -435,16 +473,25 @@ class _CometChatOutgoingCallState extends State<CometChatOutgoingCall> {
 
   void _showError(BuildContext context, String message) {
     try {
+      final openerDirection = CometChatLayoutDirection.values.byName(
+        CometChatLayoutDirectionScope.resolve(
+          context,
+          layoutDirection: widget.layoutDirection,
+        ).name,
+      );
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: _colorPalette.error,
-          content: Text(
-            CometChatLocalize.of(context).somethingWentWrongError,
-            style: TextStyle(
-              color: _colorPalette.white,
-              fontSize: _typography.button?.medium?.fontSize,
-              fontWeight: _typography.button?.medium?.fontWeight,
-              fontFamily: _typography.button?.medium?.fontFamily,
+          content: CometChatLayoutDirectionScope(
+            layoutDirection: openerDirection,
+            child: Text(
+              CometChatLocalize.of(context).somethingWentWrongError,
+              style: TextStyle(
+                color: _colorPalette.white,
+                fontSize: _typography.button?.medium?.fontSize,
+                fontWeight: _typography.button?.medium?.fontWeight,
+                fontFamily: _typography.button?.medium?.fontFamily,
+              ),
             ),
           ),
         ),

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:sample_app/screens/messages_screen.dart';
-import 'package:sample_app/screens/threads_screen.dart' show InboxSearchBar;
 
 import '../config/test_credentials.dart';
 import '../helpers_v2/app_launcher.dart';
@@ -50,8 +49,9 @@ import '../sdk_user_b/messaging_actions.dart';
 ///              message is rendered.
 ///
 /// How the app reaches the screen (master_app/lib):
-///   * Global — home_screen.dart `_buildConversationsTab` puts an
-///     `InboxSearchBar` above the list; its tap runs `_openSearch`, which
+///   * Global — home_screen.dart `_buildConversationsList` turns on the
+///     Chats list's own read-only search bar, under its header; its tap
+///     (`onSearchTap`) runs `_openSearch`, which
 ///     pushes `CometChatSearch` (scope: conversations + messages). A message
 ///     tap resolves the peer and pushes `MessagesScreen(goToMessageId: id)`.
 ///   * In-conversation — messages_screen.dart passes `onSearchTap` to
@@ -153,8 +153,12 @@ void main() {
     await AppLauncher.launchAndLogin(tester);
     AssertionHelper.expectOnHomeScreen();
 
-    // home_screen.dart `_buildConversationsTab` → InboxSearchBar(onTap: …).
-    final bar = find.byType(InboxSearchBar);
+    // home_screen.dart `_buildConversationsList` → the list's own search
+    // bar (hideSearch: false, searchReadOnly: true, onSearchTap: …).
+    final bar = find.descendant(
+      of: find.byType(CometChatConversations),
+      matching: find.byType(TextField),
+    );
     final barShown = await pumpUntilFound(
       tester,
       bar,
@@ -163,7 +167,7 @@ void main() {
     expect(
       barShown,
       isTrue,
-      reason: 'Chats tab must show the InboxSearchBar that opens search',
+      reason: 'Chats tab must show the search bar that opens search',
     );
     await tester.tap(bar.first);
 

@@ -233,8 +233,11 @@ class _AttachmentOptionsOverlayState extends State<AttachmentOptionsOverlay>
       opacity: _opacityAnimation,
       child: ScaleTransition(
         scale: _scaleAnimation,
-        alignment: Alignment
-            .bottomLeft, // Scale from bottom since overlay appears above
+        // Scale from the bottom start corner, next to the + button, since
+        // the overlay appears above it.
+        alignment: AlignmentDirectional.bottomStart.resolve(
+          Directionality.of(context),
+        ),
         child: Semantics(
           label: Translations.of(context).attachmentOptionsMenuOpened,
           child: IntrinsicWidth(

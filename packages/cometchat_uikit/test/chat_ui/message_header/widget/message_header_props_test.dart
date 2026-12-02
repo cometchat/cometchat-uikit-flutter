@@ -12,6 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network_image_mock/network_image_mock.dart';
+import '../../../helpers/layout_direction_probe.dart';
+import '../../../helpers/rtl_mirror.dart';
 
 class MockMessageHeaderBloc
     extends MockBloc<MessageHeaderEvent, MessageHeaderState>
@@ -74,6 +76,27 @@ void main() {
         await _settle(tester);
       });
       expect(find.text('Bob'), findsOneWidget);
+    });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      await mockNetworkImagesFor(() async {
+        await tester.pumpWidget(
+          _wrap(
+            CometChatMessageHeader(
+              user: _bob,
+              messageHeaderBloc: _mock(),
+              layoutDirection: CometChatLayoutDirection.rtl,
+            ),
+          ),
+        );
+        await _settle(tester);
+      });
+      expect(
+        directionInside(tester, find.byType(CometChatMessageHeader)),
+        TextDirection.rtl,
+      );
     });
 
     testWidgets('group drives the header', (tester) async {
@@ -284,7 +307,7 @@ void main() {
         await _settle(tester);
       });
       expect(find.byIcon(Icons.call), findsNothing);
-      expect(find.byIcon(Icons.videocam), findsNothing);
+      expect(findIconGlyph(Icons.videocam), findsNothing);
     });
 
     testWidgets('hideNewChatButton and hideChatHistoryButton remove the AI '

@@ -2,6 +2,7 @@ import 'package:cometchat_chat_uikit/chat_ui/src/constants/emoji_category.dart';
 import 'package:flutter/material.dart';
 
 import '../../../cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 /// Public function to show emoji keyboard, returns the tapped emoji
 /// Opens as a small bottom sheet that doesn't cover the message overlay
@@ -9,6 +10,9 @@ Future<String?> showCometChatEmojiKeyboard({
   required BuildContext context,
   required CometChatColorPalette colorPalette,
 }) {
+  final openerDirection = CometChatLayoutDirection.values.byName(
+    CometChatLayoutDirectionScope.resolve(context).name,
+  );
   return showModalBottomSheet(
     backgroundColor: Colors.transparent,
     context: context,
@@ -19,9 +23,14 @@ Future<String?> showCometChatEmojiKeyboard({
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
-    builder: (context) {
-      return CometChatEmojiKeyboard(colorPalette: colorPalette);
-    },
+    builder: (_) => CometChatLayoutDirectionScope(
+      layoutDirection: openerDirection,
+      child: Builder(
+        builder: (context) {
+          return CometChatEmojiKeyboard(colorPalette: colorPalette);
+        },
+      ),
+    ),
   );
 }
 
@@ -181,7 +190,7 @@ class _CometChatEmojiKeyboardState extends State<CometChatEmojiKeyboard> {
           ),
           // Category name
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Padding(
               padding: EdgeInsets.only(
                 top: spacing.padding2 ?? 8,

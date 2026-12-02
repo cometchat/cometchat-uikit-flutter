@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network_image_mock/network_image_mock.dart';
+import '../helpers/layout_direction_probe.dart';
 
 class MockOutgoingCallBloc
     extends MockBloc<OutgoingCallEvent, OutgoingCallState>
@@ -263,6 +264,28 @@ void main() {
         expect(w.cancelledView, isNotNull, reason: 'cancelledView');
       });
     });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      await mockNetworkImagesFor(() async {
+        await tester.pumpWidget(
+          _wrap(
+            CometChatOutgoingCall(
+              call: _call(),
+              user: _callee,
+              bloc: _outBloc(status: OutgoingCallStatus.cancelling),
+              layoutDirection: CometChatLayoutDirection.rtl,
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(
+          directionInside(tester, find.byType(CometChatOutgoingCall)),
+          TextDirection.rtl,
+        );
+      });
+    });
   });
 
   // -------------------------------------------------------------------------
@@ -307,6 +330,37 @@ void main() {
       );
       expect(w.onError, isNotNull);
       expect(w.bloc, same(bloc), reason: 'bloc');
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      const state = OngoingCallState();
+      final bloc = MockOngoingCallBloc();
+      whenListen(
+        bloc,
+        Stream<OngoingCallState>.value(state),
+        initialState: state,
+      );
+      when(() => bloc.isClosed).thenReturn(false);
+      await tester.pumpWidget(
+        _wrap(
+          CometChatOngoingCall(
+            sessionId: 'session-42',
+            sessionSettingsBuilder: SessionSettingsBuilder(),
+            callWorkFlow: CallWorkFlow.defaultCalling,
+            onError: (_) {},
+            bloc: bloc,
+            layoutDirection: CometChatLayoutDirection.rtl,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        directionInside(tester, find.byType(CometChatOngoingCall)),
+        TextDirection.rtl,
+      );
       await tester.pumpWidget(const SizedBox.shrink());
     });
   });

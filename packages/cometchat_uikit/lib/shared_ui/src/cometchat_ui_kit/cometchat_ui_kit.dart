@@ -12,6 +12,8 @@ import '../utils/timezone_utils/data/latest.dart';
 import '../clean_architecture/core/constants/enums.dart' as core_enums;
 import '../constants/ui_kit_constants.dart' as chat_ui_kit_constants;
 import '../logging/cometchat_log.dart';
+import '../layout_direction/cometchat_layout_direction_scope.dart'
+    show LayoutDirectionStore;
 import '../clean_architecture/data/models/interactive_message/card_message.dart'
     as legacy_card;
 import '../offline/offline_gate.dart';
@@ -36,6 +38,24 @@ class CometChatUIKit {
   /// The plain [init] path sets this back to false and the Calls SDK uses its
   /// plain init ("manual").
   static bool initializedFromSettings = false;
+
+  /// The direction every UI Kit component lays out in, unless a component
+  /// sets its own. It starts as `UIKitSettings.layoutDirection` from [init]
+  /// and changes with [setLayoutDirection].
+  static CometChatLayoutDirection get layoutDirection =>
+      LayoutDirectionStore.global;
+
+  /// Changes the direction of the whole UI Kit at runtime. It applies to
+  /// components created afterwards: screens already open keep their
+  /// direction until they are reopened (decision 3 of ENG-41244). A
+  /// component's own `layoutDirection` still wins for that component. The
+  /// app's own screens are not affected.
+  ///
+  /// [init] sets this again from `UIKitSettings.layoutDirection`, so call it
+  /// after init.
+  static void setLayoutDirection(CometChatLayoutDirection value) {
+    LayoutDirectionStore.global = value;
+  }
 
   /// method initializes the settings required for CometChat
   ///
@@ -74,6 +94,7 @@ class CometChatUIKit {
     //if (!checkAuthSettings(onError)) return;
     initializedFromSettings = fromSettings;
     authenticationSettings = uiKitSettings;
+    LayoutDirectionStore.global = uiKitSettings.layoutDirection;
 
     // Register UIKit component BEFORE SDK init so that session restoration
     // (which fires sendIfNeeded immediately) includes the uikit block in the

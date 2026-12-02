@@ -4,6 +4,10 @@ Visual regression tests for the polls and link-preview bubbles using
 [alchemist](https://pub.dev/packages/alchemist). Real Kit widgets inside a real
 `CometChatMessageBubble`; light + dark side by side in each PNG.
 
+Each golden also has an Arabic, right-to-left twin, `<name>_rtl.png`, from
+the shared harness (`goldenLightDark`, FL5.1 ENG-41279): the same scenarios
+mirrored, so a sent bubble sits on the left. Pass `rtl: false` to opt out.
+
 ## Running
 
 ```bash

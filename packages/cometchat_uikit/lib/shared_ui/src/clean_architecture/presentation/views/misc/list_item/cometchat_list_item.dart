@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../../../cometchat_uikit_shared.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart'
+    show contentDirectionOr, screenStartAlign;
 
 ///[CometChatListItem] is a top level container widget
 ///used internally for displaying each item in components like `CometChatUsers`, `CometChatGroups`, `CometChatConversations`, `CometChatGroupMembers`
@@ -160,6 +162,10 @@ class CometChatListItem extends StatelessWidget {
     } else {
       return Text(
         title ?? "",
+        // A name reads in its own direction, so a cut-off English name in an
+        // RTL row ends in "…" at its end; it still lines up with the screen.
+        textDirection: contentDirectionOr(context, title),
+        textAlign: screenStartAlign(context),
         // Wraps to a second line rather than clipping the name once the user
         // scales their text up. Measured clipping at 1.3x on a 412pt phone.
         maxLines: scaledMaxLines(context),
@@ -208,10 +214,12 @@ class CometChatListItem extends StatelessWidget {
                   getLeadingView(),
                   if (statusIndicatorColor != null ||
                       statusIndicatorIcon != null)
-                    Positioned(
+                    // The status dot or group badge sits on the avatar's
+                    // bottom end corner (audit A1).
+                    PositionedDirectional(
                       height: statusIndicatorHeight ?? 14,
                       width: statusIndicatorWidth ?? 14,
-                      right: 0,
+                      end: 0,
                       bottom: 0,
                       child: getStatus(),
                     ),
@@ -279,7 +287,8 @@ class _CometChatListTile extends StatelessWidget {
           Expanded(
             child: Padding(
               padding:
-                  titlePadding ?? EdgeInsets.only(left: spacing.padding3 ?? 0),
+                  titlePadding ??
+                  EdgeInsetsDirectional.only(start: spacing.padding3 ?? 0),
               // Title and subtitle describe one row, so they are merged into a
               // single node. Deliberately scoped to the text column: merging
               // the whole tile would swallow the trailing view's own actions.

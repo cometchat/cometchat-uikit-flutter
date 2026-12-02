@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
 import 'package:flutter/foundation.dart'
@@ -11,6 +12,7 @@ import '../../../../../shared_ui/src/clean_architecture/core/utils/platform_util
     as platform_file;
 import '../../../../../shared_ui/src/clean_architecture/core/utils/platform_utils/platform_image_utils.dart'
     as platform_image;
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// One staged item in the [CometChatAttachmentTray]. Renders in one of three
 /// modes:
@@ -128,9 +130,9 @@ class _CometChatAttachmentTileState extends State<CometChatAttachmentTile> {
     // Positioned.fill overlay paints past the 64px body and media tiles read
     // taller than the file/audio cards in uploading/failed states.
     final tileTree = Padding(
-      padding: const EdgeInsets.only(top: 6, right: 6),
+      padding: const EdgeInsetsDirectional.only(top: 6, end: 6),
       child: Align(
-        alignment: Alignment.topLeft,
+        alignment: AlignmentDirectional.topStart,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -163,7 +165,7 @@ class _CometChatAttachmentTileState extends State<CometChatAttachmentTile> {
             // The remove/cancel badge is always visible (web included) so it's
             // discoverable without hovering — cancels the upload if in flight,
             // then removes the tile.
-            Positioned(top: -6, right: -6, child: _removeBadge()),
+            PositionedDirectional(top: -6, end: -6, child: _removeBadge()),
           ],
         ),
       ),
@@ -271,14 +273,15 @@ class _CometChatAttachmentTileState extends State<CometChatAttachmentTile> {
             if (tile.isVideo &&
                 tile.durationMillis != null &&
                 style?.showVideoDuration != false)
-              Positioned(
-                left: 3,
+              PositionedDirectional(
+                start: 3,
                 bottom: 3,
                 child: _durationPill(
                   Duration(milliseconds: tile.durationMillis!),
                 ),
               ),
-            if (_isGif) Positioned(left: 3, top: 3, child: _gifTag()),
+            if (_isGif)
+              PositionedDirectional(start: 3, top: 3, child: _gifTag()),
           ],
         ),
       ),
@@ -326,7 +329,7 @@ class _CometChatAttachmentTileState extends State<CometChatAttachmentTile> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
         child: Text(
-          '$m:$s',
+          kitDigits(context, '$m:$s'),
           style: const TextStyle(
             color: Colors.white,
             fontSize: 10,
@@ -348,8 +351,8 @@ class _CometChatAttachmentTileState extends State<CometChatAttachmentTile> {
       return Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
             colors: [lightA, lightB],
           ),
         ),
@@ -547,6 +550,7 @@ class _CometChatAttachmentTileState extends State<CometChatAttachmentTile> {
       case AttachmentTileStatus.uploading:
       case AttachmentTileStatus.done:
         return Text(
+          // The file's own extension, shown as given ("MP3").
           _typeLabel(),
           style: TextStyle(
             fontSize: 11,
@@ -735,35 +739,40 @@ class _AudioTileCardState extends State<_AudioTileCard> {
                     Colors.black12),
         ),
       ),
-      child: Row(
-        children: [
-          _playCircle(colors),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tile.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: colors.textPrimary,
-                  ).merge(style?.nameTextStyle),
-                ),
-                if (hasError)
-                  _errorSubtitle(context, colors)
-                else ...[
-                  _seekBar(colors),
-                  _clock(colors),
+      // The audio card is a player: play, name, seek bar and clock stay left
+      // to right in every language (FL4.2, ENG-41278).
+      child: CometChatLayoutDirectionScope(
+        isMediaPlayer: true,
+        child: Row(
+          children: [
+            _playCircle(colors),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tile.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: colors.textPrimary,
+                    ).merge(style?.nameTextStyle),
+                  ),
+                  if (hasError)
+                    _errorSubtitle(context, colors)
+                  else ...[
+                    _seekBar(colors),
+                    _clock(colors),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -915,7 +924,7 @@ class _AudioTileCardState extends State<_AudioTileCard> {
         ? '${_fmt(value!.position)}/${_fmt(value.duration)}'
         : '00:00/--:--';
     return Text(
-      text,
+      kitDigits(context, text),
       style: TextStyle(
         fontSize: 10,
         color: colors.textSecondary,

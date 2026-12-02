@@ -658,6 +658,15 @@ class TranslationsMs extends Translations {
 
   @override
   String get newMessages => 'mesej baru';
+  @override
+  String get newLabel => 'Baru';
+
+  @override
+  String get notificationFeedEmptyTitle => 'Belum ada apa-apa di sini';
+
+  @override
+  String get notificationFeedEmptySubtitle =>
+      'Aktiviti baharu akan dipaparkan di sini apabila tersedia.';
 
   @override
   String get newMessage => 'mesej baru';

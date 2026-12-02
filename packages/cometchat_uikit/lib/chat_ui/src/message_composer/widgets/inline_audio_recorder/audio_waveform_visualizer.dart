@@ -376,7 +376,9 @@ class _AudioWaveformVisualizerState extends State<AudioWaveformVisualizer>
                         duration: const Duration(milliseconds: 100),
                         width: widget.barWidth,
                         height: animatedHeight,
-                        margin: EdgeInsets.only(right: widget.barSpacing),
+                        margin: EdgeInsetsDirectional.only(
+                          end: widget.barSpacing,
+                        ),
                         decoration: BoxDecoration(
                           color: barColor,
                           borderRadius: borderRadius,

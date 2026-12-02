@@ -2,17 +2,28 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 import '../../../../shared_ui/src/offline/notification_feed_offline.dart';
 import '../../../../shared_ui/src/offline/offline_gate.dart';
 import '../../../../shared_ui/src/offline/offline_list_errors.dart';
 import '../../../../shared_ui/src/offline/offline_list_states.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 /// A full-screen notification feed component that displays campaign/promotional
 /// notifications in a scrollable list with category-based filtering, timestamp
 /// grouping, rich card rendering, real-time updates, and engagement reporting.
 class CometChatNotificationFeed extends StatefulWidget {
   /// Title displayed in the header.
+  ///
+  /// Left out, the header shows the kit's own translation of
+  /// "Notifications" in the app's language, like the other list components'
+  /// titles; this field then reads `'Notifications'`.
   final String title;
+
+  /// Whether the app passed a [title]; when it didn't, the header is
+  /// translated.
+  final bool _hasTitle;
 
   /// Whether to show the header.
   final bool showHeader;
@@ -80,7 +91,8 @@ class CometChatNotificationFeed extends StatefulWidget {
 
   const CometChatNotificationFeed({
     super.key,
-    this.title = 'Notifications',
+    this.layoutDirection,
+    String? title,
     this.showHeader = true,
     this.showBackButton = false,
     this.showFilterChips = true,
@@ -99,14 +111,26 @@ class CometChatNotificationFeed extends StatefulWidget {
     this.cardThemeMode,
     this.cardThemeOverride,
     this.notificationFeedBloc,
-  });
+  }) : title = title ?? 'Notifications',
+       _hasTitle = title != null;
+
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
 
   @override
   State<CometChatNotificationFeed> createState() =>
       _CometChatNotificationFeedState();
 }
 
-class _CometChatNotificationFeedState extends State<CometChatNotificationFeed> {
+class _CometChatNotificationFeedState extends State<CometChatNotificationFeed>
+    with LayoutDirectionOwner<CometChatNotificationFeed> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   late NotificationFeedBloc _bloc;
   bool _isExternalBloc = false;
   late FeedVisibilityTracker _visibilityTracker;
@@ -236,6 +260,15 @@ class _CometChatNotificationFeedState extends State<CometChatNotificationFeed> {
 
   @override
   Widget build(BuildContext context) {
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
+
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     return BlocProvider.value(
       value: _bloc,
       child: Scaffold(
@@ -276,7 +309,9 @@ class _CometChatNotificationFeedState extends State<CometChatNotificationFeed> {
           : null,
       automaticallyImplyLeading: widget.showBackButton,
       title: Text(
-        widget.title,
+        widget._hasTitle
+            ? widget.title
+            : Translations.of(context).notifications,
         style:
             (_style.headerTitleTextStyle ??
                     const TextStyle(fontSize: 20, fontWeight: FontWeight.bold))
@@ -388,7 +423,8 @@ class _CometChatNotificationFeedState extends State<CometChatNotificationFeed> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Nothing here yet',
+              Translations.of(context).notificationFeedEmptyTitle,
+              textDirection: kitTextDirection(context),
               style:
                   (_style.emptyStateTextStyle ??
                           const TextStyle(
@@ -400,7 +436,8 @@ class _CometChatNotificationFeedState extends State<CometChatNotificationFeed> {
             ),
             const SizedBox(height: 8),
             Text(
-              'New activity will appear here when available.',
+              Translations.of(context).notificationFeedEmptySubtitle,
+              textDirection: kitTextDirection(context),
               style:
                   (_style.emptyStateSubtitleTextStyle ??
                           const TextStyle(fontSize: 14))

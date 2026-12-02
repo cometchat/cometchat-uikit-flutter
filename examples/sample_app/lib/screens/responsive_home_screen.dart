@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
 import 'package:cometchat_chat_uikit/cometchat_calls_uikit.dart';
 import 'package:sample_app/utils/feature_flags.dart';
+import 'package:sample_app/widgets/direction_menu.dart';
 import 'package:sample_app/utils/component_toggles.dart';
 import 'package:sample_app/screens/messages_screen.dart';
 import 'package:sample_app/screens/contacts_screen.dart';
@@ -10,9 +11,9 @@ import 'package:sample_app/screens/call_log_details_screen.dart';
 import 'package:sample_app/screens/join_protected_group_screen.dart';
 import 'package:sample_app/screens/login_screen.dart';
 import 'package:sample_app/screens/thread_screen.dart';
-import 'package:sample_app/screens/threads_screen.dart';
 import 'package:sample_app/widgets/responsive_layout.dart';
 import 'package:sample_app/utils/call_error_snackbar.dart';
+import 'package:sample_app/utils/rtl_icons.dart';
 import 'package:sample_app/utils/message_header_offline.dart';
 
 /// A responsive home screen that shows:
@@ -45,22 +46,6 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
   // Navigator keys for nested navigation
   final GlobalKey<NavigatorState> _leftNavKey = GlobalKey<NavigatorState>();
 
-  // How many routes the left column has pushed above its tab content.
-  // The panel's own header belongs to the tab, not to the column, so it is
-  // hidden while a pushed screen (Saved, Contacts, Search, Call log details,
-  // Join protected group) is showing its own — otherwise the two stack.
-  int _leftPanelRouteDepth = 0;
-  late final _LeftPanelRouteObserver _leftNavObserver =
-      _LeftPanelRouteObserver(onDepthChanged: (depth) {
-    // Deferred a frame: navigator callbacks can land mid-build, and setState
-    // during build throws.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && depth != _leftPanelRouteDepth) {
-        setState(() => _leftPanelRouteDepth = depth);
-      }
-    });
-  });
-
   // Panel widths, dragged by the handles between the columns. The middle
   // column has no width of its own — it takes whatever these two leave.
   double _leftPanelWidth = ResponsiveBreakpoints.kLeftPanelWidth;
@@ -77,8 +62,6 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
   // UI event listener
   final String _uiListenerId =
       'responsive_home_ui_${DateTime.now().millisecondsSinceEpoch}';
-
-  static const _tabTitles = ['Chats', 'Calls', 'Users', 'Groups'];
 
   @override
   void initState() {
@@ -170,13 +153,11 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
   Widget _buildLeftPanel() {
     return Column(
       children: [
-        // AppBar — only over the tab content; a pushed screen supplies its own.
-        if (_leftPanelRouteDepth == 0) _buildLeftPanelAppBar(),
-        // Tab content with nested navigator
+        // Tab content with nested navigator. Each tab shows its component's
+        // own header; a pushed screen covers it with its own.
         Expanded(
           child: Navigator(
             key: _leftNavKey,
-            observers: [_leftNavObserver],
             onGenerateRoute: (_) => MaterialPageRoute(
               builder: (_) => _buildLeftContent(),
             ),
@@ -185,36 +166,6 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
         // Bottom navigation bar
         _buildBottomNav(),
       ],
-    );
-  }
-
-  Widget _buildLeftPanelAppBar() {
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: _colorPalette.background1,
-        border: Border(
-          bottom: BorderSide(
-            color: _colorPalette.borderLight ?? Colors.transparent,
-            width: 0.5,
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          Text(
-            _tabTitles[_currentIndex],
-            style: TextStyle(
-              color: _colorPalette.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Spacer(),
-          if (FeatureFlags.showProfileMenu) _buildProfileMenu(),
-        ],
-      ),
     );
   }
 
@@ -268,7 +219,8 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
   Widget _buildLeftContent() {
     if (_currentIndex == 1) {
       return CometChatCallLogs(
-        hideAppbar: true,
+        showBackButton: false,
+        appBarOptions: _headerOptions,
         onItemClick: (callLog) {
           // Push call log details within left panel navigator
           _leftNavKey.currentState?.push(
@@ -440,20 +392,7 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
   Widget _buildMobileLayout() {
     return Scaffold(
       backgroundColor: _colorPalette.background1,
-      appBar: AppBar(
-        backgroundColor: _colorPalette.background1,
-        title: Text(
-          _tabTitles[_currentIndex],
-          style: TextStyle(
-            color: _colorPalette.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        actions: [
-          if (FeatureFlags.showProfileMenu) _buildProfileMenu(),
-        ],
-      ),
+      // No header of the app's own: each tab shows its component's header.
       body: _buildMobileBody(),
       bottomNavigationBar: _buildBottomNav(),
     );
@@ -462,7 +401,8 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
   Widget _buildMobileBody() {
     if (_currentIndex == 1) {
       return CometChatCallLogs(
-        hideAppbar: true,
+        showBackButton: false,
+        appBarOptions: _headerOptions,
         onItemClick: (callLog) {
           Navigator.push(
             context,
@@ -505,20 +445,16 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
   // SHARED TAB BUILDERS
   // ─────────────────────────────────────────────────────────────────────────
 
-  Widget _buildConversationsTab() {
-    return Column(
-      children: [
-        // Search above the conversation list; the list's own built-in
-        // search bar is hidden in favour of this one.
-        InboxSearchBar(onTap: _openSearch),
-        Expanded(child: _buildConversationsList()),
-      ],
-    );
-  }
+  Widget _buildConversationsTab() => _buildConversationsList();
 
   Widget _buildConversationsList() {
     return CometChatConversations(
-      hideAppbar: true,
+      appBarOptions: _headerOptions,
+      // The list's own search bar, under its header; a tap opens the
+      // Search screen (it isn't typed into).
+      hideSearch: false,
+      searchReadOnly: true,
+      onSearchTap: _openSearch,
       textFormatters: [
         CometChatMentionsFormatter(),
         MarkdownTextFormatter(),
@@ -526,7 +462,6 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
         CometChatPhoneNumberFormatter(),
         CometChatEmailFormatter(),
       ],
-      hideSearch: true,
       onItemTap: (conversation) {
         final user = conversation.conversationWith is User
             ? conversation.conversationWith as User
@@ -547,7 +482,8 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
 
   Widget _buildUsersTab() {
     return CometChatUsers(
-      hideAppbar: true,
+      showBackButton: false,
+      appBarOptions: (_) => _headerOptions,
       onItemTap: (_, user) => _openConversation(user: user),
       hideSearch: _toggles.usersHideSearch.value,
       stickyHeaderVisibility: _toggles.usersStickyHeader.value,
@@ -558,14 +494,15 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
     return Stack(
       children: [
         CometChatGroups(
-          hideAppbar: true,
+          showBackButton: false,
+          appBarOptions: (_) => _headerOptions,
           onItemTap: (_, group) => _openGroupChat(group),
           hideSearch: _toggles.groupsHideSearch.value,
           groupTypeVisibility: _toggles.groupsGroupTypeVisibility.value,
         ),
-        Positioned(
+        PositionedDirectional(
           bottom: 16,
-          right: 16,
+          end: 16,
           child: FloatingActionButton(
             heroTag: 'create_group',
             backgroundColor: _colorPalette.primary,
@@ -625,10 +562,16 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
     );
   }
 
+  /// The trailing options in each tab's header: the profile menu, as the
+  /// Android sample app passes its avatar to the Chats header.
+  List<Widget> get _headerOptions =>
+      [if (FeatureFlags.showProfileMenu) _buildProfileMenu()];
+
   Widget _buildProfileMenu() {
     final loggedInUser = CometChatUIKit.loggedInUser;
 
-    return PopupMenuButton<String>(
+    return Builder(
+      builder: (buttonContext) => PopupMenuButton<String>(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
@@ -640,11 +583,15 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
       elevation: 2,
       menuPadding: const EdgeInsets.symmetric(vertical: 8),
       padding: EdgeInsets.zero,
-      icon: CometChatAvatar(
-        width: 36,
-        height: 36,
-        image: loggedInUser?.avatar ?? '',
-        name: loggedInUser?.name ?? '',
+      // Kept off the header's end edge, which mirrors in RTL.
+      icon: Padding(
+        padding: const EdgeInsetsDirectional.only(end: 8),
+        child: CometChatAvatar(
+          width: 36,
+          height: 36,
+          image: loggedInUser?.avatar ?? '',
+          name: loggedInUser?.name ?? '',
+        ),
       ),
       onSelected: (value) async {
         switch (value) {
@@ -679,6 +626,13 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
               Navigator.push(context, MaterialPageRoute(builder: (_) => saved));
             }
             break;
+          case '/display':
+            // The kit's layout direction (RTL FL1.4): Auto, LTR or RTL, in a
+            // small menu at the profile button.
+            // The button's own context: this menu is built in every tab's
+            // header, so a shared GlobalKey would clash.
+            await showDirectionMenu(buttonContext);
+            break;
           case '/logout':
             await CometChatUIKit.logout(
               onSuccess: (_) {
@@ -705,7 +659,7 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
           child: Row(
             children: [
               Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsetsDirectional.only(end: 12),
                 child: Icon(Icons.add_box_outlined,
                     color: _colorPalette.iconSecondary, size: 22),
               ),
@@ -722,11 +676,28 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
           child: Row(
             children: [
               Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsetsDirectional.only(end: 12),
                 child: Icon(Icons.bookmark_border,
                     color: _colorPalette.iconSecondary, size: 22),
               ),
               Text('Saved Messages',
+                  style: TextStyle(
+                      fontSize: 14, color: _colorPalette.textPrimary)),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          value: '/display',
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 12),
+                child: Icon(Icons.format_textdirection_r_to_l,
+                    color: _colorPalette.iconSecondary, size: 22),
+              ),
+              Text('Layout direction',
                   style: TextStyle(
                       fontSize: 14, color: _colorPalette.textPrimary)),
             ],
@@ -740,7 +711,7 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
           child: Row(
             children: [
               Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsetsDirectional.only(end: 12),
                 child: Icon(Icons.account_circle_outlined,
                     color: _colorPalette.iconSecondary, size: 22),
               ),
@@ -757,8 +728,8 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
           child: Row(
             children: [
               Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Icon(Icons.logout, color: _colorPalette.error, size: 22),
+                padding: const EdgeInsetsDirectional.only(end: 12),
+                child: Icon(RtlIcons.logout, color: _colorPalette.error, size: 22),
               ),
               Text('Logout',
                   style: TextStyle(fontSize: 14, color: _colorPalette.error)),
@@ -775,6 +746,7 @@ class _ResponsiveHomeScreenState extends State<ResponsiveHomeScreen> {
                   TextStyle(fontSize: 12, color: _colorPalette.textTertiary)),
         ),
       ],
+      ),
     );
   }
 
@@ -1124,46 +1096,3 @@ class _ResponsiveHomeUIEventListener with CometChatUIEventListener {
   }
 }
 
-/// Reports how many routes the left column has pushed above its base tab
-/// content, so the panel can hide its own header while a pushed screen is
-/// showing one.
-///
-/// Counts by depth rather than a bool because these screens can stack —
-/// Search pushes Join-protected-group on the same navigator.
-class _LeftPanelRouteObserver extends NavigatorObserver {
-  _LeftPanelRouteObserver({required this.onDepthChanged});
-
-  final void Function(int depth) onDepthChanged;
-
-  int _depth = 0;
-
-  void _emit(int next) {
-    if (next == _depth) return;
-    _depth = next;
-    onDepthChanged(next);
-  }
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    // The base route is the tab content itself and must not count.
-    if (previousRoute == null) return;
-    _emit(_depth + 1);
-  }
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (previousRoute == null) return;
-    _emit(_depth - 1 < 0 ? 0 : _depth - 1);
-  }
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (previousRoute == null) return;
-    _emit(_depth - 1 < 0 ? 0 : _depth - 1);
-  }
-
-  @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    // Depth is unchanged by a replacement.
-  }
-}

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../clean_architecture.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 import '../../../../core/utils/platform_utils/platform_image_utils.dart'
     as platform_image;
 import '../../../../../offline/offline_hub_event.dart';
@@ -146,7 +147,7 @@ class CometChatMediaGrid extends StatelessWidget {
                   alignment: Alignment.center,
                   color: style?.overflowScrimColor ?? Colors.black54,
                   child: Text(
-                    '+$overflow',
+                    kitDigits(context, '+$overflow'),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 24,
@@ -554,8 +555,8 @@ class _VideoCellState extends State<_VideoCell> {
           ),
         ),
         if (widget.showDurationChip)
-          Positioned(
-            left: 4,
+          PositionedDirectional(
+            start: 4,
             bottom: 4,
             child: _VideoDurationChip(url: local ?? a.fileUrl, style: style),
           ),
@@ -594,7 +595,7 @@ class _VideoDurationChip extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
             child: Text(
-              '$m:$s',
+              kitDigits(context, '$m:$s'),
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 11,

@@ -8,10 +8,10 @@ class TranslationsAr extends Translations {
   String get users => 'المستخدمون';
 
   @override
-  String get chats => 'دردشات';
+  String get chats => 'المحادثات';
 
   @override
-  String get groups => 'مجموعات';
+  String get groups => 'المجموعات';
 
   @override
   String get more => 'المزيد';
@@ -26,7 +26,7 @@ class TranslationsAr extends Translations {
   String get messageVideo => ' فيديو';
 
   @override
-  String get messageAudio => ' الصوت';
+  String get messageAudio => ' صوت';
 
   @override
   String get customMessage => 'لديك رسالة';
@@ -47,16 +47,16 @@ class TranslationsAr extends Translations {
   String get customMessageDocument => ' مستند';
 
   @override
-  String get customMessageWhiteboard => ' السبورة';
+  String get customMessageWhiteboard => ' السبّورة';
 
   @override
-  String get online => 'عبر الإنترنت';
+  String get online => 'متصل';
 
   @override
   String get administrator => 'المسؤول';
 
   @override
-  String get moderator => 'مقدم';
+  String get moderator => 'مشرف';
 
   @override
   String get participant => 'مشارك';
@@ -65,7 +65,7 @@ class TranslationsAr extends Translations {
   String get public => 'عامة';
 
   @override
-  String get private => 'خاص';
+  String get private => 'خاصة';
 
   @override
   String get passwordProtected => 'محمي بكلمة مرور';
@@ -86,13 +86,13 @@ class TranslationsAr extends Translations {
   String get today => 'اليوم';
 
   @override
-  String get yesterday => 'يوم أمس';
+  String get yesterday => 'أمس';
 
   @override
   String get sunday => 'الأحد';
 
   @override
-  String get monday => 'الإثنين';
+  String get monday => 'الاثنين';
 
   @override
   String get tuesday => 'الثلاثاء';
@@ -110,7 +110,7 @@ class TranslationsAr extends Translations {
   String get saturday => 'يوم السبت';
 
   @override
-  String get typing => 'الكتابة...';
+  String get typing => 'يكتب...';
 
   @override
   String get isTyping => 'هو كتابة...';
@@ -137,7 +137,7 @@ class TranslationsAr extends Translations {
   String get deleteAndExit => 'حذف وخروج';
 
   @override
-  String get leaveGroup => 'اترك المجموعة';
+  String get leaveGroup => 'مغادرة المجموعة';
 
   @override
   String get createGroup => 'إنشاء مجموعة';
@@ -152,13 +152,13 @@ class TranslationsAr extends Translations {
   String get audioCall => 'مكالمة صوتية';
 
   @override
-  String get loading => 'جاري التحميل...';
+  String get loading => 'قيد التحميل...';
 
   @override
-  String get reply => 'الرد';
+  String get reply => 'ردّ';
 
   @override
-  String get replies => 'الردود';
+  String get replies => 'ردود';
 
   @override
   String get launch => 'إطلاق';
@@ -176,10 +176,10 @@ class TranslationsAr extends Translations {
   String get createdDocument => 'لقد قمت بإنشاء مستند SOMCollaborative جديد';
 
   @override
-  String get photos => 'صور';
+  String get photos => 'الصور';
 
   @override
-  String get videos => 'مقاطع فيديو';
+  String get videos => 'مقاطع الفيديو';
 
   @override
   String get document => 'مستند';
@@ -278,7 +278,7 @@ class TranslationsAr extends Translations {
   String get bannedMembers => 'الأعضاء المحظورون';
 
   @override
-  String get name => 'اسم';
+  String get name => 'الاسم';
 
   @override
   String get scope => 'نطاق';
@@ -299,7 +299,7 @@ class TranslationsAr extends Translations {
   String get createPoll => 'إنشاء استطلاع';
 
   @override
-  String get question => 'سؤال';
+  String get question => 'السؤال';
 
   @override
   String get enterYourQuestion => 'أدخل سؤالك';
@@ -335,10 +335,10 @@ class TranslationsAr extends Translations {
   String get groupMembers => 'أعضاء المجموعة';
 
   @override
-  String get ban => 'بان';
+  String get ban => 'حظر';
 
   @override
-  String get kick => 'ركلة';
+  String get kick => 'طرد';
 
   @override
   String get pickYourEmoji => 'اختر الرموز التعبيرية';
@@ -347,7 +347,7 @@ class TranslationsAr extends Translations {
   String get privateGroup => 'مجموعة خاصة';
 
   @override
-  String get protectedGroup => 'مجموعة محمية';
+  String get protectedGroup => 'مجموعة محميّة';
 
   @override
   String get visit => 'زيارة';
@@ -362,7 +362,7 @@ class TranslationsAr extends Translations {
   String get attachImage => 'إرفاق صورة';
 
   @override
-  String get attachAudio => 'إرفاق صوت';
+  String get attachAudio => 'إرفاق ملف صوتي';
 
   @override
   String get attachVideo => 'إرفاق فيديو';
@@ -377,22 +377,22 @@ class TranslationsAr extends Translations {
   String get emoji => 'رمز تعبيري';
 
   @override
-  String get enterYourMessageHere => 'أدخل رسالتك هنا';
+  String get enterYourMessageHere => 'اكتب رسالتك هنا';
 
   @override
   String get noMessagesFound => 'لم يتم العثور على رسائل';
 
   @override
-  String get thread => 'خيط';
+  String get thread => 'المحادثة المتفرّعة';
 
   @override
-  String get collaborativeDocument => 'وثيقة تعاونية';
+  String get collaborativeDocument => 'مستند تعاوني';
 
   @override
-  String get collaborativeWhiteboard => 'السبورة التعاونية';
+  String get collaborativeWhiteboard => 'لوح تعاوني';
 
   @override
-  String get addReaction => 'إضافة رد فعل';
+  String get addReaction => 'إضافة تفاعل';
 
   @override
   String get noStickersFound => 'لم يتم العثور على ملصقات';
@@ -401,7 +401,7 @@ class TranslationsAr extends Translations {
   String get replyToThread => 'الرد على الموضوع';
 
   @override
-  String get replyInThread => 'الرد في الموضوع';
+  String get replyInThread => 'الردّ في المحادثة';
 
   @override
   String get threadMute => 'إلغاء الاشتراك في المحادثة';
@@ -496,7 +496,7 @@ class TranslationsAr extends Translations {
   String get messageUnsavedToast => 'تم إلغاء حفظ الرسالة';
 
   @override
-  String get pinnedMessagesTitle => 'الرسائل المثبتة';
+  String get pinnedMessagesTitle => 'الرسائل المثبّتة';
 
   @override
   String get savedMessagesTitle => 'الرسائل المحفوظة';
@@ -540,19 +540,19 @@ class TranslationsAr extends Translations {
   String get conversationUnpinnedToast => 'تم إلغاء تثبيت المحادثة';
 
   @override
-  String get deleteMessage => 'حذف رسالة';
+  String get deleteMessage => 'حذف الرسالة';
 
   @override
-  String get editMessage => 'تحرير الرسالة';
+  String get editMessage => 'تعديل الرسالة';
 
   @override
-  String get owner => 'مالك';
+  String get owner => 'المالك';
 
   @override
   String get changeScope => 'تغيير النطاق';
 
   @override
-  String get sticker => 'ستيكر';
+  String get sticker => 'ملصق';
 
   @override
   String get lastActiveAt => 'آخر نشاط في';
@@ -573,7 +573,7 @@ class TranslationsAr extends Translations {
   String get noVote => 'لا تصويت';
 
   @override
-  String get reacted => 'رد فعل';
+  String get reacted => 'تفاعل';
 
   @override
   String get added => 'أضاف';
@@ -612,28 +612,28 @@ class TranslationsAr extends Translations {
   String get foodDrink => 'الطعام والشراب';
 
   @override
-  String get activity => 'نشاط';
+  String get activity => 'الأنشطة';
 
   @override
   String get travelPlaces => 'السفر والأماكن';
 
   @override
-  String get objects => 'كائنات';
+  String get objects => 'الأشياء';
 
   @override
   String get symbols => 'الرموز';
 
   @override
-  String get flags => 'أعلام';
+  String get flags => 'الأعلام';
 
   @override
-  String get sent => 'تم إرسال';
+  String get sent => 'مُرسَلة';
 
   @override
   String get seen => 'ساين';
 
   @override
-  String get delivered => 'تم التوصيل';
+  String get delivered => 'تم التسليم';
 
   @override
   String get translateMessage => 'ترجمة الرسالة';
@@ -649,6 +649,15 @@ class TranslationsAr extends Translations {
 
   @override
   String get newMessages => 'رسائل جديدة';
+  @override
+  String get newLabel => 'جديد';
+
+  @override
+  String get notificationFeedEmptyTitle => 'لا يوجد شيء هنا بعد';
+
+  @override
+  String get notificationFeedEmptySubtitle =>
+      'سيظهر النشاط الجديد هنا عند توفّره.';
 
   @override
   String get newMessage => 'رسالة جديدة';
@@ -681,7 +690,7 @@ class TranslationsAr extends Translations {
   String get creating => 'إنشاء';
 
   @override
-  String get avatar => 'أفاتار';
+  String get avatar => 'الصورة الرمزية';
 
   @override
   String get ongoingCall => 'مكالمة مستمرة';
@@ -768,7 +777,7 @@ class TranslationsAr extends Translations {
       'اللغة المختارة للترجمة تشبه لغة الرسالة الأصلية';
 
   @override
-  String get leave => 'ترك';
+  String get leave => 'مغادرة';
 
   @override
   String get tapToStartConversation => 'انقر لبدء المحادثة';
@@ -859,19 +868,19 @@ class TranslationsAr extends Translations {
   String get selectReaction => 'حدد رد الفعل';
 
   @override
-  String get audio => 'الصوت';
+  String get audio => 'صوت';
 
   @override
-  String get openDocument => 'افتح المستند';
+  String get openDocument => 'فتح المستند';
 
   @override
-  String get openWhiteboard => 'افتح السبورة';
+  String get openWhiteboard => 'فتح السبّورة';
 
   @override
   String get openDocumentSubtitle => 'افتح المستند لتحرير المحتوى معًا';
 
   @override
-  String get openWhiteboardSubtitle => 'افتح السبورة للرسم معًا';
+  String get openWhiteboardSubtitle => 'افتح السبّورة للرسم معًا';
 
   @override
   String get messageIsDeleted => 'تم حذف الرسالة';
@@ -886,7 +895,7 @@ class TranslationsAr extends Translations {
   String get view => 'عرض';
 
   @override
-  String get edit => 'تحرير';
+  String get edit => 'تعديل';
 
   @override
   String get startThread => 'بدء الموضوع';
@@ -898,7 +907,7 @@ class TranslationsAr extends Translations {
   String get copyText => 'نسخ النص';
 
   @override
-  String get forward => 'فوروارد';
+  String get forward => 'إعادة توجيه';
 
   @override
   String get information => 'معلومات';
@@ -910,7 +919,7 @@ class TranslationsAr extends Translations {
   String get text => 'نص';
 
   @override
-  String get location => 'الموقع';
+  String get location => 'موقع';
 
   @override
   String get poll => 'استطلاع';
@@ -928,16 +937,16 @@ class TranslationsAr extends Translations {
   String get somethingWentWrongError => 'حدث خطأ ما';
 
   @override
-  String get ok => 'لا';
+  String get ok => 'حسنًا';
 
   @override
-  String get password => 'Password';
+  String get password => 'كلمة المرور';
 
   @override
   String get protected => 'Protected';
 
   @override
-  String get newGroup => 'New Group';
+  String get newGroup => 'مجموعة جديدة';
 
   @override
   String get incorrectPassword => 'Incorrect Password';
@@ -952,10 +961,10 @@ class TranslationsAr extends Translations {
   String get enterPasswordToAccess => 'Enter password to access';
 
   @override
-  String get group => 'group';
+  String get group => 'مجموعة';
 
   @override
-  String get groupPassword => 'Group Password';
+  String get groupPassword => 'كلمة مرور المجموعة';
 
   @override
   String get areYouSureUnsafeContent =>
@@ -971,10 +980,10 @@ class TranslationsAr extends Translations {
   String get uploadFailed => 'فشل الرفع';
 
   @override
-  String get tapToRetry => 'انقر لإعادة المحاولة';
+  String get tapToRetry => 'اضغط لإعادة المحاولة';
 
   @override
-  String get dropFilesHere => 'أفلت الملفات هنا';
+  String get dropFilesHere => 'أفلِت الملفات هنا';
 
   @override
   String get attachmentCountLimit =>
@@ -1029,7 +1038,7 @@ class TranslationsAr extends Translations {
   String get sendMessagePrivately => 'إرسال رسالة بشكل خاص';
 
   @override
-  String get read => 'اقرأ';
+  String get read => 'مقروء';
 
   @override
   String get noRecipient => 'لا يوجد مستلم';
@@ -1056,7 +1065,7 @@ class TranslationsAr extends Translations {
   String get noRepliesFound => 'لم يتم العثور على أي ردود';
 
   @override
-  String get suggestAReply => 'اقترح ردًا';
+  String get suggestAReply => 'اقترح ردًّا';
 
   @override
   String get generatingIceBreakers => 'توليد كاسحات الجليد';
@@ -1077,7 +1086,7 @@ class TranslationsAr extends Translations {
   String get rejectedVideoCall => 'مكالمة فيديو مرفوضة';
 
   @override
-  String get recording => 'التسجيل';
+  String get recording => 'قيد التسجيل';
 
   @override
   String get participants => 'مشاركون';
@@ -1128,7 +1137,7 @@ class TranslationsAr extends Translations {
   String get askBot => 'اسأل البوت';
 
   @override
-  String get conversationSummary => 'ملخص المحادثة';
+  String get conversationSummary => 'ملخّص المحادثة';
 
   @override
   String get ask => 'كما';
@@ -1205,7 +1214,7 @@ class TranslationsAr extends Translations {
   String get noReactionsFound => 'لم يتم العثور على أي ردود فعل';
 
   @override
-  String get all => 'جميع';
+  String get all => 'الكل';
 
   @override
   String get tapToRemove => 'انقر للإزالة';
@@ -1214,7 +1223,7 @@ class TranslationsAr extends Translations {
   String get mentionsMaxLimitHit => 'يمكنك فقط ذكر 10 مستخدمين في الرسالة.';
 
   @override
-  String get copy => 'نسخة';
+  String get copy => 'نسخ';
 
   @override
   String get info => 'معلومات';
@@ -1223,29 +1232,29 @@ class TranslationsAr extends Translations {
   String get messagePrivately => 'رسالة خاصة';
 
   @override
-  String get newChat => 'دردشة جديدة';
+  String get newChat => 'محادثة جديدة';
 
   @override
-  String get typeYourMessage => 'اكتب رسالتك';
+  String get typeYourMessage => 'اكتب رسالتك...';
 
   @override
-  String get oops => 'عفوًا!';
+  String get oops => 'عذرًا!';
 
   @override
   String get looksLikeSomethingWrong => 'يبدو أن هناك خطأ ما.';
 
   @override
   String get startNewChatOrInvite =>
-      'ابدأ محادثة جديدة أو قم بدعوة الآخرين للانضمام إلى المحادثة';
+      'ابدأ محادثة جديدة أو ادعُ آخرين للانضمام إلى المحادثة.';
 
   @override
-  String get noConversationsYet => "لا توجد محادثات حتى الآن.";
+  String get noConversationsYet => 'لا محادثات بعد';
 
   @override
   String get textTranslated => 'نص مترجم';
 
   @override
-  String get lastSeen => 'شوهد آخر مرة';
+  String get lastSeen => 'آخر ظهور';
 
   @override
   String get minuteAgo => 'منذ دقيقة';
@@ -1257,7 +1266,7 @@ class TranslationsAr extends Translations {
   String get at => 'في';
 
   @override
-  String get retry => 'أعد المحاولة';
+  String get retry => 'إعادة المحاولة';
 
   @override
   String get popScreenDisabled =>
@@ -1271,17 +1280,17 @@ class TranslationsAr extends Translations {
       'لم نتمكن من العثور على أي مستخدم يطابق بحثك. حاول تعديل البحث.';
 
   @override
-  String get save => 'وفر';
+  String get save => 'حفظ';
 
   @override
   String get changeScopeSubtitle =>
-      'يمكنك تغيير الأدوار لإدارة أذونات المجموعة ومسؤولياتها.';
+      'يمكنك تغيير الأدوار لإدارة صلاحيات المجموعة ومسؤولياتها.';
 
   @override
   String get remove => 'إزالة';
 
   @override
-  String get admin => 'مشرف';
+  String get admin => 'مسؤول';
 
   @override
   String get unsupportedMessageType => 'نوع الرسالة هذا غير مدعوم';
@@ -1291,7 +1300,7 @@ class TranslationsAr extends Translations {
 
   @override
   String get pollEmptyString =>
-      'يرجى ملء جميع الحقول المطلوبة قبل إنشاء استطلاع.';
+      'يُرجى تعبئة جميع الحقول المطلوبة قبل إنشاء الاستطلاع.';
 
   @override
   String get askQuestion => 'اطرح سؤالاً';
@@ -1301,7 +1310,7 @@ class TranslationsAr extends Translations {
 
   @override
   String get confirmDeleteConversation =>
-      'هل أنت متأكد أنك تريد حذف هذه المحادثة؟ لا يمكن التراجع عن هذا الإجراء.';
+      'هل تريد بالتأكيد حذف هذه المحادثة؟ لا يمكن التراجع عن هذا الإجراء.';
 
   @override
   String get errorUnableToDeleteConversation => 'خطأ، لا يمكن حذف المحادثة';
@@ -1311,7 +1320,7 @@ class TranslationsAr extends Translations {
       'أضف جهات اتصال لبدء المحادثات ورؤيتها مدرجة هنا.';
 
   @override
-  String get edited => 'تم تحريره';
+  String get edited => 'مُعدَّلة';
 
   @override
   String get deleteMessageWarning =>
@@ -1330,7 +1339,7 @@ class TranslationsAr extends Translations {
   String get attachDocument => 'إرفاق مستند';
 
   @override
-  String get camera => 'كاميرا';
+  String get camera => 'الكاميرا';
 
   @override
   String get hourAgo => 'قبل ساعة';
@@ -1349,7 +1358,7 @@ class TranslationsAr extends Translations {
       'قم بإجراء مكالمات أو استلامها لرؤية سجل المكالمات هنا';
 
   @override
-  String get blockContact => 'حظر هذا المتصل؟';
+  String get blockContact => 'حظر جهة الاتصال هذه؟';
 
   @override
   String get confirmBlockContact =>
@@ -1400,7 +1409,7 @@ class TranslationsAr extends Translations {
 
   @override
   String get confirmDeleteAndExit =>
-      'هل أنت متأكد أنك تريد حذف هذه المحادثة والخروج من المجموعة؟ لا يمكن التراجع عن هذا الإجراء.';
+      'هل تريد بالتأكيد حذف هذه المحادثة ومغادرة المجموعة؟ لا يمكن التراجع عن هذا الإجراء.';
 
   @override
   String get errorDeleteUser => 'خطأ، لا يمكن حذف المستخدم';
@@ -1423,7 +1432,7 @@ class TranslationsAr extends Translations {
   @override
   String get enterTheGroupPassword => 'أدخل كلمة مرور المجموعة';
   @override
-  String get type => 'اكتب';
+  String get type => 'النوع';
   @override
   String get createGroupEmptyString =>
       'يرجى ملء جميع الحقول المطلوبة قبل إنشاء مجموعة.';
@@ -1495,29 +1504,29 @@ class TranslationsAr extends Translations {
   String get markAsUnread => "وضع علامة كغير مقروء";
 
   @override
-  String get report => "Report";
+  String get report => 'إبلاغ';
 
   @override
-  String get reportMessage => "Report a message";
+  String get reportMessage => 'الإبلاغ عن رسالة';
 
   @override
   String get reportChatInfo =>
-      "Report this chat if it goes against our Community Standards. We won't tell the account you reported them.";
+      'أبلِغ عن هذه المحادثة إذا كانت تخالف معايير مجتمعنا. لن نُخبر صاحب الحساب بأنك أبلغت عنه.';
 
   @override
-  String get reason => "Reason";
+  String get reason => 'السبب';
 
   @override
   String get optional => "optional";
 
   @override
-  String get additionalContext => "Provide additional context for your report";
+  String get additionalContext => 'قدّم سياقًا إضافيًا لبلاغك';
 
   @override
   String get messageReported => "Message reported.";
 
   @override
-  String get spam => "Spam";
+  String get spam => 'رسائل مزعجة';
 
   @override
   String get sexual => "Sexual";
@@ -1553,7 +1562,7 @@ class TranslationsAr extends Translations {
   String get stopRecording => 'إيقاف التسجيل';
 
   @override
-  String get pauseRecording => 'إيقاف التسجيل مؤقتًا';
+  String get pauseRecording => 'إيقاف التسجيل مؤقّتًا';
 
   @override
   String get deleteRecording => 'حذف التسجيل';
@@ -1568,7 +1577,7 @@ class TranslationsAr extends Translations {
   String get play => 'تشغيل';
 
   @override
-  String get pause => 'إيقاف مؤقت';
+  String get pause => 'إيقاف مؤقّت';
 
   @override
   String get next => 'التالي';
@@ -1606,6 +1615,22 @@ class TranslationsAr extends Translations {
 
   @override
   String messageFrom(String sender) => 'رسالة من $sender';
+
+  @override
+  String get pinConversationOption => 'تثبيت المحادثة';
+
+  @override
+  String get youLabel => 'أنت';
+
+  @override
+  String get noPreviewAvailable => 'لا تتوفّر معاينة';
+
+  @override
+  String get backButton => 'رجوع';
+
+  @override
+  String get fileTypeNotSupportedForPreview =>
+      'نوع الملف هذا غير مدعوم للمعاينة.';
 
   // --- Offline support (W1 §2.10) ---
 

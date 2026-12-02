@@ -582,12 +582,12 @@ final _matrix = <_Row>[
   // ── spacing ───────────────────────────────────────────────────────────────
   _Row(
     'spacing',
-    'padding2 insets the whole trailing column from the left',
+    'padding2 insets the whole trailing column from the start side',
     set: () => _Props(spacing: _spacing.copyWith(padding2: 10.5)),
     probe: (t) =>
         t.widget<Padding>(_inView(find.byType(Padding)).first).padding,
-    before: const EdgeInsets.only(left: 8),
-    expected: const EdgeInsets.only(left: 10.5),
+    before: const EdgeInsetsDirectional.only(start: 8),
+    expected: const EdgeInsetsDirectional.only(start: 10.5),
   ),
   _Row(
     'spacing',
@@ -604,8 +604,8 @@ final _matrix = <_Row>[
               .first,
         )
         .padding,
-    before: const EdgeInsets.only(right: 4),
-    expected: const EdgeInsets.only(right: 9.5),
+    before: const EdgeInsetsDirectional.only(end: 4),
+    expected: const EdgeInsetsDirectional.only(end: 9.5),
   ),
 
   // ── typography, one row per read site ─────────────────────────────────────

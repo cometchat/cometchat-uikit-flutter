@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../../../../../cometchat_uikit_shared.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 ///[SwipeTile] is stacked widget which can take a child widget as input
-///upon pressing that child widget down and sliding it to the left menu items are revealed
+///upon pressing that child widget down and sliding it towards the start side
+///(left in LTR, right in RTL) menu items are revealed at the end side
+///(FL4.1, ENG-41277)
 class SwipeTile extends StatefulWidget {
   ///creates widget for right swipe options on list tile
   const SwipeTile({
@@ -50,6 +53,10 @@ class _SwipeTileState extends State<SwipeTile>
   @override
   Widget build(BuildContext context) {
     int length = widget.menuItems.length;
+    final direction = Directionality.of(context);
+    // Drags are measured on the screen; the row opens towards the start side,
+    // which is leftwards in LTR and rightwards in RTL.
+    final startSign = direction == TextDirection.rtl ? -1.0 : 1.0;
 
     final animation = Tween(
       begin: const Offset(0.0, 0.0),
@@ -64,14 +71,15 @@ class _SwipeTileState extends State<SwipeTile>
           : null,
       onHorizontalDragUpdate: (inputData) {
         setState(() {
-          _controller.value -= (inputData.primaryDelta! / context.size!.width);
+          _controller.value -=
+              (inputData.primaryDelta! * startSign / context.size!.width);
         });
       },
       onHorizontalDragEnd: (inputData) {
-        if (inputData.primaryVelocity! > 500) {
+        final velocity = inputData.primaryVelocity! * startSign;
+        if (velocity > 500) {
           _controller.animateTo(0.0);
-        } else if (_controller.value >= 0.5 ||
-            inputData.primaryVelocity! < -500) {
+        } else if (_controller.value >= 0.5 || velocity < -500) {
           _controller.animateTo(1.0);
         } else {
           _controller.animateTo(0.0);
@@ -79,7 +87,12 @@ class _SwipeTileState extends State<SwipeTile>
       },
       child: Stack(
         children: <Widget>[
-          SlideTransition(position: animation, child: widget.child),
+          // textDirection flips the slide in RTL.
+          SlideTransition(
+            position: animation,
+            textDirection: direction,
+            child: widget.child,
+          ),
           Positioned.fill(
             child: LayoutBuilder(
               builder: (context, constraint) {
@@ -88,8 +101,8 @@ class _SwipeTileState extends State<SwipeTile>
                   builder: (context, child) {
                     return Stack(
                       children: <Widget>[
-                        Positioned(
-                          right: -1,
+                        PositionedDirectional(
+                          end: -1,
                           top: 0,
                           bottom: 0,
                           width: constraint.maxWidth * animation.value.dx * -1,
@@ -172,7 +185,12 @@ class SwipeTileOptions extends StatelessWidget {
           .map(
             (item) => PopupMenuItem<CometChatOption>(
               value: item,
-              child: Text(item.title ?? "", style: item.titleStyle),
+              child: CometChatLayoutDirectionScope(
+                layoutDirection: CometChatLayoutDirection.values.byName(
+                  CometChatLayoutDirectionScope.resolve(context).name,
+                ),
+                child: Text(item.title ?? "", style: item.titleStyle),
+              ),
             ),
           )
           .toList(),

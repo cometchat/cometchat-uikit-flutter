@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import "../../../../clean_architecture.dart";
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
+import 'package:cometchat_chat_uikit/src/keyboard_direction.dart';
 import "../../../../../offline/contract_ids.dart";
 
 ///[CometChatMessageInput] is a component that provides a skeleton layout for contents of [CometChatMessageComposer] like TextField, auxiliary options, primary button view and attachment options.
@@ -340,7 +342,11 @@ class _CometChatMessageInputState extends State<CometChatMessageInput> {
         // Primary/Send button (far right)
         if (widget.primaryButtonView != null && widget.hideBottomView != true)
           Padding(
-            padding: const EdgeInsets.only(left: 12, top: 12, bottom: 12),
+            padding: const EdgeInsetsDirectional.only(
+              start: 12,
+              top: 12,
+              bottom: 12,
+            ),
             child: widget.primaryButtonView!,
           ),
       ],
@@ -403,8 +409,8 @@ class _CometChatMessageInputState extends State<CometChatMessageInput> {
                               AuxiliaryButtonsAlignment.left &&
                           widget.auxiliaryButtonView != null)
                         Padding(
-                          padding: EdgeInsets.only(
-                            left: widget.secondaryButtonView != null
+                          padding: EdgeInsetsDirectional.only(
+                            start: widget.secondaryButtonView != null
                                 ? clusterIconGap
                                 : 0,
                           ),
@@ -426,7 +432,9 @@ class _CometChatMessageInputState extends State<CometChatMessageInput> {
                         widget.auxiliaryButtonView!,
                       if (widget.primaryButtonView != null)
                         Padding(
-                          padding: EdgeInsets.only(left: clusterIconGap),
+                          padding: EdgeInsetsDirectional.only(
+                            start: clusterIconGap,
+                          ),
                           child: widget.primaryButtonView!,
                         ),
                     ],
@@ -511,62 +519,88 @@ class _CometChatMessageInputState extends State<CometChatMessageInput> {
     // vertical sizing.
     final isDoubleLine = widget.layout == CometChatComposerLayout.doubleLine;
 
-    // Regular text input
-    return TextFormField(
-      key: ValueKey(_textEditingController.hashCode),
-      textCapitalization: TextCapitalization.sentences,
-      textAlignVertical: TextAlignVertical.center,
-      keyboardAppearance: CometChatThemeHelper.getBrightness(context),
-      cursorColor: colorPalette.primary ?? Colors.blue,
-      scrollPhysics: const ClampingScrollPhysics(),
-      contentInsertionConfiguration: widget.onContentInserted != null
-          ? ContentInsertionConfiguration(
-              allowedMimeTypes: const [
-                'image/gif',
-                'image/png',
-                'image/jpeg',
-                'image/webp',
-              ],
-              onContentInserted: widget.onContentInserted!,
-            )
-          : null,
-      style:
-          TextStyle(
-                color: colorPalette.textPrimary,
-                fontSize: typography.body?.regular?.fontSize,
-                fontWeight: typography.body?.regular?.fontWeight,
-                fontFamily: typography.body?.regular?.fontFamily,
-              )
-              .merge(messageInputStyle.textStyle)
-              .copyWith(color: messageInputStyle.textColor),
-      onChanged: widget.onChange,
-      onTap: widget.onTap,
-      controller: _textEditingController,
-      contextMenuBuilder: _buildPasteContextMenu,
-      minLines: 1,
-      maxLines: widget.maxLine ?? 4,
-      decoration: InputDecoration(
-        filled: messageInputStyle.filledColor != null,
-        fillColor: messageInputStyle.filledColor,
-        isDense: !isDoubleLine,
-        contentPadding: isDoubleLine
-            ? null
-            : EdgeInsets.symmetric(vertical: spacing.padding1 ?? 4),
-        hintText:
-            widget.placeholderText ?? Translations.of(context).typeYourMessage,
-        hintStyle:
-            TextStyle(
-                  color: colorPalette.textTertiary,
-                  fontSize: typography.body?.regular?.fontSize,
-                  fontWeight: typography.body?.regular?.fontWeight,
-                  fontFamily: typography.body?.regular?.fontFamily,
-                )
-                .merge(messageInputStyle.placeholderTextStyle)
-                .copyWith(color: messageInputStyle.placeholderColor),
-        focusedBorder: InputBorder.none,
-        enabledBorder: InputBorder.none,
-      ),
-      focusNode: widget.focusNode,
+    // Regular text input. Its direction and alignment follow the keyboard
+    // language on iOS, and elsewhere the first letter of the line the cursor
+    // is on, as Android's text field does; an empty line follows the screen
+    // (Phase 4, 16 Nov). The cursor and the placeholder sit at that
+    // direction's start.
+    return ValueListenableBuilder<TextDirection?>(
+      valueListenable: KeyboardDirection.listenable,
+      builder: (context, keyboard, _) =>
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _textEditingController!,
+            builder: (context, value, _) {
+              final direction =
+                  keyboard ??
+                  cursorLineDirection(value) ??
+                  Directionality.of(context);
+              return TextFormField(
+                textDirection: direction,
+                textAlign: startAlignFor(direction),
+                key: ValueKey(_textEditingController.hashCode),
+                textCapitalization: TextCapitalization.sentences,
+                textAlignVertical: TextAlignVertical.center,
+                keyboardAppearance: CometChatThemeHelper.getBrightness(context),
+                cursorColor: colorPalette.primary ?? Colors.blue,
+                scrollPhysics: const ClampingScrollPhysics(),
+                contentInsertionConfiguration: widget.onContentInserted != null
+                    ? ContentInsertionConfiguration(
+                        allowedMimeTypes: const [
+                          'image/gif',
+                          'image/png',
+                          'image/jpeg',
+                          'image/webp',
+                        ],
+                        onContentInserted: widget.onContentInserted!,
+                      )
+                    : null,
+                style:
+                    TextStyle(
+                          color: colorPalette.textPrimary,
+                          fontSize: typography.body?.regular?.fontSize,
+                          fontWeight: typography.body?.regular?.fontWeight,
+                          fontFamily: typography.body?.regular?.fontFamily,
+                        )
+                        .merge(messageInputStyle.textStyle)
+                        .copyWith(color: messageInputStyle.textColor),
+                onChanged: widget.onChange,
+                onTap: widget.onTap,
+                controller: _textEditingController,
+                contextMenuBuilder: _buildPasteContextMenu,
+                minLines: 1,
+                maxLines: widget.maxLine ?? 4,
+                decoration: InputDecoration(
+                  filled: messageInputStyle.filledColor != null,
+                  fillColor: messageInputStyle.filledColor,
+                  isDense: !isDoubleLine,
+                  contentPadding: isDoubleLine
+                      ? null
+                      : EdgeInsets.symmetric(vertical: spacing.padding1 ?? 4),
+                  hintText:
+                      widget.placeholderText ??
+                      Translations.of(context).typeYourMessage,
+                  // The placeholder reads in its own language's direction, so
+                  // "Type your message..." keeps its dots at the end (FL3.1).
+                  hintTextDirection: contentDirection(
+                    widget.placeholderText ??
+                        Translations.of(context).typeYourMessage,
+                  ),
+                  hintStyle:
+                      TextStyle(
+                            color: colorPalette.textTertiary,
+                            fontSize: typography.body?.regular?.fontSize,
+                            fontWeight: typography.body?.regular?.fontWeight,
+                            fontFamily: typography.body?.regular?.fontFamily,
+                          )
+                          .merge(messageInputStyle.placeholderTextStyle)
+                          .copyWith(color: messageInputStyle.placeholderColor),
+                  focusedBorder: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                ),
+                focusNode: widget.focusNode,
+              );
+            },
+          ),
     );
   }
 
@@ -597,6 +631,8 @@ class _CometChatMessageInputState extends State<CometChatMessageInput> {
       child: SingleChildScrollView(
         padding: EdgeInsets.all(spacing.padding3 ?? 12),
         child: TextFormField(
+          // Code reads left to right in every language (FL3.1).
+          textDirection: TextDirection.ltr,
           key: ValueKey('codeblock_${_textEditingController.hashCode}'),
           textCapitalization: TextCapitalization.none,
           keyboardAppearance: CometChatThemeHelper.getBrightness(context),

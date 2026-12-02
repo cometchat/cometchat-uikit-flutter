@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
 
 ///[MessageTranslationBubble] shows a text message's content with its
 ///translation underneath: the original [child], a separator, the
@@ -98,6 +99,8 @@ class MessageTranslationBubble extends StatelessWidget {
               ),
               child: Text(
                 translatedText,
+                // In its own language's direction (FL3.1).
+                textDirection: contentDirection(translatedText),
                 style: TextStyle(
                   color: alignment == BubbleAlignment.right
                       ? colorPalette.white

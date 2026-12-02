@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import '../../../helpers/layout_direction_probe.dart';
 
 class MockNotificationFeedBloc
     extends MockBloc<NotificationFeedEvent, NotificationFeedState>
@@ -77,6 +78,95 @@ void main() {
       );
       await _settle(tester);
       expect(find.text('MY_FEED_TITLE'), findsOneWidget);
+    });
+
+    // Without a title the header reads in the app's language, like the
+    // Chats, Users and Groups titles, instead of a fixed English word.
+    for (final (locale, expected) in [
+      (const Locale('en'), 'Notifications'),
+      (const Locale('ar'), 'الإعلامات'),
+    ]) {
+      testWidgets('no title: the header shows the kit\'s "$expected" in '
+          '$locale', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: Translations.localizationsDelegates,
+            supportedLocales: [locale],
+            locale: locale,
+            home: CometChatNotificationFeed(notificationFeedBloc: _mock()),
+          ),
+        );
+        await _settle(tester);
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.text(expected),
+          ),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('the default title is heading 1 bold, the same size and '
+        'weight as the Chats, Calls, Users and Groups titles', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CometChatNotificationFeed(notificationFeedBloc: _mock()),
+        ),
+      );
+      await _settle(tester);
+      final heading = CometChatThemeHelper.getTypography(
+        tester.element(find.byType(AppBar)),
+      ).heading1!.bold!;
+      final title = tester.widget<Text>(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text('Notifications'),
+        ),
+      );
+      expect(title.style?.fontSize, heading.fontSize);
+      expect(title.style?.fontWeight, heading.fontWeight);
+      expect(title.style?.fontSize, 24);
+    });
+
+    testWidgets('a given title is shown as given, also in Arabic', (
+      tester,
+    ) async {
+      const feed = CometChatNotificationFeed(title: 'MY_FEED_TITLE');
+      expect(feed.title, 'MY_FEED_TITLE');
+      expect(const CometChatNotificationFeed().title, 'Notifications');
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: Translations.localizationsDelegates,
+          supportedLocales: const [Locale('ar')],
+          locale: const Locale('ar'),
+          home: CometChatNotificationFeed(
+            notificationFeedBloc: _mock(),
+            title: 'MY_FEED_TITLE',
+          ),
+        ),
+      );
+      await _settle(tester);
+      expect(find.text('MY_FEED_TITLE'), findsOneWidget);
+      expect(find.text('الإعلامات'), findsNothing);
+    });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CometChatNotificationFeed(
+            notificationFeedBloc: _mock(),
+            layoutDirection: CometChatLayoutDirection.rtl,
+          ),
+        ),
+      );
+      await _settle(tester);
+      expect(
+        directionInside(tester, find.byType(CometChatNotificationFeed)),
+        TextDirection.rtl,
+      );
     });
 
     testWidgets('showHeader false removes the app bar', (tester) async {

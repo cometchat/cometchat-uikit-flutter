@@ -3,6 +3,7 @@ import '../../../../../../shared_ui/cometchat_uikit_shared.dart';
 import '../../../../../../shared_ui/src/rich_text_formatting/domain/entities/format_type.dart';
 import '../../../../../../shared_ui/src/rich_text_formatting/domain/entities/format_compatibility.dart';
 import 'cometchat_rich_text_toolbar_style.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
 
 /// [CometChatRichTextToolbar] is a widget that displays a horizontal row of
 /// formatting buttons for rich text editing.
@@ -217,7 +218,7 @@ class CometChatRichTextToolbar extends StatelessWidget {
     final enabled = controller != null && action.onToolbarTap != null;
 
     return Padding(
-      padding: EdgeInsets.only(right: toolbarStyle.buttonSpacing ?? 8),
+      padding: EdgeInsetsDirectional.only(end: toolbarStyle.buttonSpacing ?? 8),
       child: Semantics(
         button: true,
         enabled: enabled,
@@ -334,8 +335,8 @@ class CometChatRichTextToolbar extends StatelessWidget {
     }
 
     return Padding(
-      padding: EdgeInsets.only(
-        right: isLast ? 0 : (toolbarStyle.buttonSpacing ?? 16),
+      padding: EdgeInsetsDirectional.only(
+        end: isLast ? 0 : (toolbarStyle.buttonSpacing ?? 16),
       ),
       child: Semantics(
         label: formatType.label,
@@ -360,7 +361,7 @@ class CometChatRichTextToolbar extends StatelessWidget {
                   borderRadius: BorderRadius.circular(spacing.radius1 ?? 4),
                 ),
                 child: Icon(
-                  formatType.icon,
+                  formatIconFor(formatType, Directionality.of(context)),
                   size: toolbarStyle.iconSize ?? 24,
                   color: iconColor,
                   semanticLabel: formatType.label,

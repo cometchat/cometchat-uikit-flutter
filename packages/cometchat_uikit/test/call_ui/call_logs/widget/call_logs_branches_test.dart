@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/golden_message_harness.dart';
+import '../../../helpers/layout_direction_probe.dart';
 
 // ─── Mocks & fakes ───────────────────────────────────────────────────────────
 
@@ -926,6 +927,24 @@ void main() {
       await tester.pump();
 
       expect(find.text('Calls'), findsNothing);
+    });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          CometChatCallLogs(
+            callLogsBloc: _loaded(),
+            layoutDirection: CometChatLayoutDirection.rtl,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        directionInside(tester, find.byType(CometChatCallLogs)),
+        TextDirection.rtl,
+      );
     });
   });
 }

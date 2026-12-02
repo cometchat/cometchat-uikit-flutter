@@ -4,6 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../cometchat_calls_uikit.dart';
 import '../../../cometchat_chat_uikit.dart';
 import '../../../src/active_call_tracker.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 /// [CometChatOngoingCall] is a widget that displays the ongoing call screen.
 ///
@@ -61,6 +65,7 @@ class CometChatOngoingCall extends StatefulWidget {
 
   const CometChatOngoingCall({
     super.key,
+    this.layoutDirection,
     required this.sessionSettingsBuilder,
     required this.sessionId,
     this.callWorkFlow,
@@ -68,11 +73,22 @@ class CometChatOngoingCall extends StatefulWidget {
     this.bloc,
   });
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   @override
   State<CometChatOngoingCall> createState() => _CometChatOngoingCallState();
 }
 
-class _CometChatOngoingCallState extends State<CometChatOngoingCall> {
+class _CometChatOngoingCallState extends State<CometChatOngoingCall>
+    with LayoutDirectionOwner<CometChatOngoingCall> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   late OngoingCallBloc _bloc;
   bool _isExternalBloc = false;
 
@@ -134,6 +150,15 @@ class _CometChatOngoingCallState extends State<CometChatOngoingCall> {
 
   @override
   Widget build(BuildContext context) {
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
+
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     return BlocProvider<OngoingCallBloc>.value(
       value: _bloc,
       child: PopScope<Object?>(
@@ -171,6 +196,8 @@ class _CometChatOngoingCallState extends State<CometChatOngoingCall> {
                     child: Center(
                       child: Text(
                         Translations.of(context).connecting,
+                        textDirection: kitTextDirection(context),
+                        textAlign: screenStartAlign(context),
                         style: const TextStyle(color: Colors.white),
                       ),
                     ),

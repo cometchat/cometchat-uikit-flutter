@@ -341,7 +341,7 @@ void main() {
       expect(tester.widget<Text>(find.text('mid')).textAlign, TextAlign.center);
     });
 
-    testWidgets('a right-aligned field aligns to centreRight', (tester) async {
+    testWidgets('a right-aligned field aligns to the end side', (tester) async {
       await tester.pumpWidget(
         _host(
           (c) => _table(c, [
@@ -355,11 +355,11 @@ void main() {
           .widgetList<Align>(
             find.ancestor(of: find.text('end'), matching: find.byType(Align)),
           )
-          .firstWhere((a) => a.alignment == Alignment.centerRight);
-      expect(align.alignment, Alignment.centerRight);
+          .firstWhere((a) => a.alignment == AlignmentDirectional.centerEnd);
+      expect(align.alignment, AlignmentDirectional.centerEnd);
     });
 
-    testWidgets('a justified field falls through to the left default', (
+    testWidgets('a justified field falls through to the start default', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -376,7 +376,7 @@ void main() {
             .ancestor(of: find.text('just'), matching: find.byType(Align))
             .evaluate()
             .map((e) => (e.widget as Align).alignment),
-        contains(Alignment.centerLeft),
+        contains(AlignmentDirectional.centerStart),
       );
     });
   });

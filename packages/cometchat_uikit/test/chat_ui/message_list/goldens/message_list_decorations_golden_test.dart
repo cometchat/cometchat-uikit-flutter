@@ -70,7 +70,7 @@ void main() {
       );
       _row(
         'new_messages_indicator',
-        'new-messages indicator — error-coloured rules either side of a label',
+        'new-messages indicator — one error-coloured line, a short label at its end',
         () => const CometChatNewMessageIndicator(),
       );
       _row(

@@ -1306,6 +1306,18 @@ abstract class Translations {
   /// **'new messages'**
   String get newMessages;
 
+  /// The short label at the end of the "new messages" divider in the
+  /// message list ("New"; design: Chat Area › Action Bubble › Divider).
+  /// Screen readers still hear [newMessages].
+  String get newLabel => 'New';
+
+  /// The title of the notification feed's empty state ("Nothing here yet").
+  String get notificationFeedEmptyTitle => 'Nothing here yet';
+
+  /// The line under the notification feed's empty-state title.
+  String get notificationFeedEmptySubtitle =>
+      'New activity will appear here when available.';
+
   /// No description provided for @new_message.
   ///
   /// In en, this message translates to:

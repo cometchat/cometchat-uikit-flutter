@@ -5,6 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
 import '../../../cometchat_uikit_shared.dart';
 import '../no_intrinsic_card_wrapper.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
 
 /// Renders a completed AI assistant message with full markdown support.
 ///
@@ -91,19 +94,26 @@ class CometChatAIAssistantBubble extends StatelessWidget {
                 child: GestureDetector(
                   onTap: () {
                     Clipboard.setData(ClipboardData(text: contentText));
+                    final openerDirection = CometChatLayoutDirection.values
+                        .byName(
+                          CometChatLayoutDirectionScope.resolve(context).name,
+                        );
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         backgroundColor: colorPalette.background3,
-                        content: Text(
-                          'Copied to clipboard',
-                          style: TextStyle(color: colorPalette.textPrimary),
+                        content: CometChatLayoutDirectionScope(
+                          layoutDirection: openerDirection,
+                          child: Text(
+                            'Copied to clipboard',
+                            style: TextStyle(color: colorPalette.textPrimary),
+                          ),
                         ),
                         duration: const Duration(seconds: 2),
                       ),
                     );
                   },
                   child: Icon(
-                    Icons.content_copy_rounded,
+                    platformMirroredIcon(Icons.content_copy_rounded, context),
                     size: 18,
                     color: colorPalette.iconSecondary,
                   ),
@@ -217,6 +227,9 @@ class CometChatAIAssistantBubble extends StatelessWidget {
         ),
         child: GptMarkdown(
           contentText,
+          // gpt_markdown lays text out left to right unless told otherwise;
+          // the answer reads in its own language's direction (FL3.1).
+          textDirection: contentDirectionOr(context, contentText),
           style:
               TextStyle(
                     color: colorPalette.textPrimary,

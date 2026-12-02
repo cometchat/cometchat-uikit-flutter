@@ -12,23 +12,21 @@
 ///   flutter test test/chat_ui/message_list/goldens/ --update-goldens # rebake
 library;
 
-import 'dart:io' show Platform;
-
 import 'package:alchemist/alchemist.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
 import 'package:flutter/material.dart';
 
-/// GitHub Actions sets CI=true. Platform goldens use the system font and
-/// cannot match a container, so only the Ahem variant runs there.
-final bool _isCI =
-    Platform.environment['CI'] == 'true' ||
-    Platform.environment['ALCHEMIST_CI'] == 'true';
+import '../../../helpers/golden_config.dart';
 
 // ---------------------------------------------------------------------------
 // Harness
 // ---------------------------------------------------------------------------
 
-Widget _themed({required Brightness brightness, required Widget bubble}) {
+Widget _themed({
+  required Brightness brightness,
+  required Widget bubble,
+  TextDirection textDirection = TextDirection.ltr,
+}) {
   return MediaQuery(
     // The text bubble caps itself at 75% of MediaQuery width, so a zero-size
     // MediaQueryData collapses it to one character per line.
@@ -42,12 +40,15 @@ Widget _themed({required Brightness brightness, required Widget bubble}) {
           : ThemeData.light(),
       // The bubble is a Row/Column tree built outside MaterialApp.
       child: Directionality(
-        textDirection: TextDirection.ltr,
+        textDirection: textDirection,
         child: Material(
           color: brightness == Brightness.dark
               ? const Color(0xFF141414)
               : const Color(0xFFFFFFFF),
-          child: Align(alignment: Alignment.centerLeft, child: bubble),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: bubble,
+          ),
         ),
       ),
     ),
@@ -89,11 +90,10 @@ const _longText =
 
 void main() {
   AlchemistConfig.runWithConfig(
-    config: AlchemistConfig(
-      platformGoldensConfig: _isCI
-          ? const PlatformGoldensConfig(enabled: false)
-          : const PlatformGoldensConfig(),
-    ),
+    // Platform goldens are opt-in, as in every other golden (ENG-38688
+    // TEST5): this file used to run its macOS variant whenever CI was unset,
+    // so a plain local run failed on any Mac but the one that drew them.
+    config: goldenConfig(),
     run: () {
       _variantGolden(
         'message_list_sent_read',
@@ -146,34 +146,57 @@ void main() {
   );
 }
 
+/// Each golden is also rendered in Arabic, right to left, into
+/// `<fileName>_rtl.png` (FL5.1, ENG-41279).
+const _variants = [
+  ('', '', Locale('en'), TextDirection.ltr),
+  ('_rtl', ' (RTL, Arabic)', Locale('ar'), TextDirection.rtl),
+];
+
 void _variantGolden(
   String fileName,
   String description,
   Widget Function() bubble, {
   double height = 140,
 }) {
-  goldenTest(
-    description,
-    fileName: fileName,
-    builder: () => Localizations(
-      locale: const Locale('en'),
-      delegates: Translations.localizationsDelegates,
-      child: GoldenTestGroup(
-        scenarioConstraints: BoxConstraints.tightFor(
-          width: 320,
-          height: height,
+  for (final (suffix, label, locale, direction) in _variants) {
+    goldenTest(
+      '$description$label',
+      fileName: '$fileName$suffix',
+      builder: () => Localizations(
+        locale: locale,
+        delegates: Translations.localizationsDelegates,
+        // Arabic Localizations would also turn the frame around the scenarios
+        // right to left; keep it as in the LTR golden. Each scenario sets its
+        // own direction.
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: GoldenTestGroup(
+            scenarioConstraints: BoxConstraints.tightFor(
+              width: 320,
+              height: height,
+            ),
+            children: [
+              GoldenTestScenario(
+                name: 'light',
+                child: _themed(
+                  brightness: Brightness.light,
+                  bubble: bubble(),
+                  textDirection: direction,
+                ),
+              ),
+              GoldenTestScenario(
+                name: 'dark',
+                child: _themed(
+                  brightness: Brightness.dark,
+                  bubble: bubble(),
+                  textDirection: direction,
+                ),
+              ),
+            ],
+          ),
         ),
-        children: [
-          GoldenTestScenario(
-            name: 'light',
-            child: _themed(brightness: Brightness.light, bubble: bubble()),
-          ),
-          GoldenTestScenario(
-            name: 'dark',
-            child: _themed(brightness: Brightness.dark, bubble: bubble()),
-          ),
-        ],
       ),
-    ),
-  );
+    );
+  }
 }

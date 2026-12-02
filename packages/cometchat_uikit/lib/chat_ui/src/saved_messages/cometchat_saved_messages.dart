@@ -12,6 +12,9 @@ import '../../../shared_ui/src/offline/offline_list_states.dart';
 import '../../../src/chat_sdk_listeners.dart';
 import '../../../shared_ui/src/offline/saved_messages_offline.dart';
 import 'cometchat_saved_messages_style.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 ///[CometChatSavedMessages] renders the logged-in user's saved (bookmarked)
 ///messages across every conversation as a pushed full-screen list (Pin &
@@ -28,6 +31,7 @@ import 'cometchat_saved_messages_style.dart';
 class CometChatSavedMessages extends StatefulWidget {
   const CometChatSavedMessages({
     super.key,
+    this.layoutDirection,
     this.onItemTap,
     this.style,
     this.hideUnsaveOption,
@@ -61,11 +65,22 @@ class CometChatSavedMessages extends StatefulWidget {
   ///[showBackButton] is true.
   final bool useCloseButton;
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   @override
   State<CometChatSavedMessages> createState() => _CometChatSavedMessagesState();
 }
 
-class _CometChatSavedMessagesState extends State<CometChatSavedMessages> {
+class _CometChatSavedMessagesState extends State<CometChatSavedMessages>
+    with LayoutDirectionOwner<CometChatSavedMessages> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   static int _instanceCounter = 0;
   late final String _listenerId = 'saved_messages_panel_${++_instanceCounter}';
 
@@ -328,9 +343,14 @@ class _CometChatSavedMessagesState extends State<CometChatSavedMessages> {
             CometChatThemeHelper.getColorPalette(context).iconHighlight,
         size: 32,
       ),
-      title: Text(translations.unsaveConfirmTitle, textAlign: TextAlign.center),
+      title: Text(
+        translations.unsaveConfirmTitle,
+        textDirection: kitTextDirection(context),
+        textAlign: TextAlign.center,
+      ),
       messageText: Text(
         translations.unsaveConfirmMessage,
+        textDirection: kitTextDirection(context),
         textAlign: TextAlign.center,
       ),
       confirmButtonText: translations.unsaveButton,
@@ -414,6 +434,15 @@ class _CometChatSavedMessagesState extends State<CometChatSavedMessages> {
 
   @override
   Widget build(BuildContext context) {
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
+
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     final colorPalette = CometChatThemeHelper.getColorPalette(context);
     final typography = CometChatThemeHelper.getTypography(context);
     final style = const CometChatSavedMessagesStyle().merge(widget.style);
@@ -588,7 +617,9 @@ class _CometChatSavedMessagesState extends State<CometChatSavedMessages> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: EdgeInsets.only(right: spacing.padding3 ?? 12),
+                  padding: EdgeInsetsDirectional.only(
+                    end: spacing.padding3 ?? 12,
+                  ),
                   child: CometChatAvatar(
                     name: conversation.name,
                     image: conversation.avatar,
@@ -646,7 +677,9 @@ class _CometChatSavedMessagesState extends State<CometChatSavedMessages> {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.only(left: spacing.padding2 ?? 8),
+                  padding: EdgeInsetsDirectional.only(
+                    start: spacing.padding2 ?? 8,
+                  ),
                   child: savedAt == null
                       ? const SizedBox.shrink()
                       : Row(

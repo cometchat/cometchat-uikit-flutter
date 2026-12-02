@@ -13,12 +13,20 @@ import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// One themed scenario: [child] on the Kit's `background1` for [brightness].
+/// The Arabic, right-to-left variant every [lightDarkGolden] also renders
+/// (FL5.1, ENG-41279), into `<fileName>_rtl.png` next to the LTR one.
+const Locale goldenRtlLocale = Locale('ar');
+
+/// One themed scenario: [child] on the Kit's `background1` for [brightness],
+/// in [locale] and [textDirection] (English, left to right by default). A
+/// physical [alignment] is mirrored in RTL (see [_forDirection]).
 Widget goldenThemed({
   required Brightness brightness,
   required Size size,
   required Widget child,
   AlignmentGeometry alignment = Alignment.topCenter,
+  Locale locale = const Locale('en'),
+  TextDirection textDirection = TextDirection.ltr,
 }) {
   return MediaQuery(
     data: MediaQueryData(size: size, platformBrightness: brightness),
@@ -28,13 +36,21 @@ Widget goldenThemed({
           ? ThemeData.dark()
           : ThemeData.light(),
       localizationsDelegates: Translations.localizationsDelegates,
-      supportedLocales: const [Locale('en')],
+      locale: locale,
+      supportedLocales: [locale],
+      // The direction is set on its own, not left to the locale, so a
+      // scenario can also be English in RTL (the kit's global setting).
+      builder: (context, page) =>
+          Directionality(textDirection: textDirection, child: page!),
       home: Builder(
         builder: (context) => Scaffold(
           backgroundColor: CometChatThemeHelper.getColorPalette(
             context,
           ).background1,
-          body: Align(alignment: alignment, child: child),
+          body: Align(
+            alignment: _forDirection(alignment, textDirection),
+            child: child,
+          ),
         ),
       ),
     ),
@@ -83,6 +99,11 @@ PumpAction loadImagesThenPump({bool settle = true, int frames = 3}) {
 /// [builder] is called once per theme so the two scenarios never share a
 /// widget instance, a bloc or a controller. Pass `settle: false` for widgets
 /// that never stop animating.
+///
+/// Unless [rtl] is false, a second golden, `<fileName>_rtl`, renders the same
+/// scenarios in Arabic and right to left (FL5.1, ENG-41279). The CI variant
+/// draws text as blocks, so it checks the layout; text direction, digits and
+/// dates are checked by widget tests.
 void lightDarkGolden(
   String description, {
   required String fileName,
@@ -93,6 +114,40 @@ void lightDarkGolden(
   bool settle = true,
   Future<void> Function(WidgetTester tester)? interact,
   Duration? drain,
+  bool rtl = true,
+}) {
+  for (final (suffix, label, locale, direction) in [
+    ('', '', const Locale('en'), TextDirection.ltr),
+    if (rtl) ('_rtl', ' (RTL, Arabic)', goldenRtlLocale, TextDirection.rtl),
+  ]) {
+    _lightDarkGolden(
+      '$description$label',
+      fileName: '$fileName$suffix',
+      size: size,
+      builder: builder,
+      screen: screen,
+      alignment: alignment,
+      settle: settle,
+      interact: interact,
+      drain: drain,
+      locale: locale,
+      textDirection: direction,
+    );
+  }
+}
+
+void _lightDarkGolden(
+  String description, {
+  required String fileName,
+  required Size size,
+  required Widget Function() builder,
+  required Size screen,
+  required AlignmentGeometry alignment,
+  required bool settle,
+  required Future<void> Function(WidgetTester tester)? interact,
+  required Duration? drain,
+  required Locale locale,
+  required TextDirection textDirection,
 }) {
   goldenTest(
     description,
@@ -121,6 +176,8 @@ void lightDarkGolden(
               brightness: brightness,
               size: screen,
               alignment: alignment,
+              locale: locale,
+              textDirection: textDirection,
               child: builder(),
             ),
           ),
@@ -128,3 +185,14 @@ void lightDarkGolden(
     ),
   );
 }
+
+/// [alignment] as the scenario should place it in [direction]: a physical
+/// [Alignment] (`topLeft`) is mirrored in RTL, so the RTL golden places the
+/// widget where the LTR one would after mirroring. Directional values already
+/// follow the direction.
+AlignmentGeometry _forDirection(
+  AlignmentGeometry alignment,
+  TextDirection direction,
+) => alignment is Alignment && direction == TextDirection.rtl
+    ? Alignment(-alignment.x, alignment.y)
+    : alignment;

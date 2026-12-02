@@ -15,6 +15,8 @@ import 'scheduler_utils.dart';
 import '../../../../l10n/translations.dart';
 import '../../../../src/cometchat_ui_kit/cometchat_ui_kit.dart';
 import '../../../../../src/missed_call_rule.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
 
 ///[ConversationUtils] is an Utility class that helps to
 ///the last message for any conversation and also
@@ -114,7 +116,8 @@ class ConversationUtils {
     if (message.sender?.uid == CometChatUIKit.loggedInUser?.uid) {
       return Translations.of(context).youInitiatedGroupCall;
     } else {
-      return "${message.sender?.name} ${Translations.of(context).initiatedGroupCall}";
+      // The name keeps its own direction inside the kit's sentence (FL3.1).
+      return "${isolatedAt(context, message.sender?.name ?? '')} ${Translations.of(context).initiatedGroupCall}";
     }
   }
 
@@ -487,13 +490,18 @@ class ConversationUtils {
         break;
       case MessageTypeConstants.video:
         subtitle = Icon(
-          Icons.videocam,
+          platformMirroredIcon(Icons.videocam, context),
           color: iconColor ?? colorPalette.iconSecondary,
           size: 16,
         );
         break;
       case MessageTypeConstants.file:
-        subtitle = _getFileIconWidget(message, iconColor, colorPalette);
+        subtitle = _getFileIconWidget(
+          context,
+          message,
+          iconColor,
+          colorPalette,
+        );
         break;
       case MessageTypeConstants.audio:
         subtitle = _getAudioIconWidget(message, iconColor, colorPalette);
@@ -508,6 +516,7 @@ class ConversationUtils {
   /// or MIME type. Falls back to the generic document icon when no
   /// attachment information is available.
   static Widget _getFileIconWidget(
+    BuildContext context,
     BaseMessage message,
     Color? iconColor,
     CometChatColorPalette colorPalette,
@@ -559,7 +568,7 @@ class ConversationUtils {
       } else if (mime.startsWith('image/')) {
         icon = Icons.photo;
       } else if (mime.startsWith('video/')) {
-        icon = Icons.videocam;
+        icon = platformMirroredIcon(Icons.videocam, context);
       } else if (mime.startsWith('audio/')) {
         icon = Icons.audiotrack;
       }
@@ -682,6 +691,7 @@ class ConversationUtils {
         subtitle = Image.asset(
           AssetConstants.stickerFilled,
           package: UIConstants.packageName,
+          matchTextDirection: assetMirrorsInRtl(AssetConstants.stickerFilled),
           color: iconColor ?? colorPalette.iconSecondary,
           height: 16,
           width: 16,
@@ -698,7 +708,7 @@ class ConversationUtils {
         break;
       case MessageTypeConstants.meeting:
         subtitle = Icon(
-          Icons.videocam,
+          platformMirroredIcon(Icons.videocam, context),
           color: iconColor ?? colorPalette.iconSecondary,
           size: 16,
         );
@@ -750,6 +760,7 @@ class ConversationUtils {
           subtitle = Image.asset(
             AssetConstants.voiceIncoming,
             package: UIConstants.packageName,
+            matchTextDirection: assetMirrorsInRtl(AssetConstants.voiceIncoming),
             color: iconColor ?? colorPalette.iconSecondary,
             height: 16,
             width: 16,
@@ -758,6 +769,7 @@ class ConversationUtils {
           subtitle = Image.asset(
             AssetConstants.videoIncoming,
             package: UIConstants.packageName,
+            matchTextDirection: assetMirrorsInRtl(AssetConstants.videoIncoming),
             color: iconColor ?? colorPalette.iconSecondary,
             height: 16,
             width: 16,
@@ -768,6 +780,7 @@ class ConversationUtils {
           subtitle = Image.asset(
             AssetConstants.voiceOutgoing,
             package: UIConstants.packageName,
+            matchTextDirection: assetMirrorsInRtl(AssetConstants.voiceOutgoing),
             color: iconColor ?? colorPalette.iconSecondary,
             height: 16,
             width: 16,
@@ -776,6 +789,7 @@ class ConversationUtils {
           subtitle = Image.asset(
             AssetConstants.videoOutgoing,
             package: UIConstants.packageName,
+            matchTextDirection: assetMirrorsInRtl(AssetConstants.videoOutgoing),
             color: iconColor ?? colorPalette.iconSecondary,
             height: 16,
             width: 16,
@@ -805,6 +819,7 @@ class ConversationUtils {
       subtitle = Image.asset(
         asset,
         package: UIConstants.packageName,
+        matchTextDirection: assetMirrorsInRtl(asset),
         color: iconColor ?? colorPalette.iconSecondary,
         height: 16,
         width: 16,
@@ -818,6 +833,11 @@ class ConversationUtils {
             ? AssetConstants.callNoFill
             : AssetConstants.videocamNoFill,
         package: UIConstants.packageName,
+        matchTextDirection: assetMirrorsInRtl(
+          call.type == MessageTypeConstants.audio
+              ? AssetConstants.callNoFill
+              : AssetConstants.videocamNoFill,
+        ),
         color: iconColor ?? colorPalette.iconSecondary,
         height: 16,
         width: 16,

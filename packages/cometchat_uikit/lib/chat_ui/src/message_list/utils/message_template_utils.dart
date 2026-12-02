@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../../../shared_ui/cometchat_uikit_shared.dart';
 import '../../../../shared_ui/cometchat_uikit_shared.dart' as cc;
 import '../../../../call_ui/src/call_bubble/cometchat_call_bubble.dart';
@@ -24,6 +23,9 @@ import '../widgets/cometchat_card_bubble.dart';
 import '../../extensions/extension_moderator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../shared_ui/src/logging/cometchat_log.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 ///[MessageTemplateUtils] provides default templates to construct
 ///message bubbles and the default set of options for each bubble type.
@@ -130,7 +132,7 @@ class MessageTemplateUtils {
       id: MessageOptionConstants.replyInThreadMessage,
       title: Translations.of(context).replyInThread,
       icon: Icon(
-        Icons.subdirectory_arrow_right,
+        threadArrowIconAt(context),
         color: messageOptionSheetStyle?.iconColor ?? colorPalette.iconSecondary,
         size: 24,
       ),
@@ -373,7 +375,7 @@ class MessageTemplateUtils {
       id: MessageOptionConstants.copyMessage,
       title: Translations.of(context).copy,
       icon: Icon(
-        Icons.content_copy,
+        platformMirroredIcon(Icons.content_copy, context),
         color: messageOptionSheetStyle?.iconColor ?? colorPalette.iconSecondary,
         size: 24,
       ),
@@ -443,6 +445,7 @@ class MessageTemplateUtils {
       icon: Image.asset(
         AssetConstants.replyPrivately,
         package: UIConstants.packageName,
+        matchTextDirection: assetMirrorsInRtl(AssetConstants.replyPrivately),
         height: 24,
         width: 24,
         color: messageOptionSheetStyle?.iconColor ?? colorPalette.iconSecondary,
@@ -2190,7 +2193,7 @@ class MessageTemplateUtils {
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           Padding(
-            padding: EdgeInsets.only(right: spacing.padding1 ?? 0),
+            padding: EdgeInsetsDirectional.only(end: spacing.padding1 ?? 0),
             child: Icon(
               Icons.block,
               color: message.sender?.uid == CometChatUIKit.loggedInUser?.uid
@@ -2674,7 +2677,12 @@ class MessageTemplateUtils {
     String receiver = message.receiverUid;
     String? subtitle;
     if (message.sentAt != null) {
-      subtitle = DateFormat('d MMM, hh:mm a').format(message.sentAt!);
+      final locale = kitLocaleOf(context);
+      subtitle = isolateInLocaleDirection(
+        formatDateIn(locale, 'd MMM, hh:mm a', message.sentAt!),
+        locale,
+        screen: CometChatLayoutDirectionScope.resolve(context),
+      );
     }
 
     final callingConfig = CallingConfigurationResolver.resolved;
@@ -2813,6 +2821,14 @@ class MessageTemplateUtils {
                     true,
                   ),
                   package: UIConstants.packageName,
+                  matchTextDirection: assetMirrorsInRtl(
+                    CallUtils.getCallIconByStatus(
+                      context,
+                      message,
+                      loggedInUser,
+                      true,
+                    ),
+                  ),
                   color: CallUtils.getCallTextColor(
                     context,
                     message,
@@ -2871,6 +2887,14 @@ class MessageTemplateUtils {
                     false,
                   ),
                   package: UIConstants.packageName,
+                  matchTextDirection: assetMirrorsInRtl(
+                    CallUtils.getCallIconByStatus(
+                      context,
+                      message,
+                      loggedInUser,
+                      false,
+                    ),
+                  ),
                   // The icon wears the text's colour, as in the voice
                   // template: red only for a missed call.
                   color: CallUtils.getCallTextColor(

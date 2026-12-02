@@ -86,7 +86,11 @@ Widget _row(Widget child) => SizedBox(
   child: Material(color: const Color(0xFFFFFFFF), child: child),
 );
 
-Widget _themedRow({required Brightness brightness, required Widget item}) {
+Widget _themedRow({
+  required Brightness brightness,
+  required Widget item,
+  TextDirection textDirection = TextDirection.ltr,
+}) {
   return MediaQuery(
     data: MediaQueryData(platformBrightness: brightness),
     child: Theme(
@@ -94,10 +98,7 @@ Widget _themedRow({required Brightness brightness, required Widget item}) {
           ? ThemeData.dark()
           : ThemeData.light(),
       // Wrap in Directionality so list-item Row layouts work outside MaterialApp.
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: _row(item),
-      ),
+      child: Directionality(textDirection: textDirection, child: _row(item)),
     ),
   );
 }
@@ -223,6 +224,13 @@ void main() {
   ); // end AlchemistConfig.runWithConfig
 }
 
+/// Each golden is also rendered in Arabic, right to left, into
+/// `<fileName>_rtl.png` (FL5.1, ENG-41279).
+const _variants = [
+  ('', '', Locale('en'), TextDirection.ltr),
+  ('_rtl', ' (RTL, Arabic)', Locale('ar'), TextDirection.rtl),
+];
+
 void _variantGolden(
   String fileName, {
   required Conversation Function() convBuilder,
@@ -230,42 +238,52 @@ void _variantGolden(
   bool isSelected = false,
   SelectionMode selectionMode = SelectionMode.none,
 }) {
-  goldenTest(
-    description,
-    fileName: fileName,
-    builder: () => Localizations(
-      locale: const Locale('en'),
-      delegates: Translations.localizationsDelegates,
-      child: GoldenTestGroup(
-        scenarioConstraints: const BoxConstraints.tightFor(
-          width: 375,
-          height: 80,
+  for (final (suffix, label, locale, direction) in _variants) {
+    goldenTest(
+      '$description$label',
+      fileName: '$fileName$suffix',
+      builder: () => Localizations(
+        locale: locale,
+        delegates: Translations.localizationsDelegates,
+        // Arabic Localizations would also turn the frame around the scenarios
+        // right to left; keep it as in the LTR golden. Each scenario sets its
+        // own direction.
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: GoldenTestGroup(
+            scenarioConstraints: const BoxConstraints.tightFor(
+              width: 375,
+              height: 80,
+            ),
+            children: [
+              GoldenTestScenario(
+                name: 'light',
+                child: _themedRow(
+                  brightness: Brightness.light,
+                  textDirection: direction,
+                  item: _buildItem(
+                    convBuilder(),
+                    isSelected: isSelected,
+                    selectionMode: selectionMode,
+                  ),
+                ),
+              ),
+              GoldenTestScenario(
+                name: 'dark',
+                child: _themedRow(
+                  brightness: Brightness.dark,
+                  textDirection: direction,
+                  item: _buildItem(
+                    convBuilder(),
+                    isSelected: isSelected,
+                    selectionMode: selectionMode,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        children: [
-          GoldenTestScenario(
-            name: 'light',
-            child: _themedRow(
-              brightness: Brightness.light,
-              item: _buildItem(
-                convBuilder(),
-                isSelected: isSelected,
-                selectionMode: selectionMode,
-              ),
-            ),
-          ),
-          GoldenTestScenario(
-            name: 'dark',
-            child: _themedRow(
-              brightness: Brightness.dark,
-              item: _buildItem(
-                convBuilder(),
-                isSelected: isSelected,
-                selectionMode: selectionMode,
-              ),
-            ),
-          ),
-        ],
       ),
-    ),
-  );
+    );
+  }
 }

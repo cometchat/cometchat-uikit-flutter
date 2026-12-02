@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../cometchat_calls_uikit.dart';
 import '../../../../cometchat_chat_uikit.dart';
 import '../../../../src/call_logs_load_more_retry.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 /// A widget that displays the list of call logs.
 ///
@@ -270,6 +271,9 @@ class CallLogsList extends StatelessWidget {
     final Offset offset = renderBox.localToGlobal(Offset.zero);
     final Size size = renderBox.size;
 
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(context).name,
+    );
     showMenu(
       context: context,
       position: RelativeRect.fromLTRB(
@@ -281,22 +285,25 @@ class CallLogsList extends StatelessWidget {
       items: options.map((option) {
         return PopupMenuItem(
           onTap: option.onClick,
-          child: Row(
-            children: [
-              if (option.iconWidget != null) ...[
-                option.iconWidget!,
-                const SizedBox(width: 8),
-              ] else if (option.icon != null) ...[
-                Image.network(
-                  option.icon!,
-                  width: 24,
-                  height: 24,
-                  color: option.iconTint,
-                ),
-                const SizedBox(width: 8),
+          child: CometChatLayoutDirectionScope(
+            layoutDirection: openerDirection,
+            child: Row(
+              children: [
+                if (option.iconWidget != null) ...[
+                  option.iconWidget!,
+                  const SizedBox(width: 8),
+                ] else if (option.icon != null) ...[
+                  Image.network(
+                    option.icon!,
+                    width: 24,
+                    height: 24,
+                    color: option.iconTint,
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Text(option.title ?? '', style: option.titleStyle),
               ],
-              Text(option.title ?? '', style: option.titleStyle),
-            ],
+            ),
           ),
         );
       }).toList(),

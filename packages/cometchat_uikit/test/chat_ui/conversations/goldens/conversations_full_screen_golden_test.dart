@@ -136,7 +136,11 @@ List<Conversation> _buildConversationList() => [
 // Full-screen widget builder
 // ---------------------------------------------------------------------------
 
-Widget _fullScreenConversations({required Brightness brightness}) {
+Widget _fullScreenConversations({
+  required Brightness brightness,
+  Locale locale = const Locale('en'),
+  TextDirection textDirection = TextDirection.ltr,
+}) {
   final conversations = _buildConversationList();
 
   return MediaQuery(
@@ -147,7 +151,10 @@ Widget _fullScreenConversations({required Brightness brightness}) {
           ? ThemeData.dark()
           : ThemeData.light(),
       localizationsDelegates: Translations.localizationsDelegates,
-      supportedLocales: const [Locale('en')],
+      locale: locale,
+      supportedLocales: [locale],
+      builder: (context, page) =>
+          Directionality(textDirection: textDirection, child: page!),
       home: Scaffold(
         appBar: AppBar(
           title: const Text('Chats'),
@@ -177,39 +184,35 @@ void main() {
   AlchemistConfig.runWithConfig(
     config: goldenConfig(),
     run: () {
-      goldenTest(
-        'full screen conversations - light mode',
-        fileName: 'full_screen_conversations_light',
-        builder: () => GoldenTestGroup(
-          scenarioConstraints: const BoxConstraints.tightFor(
-            width: 412,
-            height: 915,
-          ),
-          children: [
-            GoldenTestScenario(
-              name: 'light',
-              child: _fullScreenConversations(brightness: Brightness.light),
+      // Each screen is also rendered in Arabic, right to left (FL5.1,
+      // ENG-41279).
+      for (final (suffix, label, locale, direction) in [
+        ('', '', const Locale('en'), TextDirection.ltr),
+        ('_rtl', ' (RTL, Arabic)', const Locale('ar'), TextDirection.rtl),
+      ]) {
+        for (final brightness in Brightness.values.reversed) {
+          goldenTest(
+            'full screen conversations - ${brightness.name} mode$label',
+            fileName: 'full_screen_conversations_${brightness.name}$suffix',
+            builder: () => GoldenTestGroup(
+              scenarioConstraints: const BoxConstraints.tightFor(
+                width: 412,
+                height: 915,
+              ),
+              children: [
+                GoldenTestScenario(
+                  name: brightness.name,
+                  child: _fullScreenConversations(
+                    brightness: brightness,
+                    locale: locale,
+                    textDirection: direction,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      );
-
-      goldenTest(
-        'full screen conversations - dark mode',
-        fileName: 'full_screen_conversations_dark',
-        builder: () => GoldenTestGroup(
-          scenarioConstraints: const BoxConstraints.tightFor(
-            width: 412,
-            height: 915,
-          ),
-          children: [
-            GoldenTestScenario(
-              name: 'dark',
-              child: _fullScreenConversations(brightness: Brightness.dark),
-            ),
-          ],
-        ),
-      );
+          );
+        }
+      }
     },
   );
 }

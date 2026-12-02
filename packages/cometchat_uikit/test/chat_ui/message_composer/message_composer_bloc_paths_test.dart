@@ -760,6 +760,53 @@ void main() {
       await bloc.close();
     });
 
+    // ENG-58482: a sticker becomes the conversation's last message and counts
+    // as unread on every app, whatever its custom-message setting, as the v5
+    // sticker extension sent it.
+    test('a sticker updates the conversation and counts as unread', () async {
+      when(() => repo.sendCustomMessage(any())).thenAnswer(
+        (invocation) async =>
+            Success(invocation.positionalArguments[0] as CustomMessage),
+      );
+
+      final bloc = await ready();
+      bloc.add(
+        const SendCustomMessage(
+          type: ExtensionType.sticker,
+          customData: {'sticker_url': 'https://cdn.example/s.png'},
+        ),
+      );
+      await settle();
+
+      final captured =
+          verify(() => repo.sendCustomMessage(captureAny())).captured.single
+              as CustomMessage;
+      expect(captured.updateConversation, isTrue);
+      expect(captured.metadata, {
+        UpdateSettingsConstant.incrementUnreadCount: true,
+      });
+      await bloc.close();
+    });
+
+    test('other custom messages leave the conversation to the app '
+        'setting', () async {
+      when(() => repo.sendCustomMessage(any())).thenAnswer(
+        (invocation) async =>
+            Success(invocation.positionalArguments[0] as CustomMessage),
+      );
+
+      final bloc = await ready();
+      bloc.add(const SendCustomMessage(type: 'poll', customData: {}));
+      await settle();
+
+      final captured =
+          verify(() => repo.sendCustomMessage(captureAny())).captured.single
+              as CustomMessage;
+      expect(captured.updateConversation, isNull);
+      expect(captured.metadata, isNull);
+      await bloc.close();
+    });
+
     test('a sent custom message with no muid inherits the local one', () async {
       when(() => repo.sendCustomMessage(any())).thenAnswer(
         (_) async => Success(

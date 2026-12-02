@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import "../../../../clean_architecture.dart";
 import 'list_base_bloc.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
 
 ///[CometChatListBase] is a top level container widget
 ///used internally by components like [CometChatUsers], [CometChatGroups], [CometChatConversations], [CometChatGroupMembers]
@@ -148,6 +149,7 @@ class _CometChatListBaseState extends State<CometChatListBase> {
               excludeFromSemantics: true,
               AssetConstants.back,
               package: UIConstants.packageName,
+              matchTextDirection: assetMirrorsInRtl(AssetConstants.back),
               color: widget.style.backIconTint,
               height: 24,
               width: 24,

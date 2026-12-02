@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 /// A widget that wraps a message bubble and enables swipe-to-reply gesture.
 ///
-/// Detects a rightward horizontal drag. Once the drag exceeds [swipeThreshold],
-/// [onSwipe] is fired and the bubble snaps back to its original position.
+/// Detects a horizontal drag towards the end side: rightwards in LTR,
+/// leftwards in RTL (FL4.1, ENG-41277). Once the drag exceeds
+/// [swipeThreshold], [onSwipe] is fired and the bubble snaps back to its
+/// original position.
 class CometChatMessageSwipe extends StatefulWidget {
   const CometChatMessageSwipe({
     super.key,
@@ -33,8 +35,13 @@ class _CometChatMessageSwipeState extends State<CometChatMessageSwipe>
   late AnimationController _snapController;
   late Animation<double> _snapAnimation;
 
+  /// How far the bubble has moved towards the end side, in logical pixels.
   double _dragOffset = 0.0;
   bool _triggered = false;
+
+  /// +1 when the end side is on the right (LTR), -1 when it is on the left.
+  double get _endSign =>
+      Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0;
 
   @override
   void initState() {
@@ -53,8 +60,8 @@ class _CometChatMessageSwipeState extends State<CometChatMessageSwipe>
 
   void _onHorizontalDragUpdate(DragUpdateDetails details) {
     if (!widget.enabled) return;
-    // Only allow rightward drag
-    final newOffset = (_dragOffset + details.delta.dx).clamp(
+    // Only allow a drag towards the end side.
+    final newOffset = (_dragOffset + details.delta.dx * _endSign).clamp(
       0.0,
       widget.maxDragDistance,
     );
@@ -91,13 +98,14 @@ class _CometChatMessageSwipeState extends State<CometChatMessageSwipe>
         clipBehavior: Clip.none,
         children: [
           // Reply icon that fades in as drag progresses
+          // It sits at the start edge, which the drag uncovers.
           Positioned.fill(
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Opacity(
                 opacity: (_dragOffset / widget.swipeThreshold).clamp(0.0, 1.0),
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 8.0),
+                  padding: const EdgeInsetsDirectional.only(start: 8.0),
                   child: Icon(
                     Icons.reply_rounded,
                     color: Theme.of(context).colorScheme.primary,
@@ -107,9 +115,10 @@ class _CometChatMessageSwipeState extends State<CometChatMessageSwipe>
               ),
             ),
           ),
-          // The message bubble, translated rightward
+          // The message bubble, moved towards the end side
+          // rtl-guard: ignore _endSign is -1 in RTL, so the dx already flips
           Transform.translate(
-            offset: Offset(_dragOffset, 0),
+            offset: Offset(_dragOffset * _endSign, 0),
             child: widget.child,
           ),
         ],

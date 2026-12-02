@@ -13,6 +13,7 @@ import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import '../../../helpers/layout_direction_probe.dart';
 
 class MockAIAssistantChatHistoryBloc
     extends MockBloc<AIAssistantChatHistoryEvent, AIAssistantChatHistoryState>
@@ -593,6 +594,29 @@ void main() {
       );
       await _settle(tester);
       expect(_texts(tester), contains('prior chat'));
+    });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CometChatAIAssistantChatHistory(
+              user: _them,
+              aiAssistantChatHistoryBloc: _bloc(
+                AIAssistantChatHistoryStatus.loaded,
+              ),
+              layoutDirection: CometChatLayoutDirection.rtl,
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+      expect(
+        directionInside(tester, find.byType(CometChatAIAssistantChatHistory)),
+        TextDirection.rtl,
+      );
     });
 
     testWidgets('group is accepted in place of user', (tester) async {

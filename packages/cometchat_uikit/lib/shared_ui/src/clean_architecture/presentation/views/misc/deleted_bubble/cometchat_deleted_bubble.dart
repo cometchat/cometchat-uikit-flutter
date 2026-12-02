@@ -84,7 +84,7 @@ class CometChatDeletedBubble extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           Padding(
-            padding: EdgeInsets.only(right: spacing.padding1 ?? 0),
+            padding: EdgeInsetsDirectional.only(end: spacing.padding1 ?? 0),
             child: Icon(
               Icons.block,
               color: deletedBubbleStyle.iconColor,

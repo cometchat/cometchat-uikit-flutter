@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../cometchat_chat_uikit.dart';
 import '../../../cometchat_chat_uikit.dart' as cc;
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 import '../../../shared_ui/src/offline/offline_list_errors.dart';
 import '../../../shared_ui/src/offline/offline_list_states.dart';
 import '../../../shared_ui/src/offline/offline_presence.dart';
 import 'bloc/group_members_offline.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 /// [CometChatGroupMembers] displays all members of a [Group] as a list.
 ///
@@ -16,6 +18,7 @@ import 'bloc/group_members_offline.dart';
 class CometChatGroupMembers extends StatefulWidget {
   const CometChatGroupMembers({
     super.key,
+    this.layoutDirection,
     this.groupMembersProtocol,
     this.subtitleView,
     this.hideSeparator,
@@ -158,11 +161,22 @@ class CometChatGroupMembers extends StatefulWidget {
   final bool? hideBanMemberOption;
   final bool? hideScopeChangeOption;
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   @override
   State<CometChatGroupMembers> createState() => _CometChatGroupMembersState();
 }
 
-class _CometChatGroupMembersState extends State<CometChatGroupMembers> {
+class _CometChatGroupMembersState extends State<CometChatGroupMembers>
+    with LayoutDirectionOwner<CometChatGroupMembers> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   late GroupMembersBloc _bloc;
   bool _isExternalBloc = false;
   final ValueNotifier<bool> _isSelectionOn = ValueNotifier<bool>(false);
@@ -351,9 +365,9 @@ class _CometChatGroupMembersState extends State<CometChatGroupMembers> {
                   _colorPalette.background4)
             : _colorPalette.transparent,
       ),
-      padding: EdgeInsets.only(
-        left: hasSelection ? 0 : _spacing.padding4 ?? 0,
-        right: _spacing.padding4 ?? 0,
+      padding: EdgeInsetsDirectional.only(
+        start: hasSelection ? 0 : _spacing.padding4 ?? 0,
+        end: _spacing.padding4 ?? 0,
         top: _spacing.padding2 ?? 0,
         bottom: _spacing.padding2 ?? 0,
       ),
@@ -602,18 +616,29 @@ class _CometChatGroupMembersState extends State<CometChatGroupMembers> {
         break;
 
       case GroupMemberOptionConstants.changeScope:
+        final openerDirection = CometChatLayoutDirection.values.byName(
+          CometChatLayoutDirectionScope.resolve(
+            context,
+            layoutDirection: widget.layoutDirection,
+          ).name,
+        );
         showModalBottomSheet(
           context: context,
           barrierColor: (_colorPalette.textPrimary ?? const Color(0xFF141414))
               .withValues(alpha: 0.8),
-          builder: (_) => SingleChildScrollView(
-            child: CometChatChangeScope(
-              group: widget.group,
-              member: member,
-              style: changeScopeStyle,
-              onSave: (group, m, newScope, oldScope) async {
-                _bloc.add(ChangeMemberScope(member: m, newScope: newScope));
-              },
+          builder: (_) => CometChatLayoutDirectionScope(
+            layoutDirection: openerDirection,
+            child: Builder(
+              builder: (_) => SingleChildScrollView(
+                child: CometChatChangeScope(
+                  group: widget.group,
+                  member: member,
+                  style: changeScopeStyle,
+                  onSave: (group, m, newScope, oldScope) async {
+                    _bloc.add(ChangeMemberScope(member: m, newScope: newScope));
+                  },
+                ),
+              ),
             ),
           ),
         );
@@ -706,7 +731,18 @@ class _CometChatGroupMembersState extends State<CometChatGroupMembers> {
     GroupMember member,
   ) {
     if (options.isEmpty) return;
-    final position = WidgetPositionUtil.getWidgetPosition(context, widgetKey);
+    final openerTextDirection = CometChatLayoutDirectionScope.resolve(
+      context,
+      layoutDirection: widget.layoutDirection,
+    );
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      openerTextDirection.name,
+    );
+    final position = WidgetPositionUtil.getWidgetPosition(
+      context,
+      widgetKey,
+      textDirection: openerTextDirection,
+    );
     showMenu(
       context: context,
       position: position ?? const RelativeRect.fromLTRB(0, 0, 0, 0),
@@ -726,10 +762,13 @@ class _CometChatGroupMembersState extends State<CometChatGroupMembers> {
           .map(
             (o) => CustomPopupMenuItem<CometChatOption>(
               value: o,
-              child: GetMenuView(
-                option: o,
-                textStyle: groupMemberStyle.optionsTextStyle,
-                iconTint: groupMemberStyle.optionsIconColor ?? o.iconTint,
+              child: CometChatLayoutDirectionScope(
+                layoutDirection: openerDirection,
+                child: GetMenuView(
+                  option: o,
+                  textStyle: groupMemberStyle.optionsTextStyle,
+                  iconTint: groupMemberStyle.optionsIconColor ?? o.iconTint,
+                ),
               ),
             ),
           )
@@ -758,7 +797,9 @@ class _CometChatGroupMembersState extends State<CometChatGroupMembers> {
           child: Row(
             children: [
               Padding(
-                padding: EdgeInsets.only(right: _spacing.padding3 ?? 0),
+                padding: EdgeInsetsDirectional.only(
+                  end: _spacing.padding3 ?? 0,
+                ),
                 child: const CircleAvatar(
                   radius: 24,
                   backgroundColor: Colors.grey,
@@ -923,6 +964,15 @@ class _CometChatGroupMembersState extends State<CometChatGroupMembers> {
 
   @override
   Widget build(BuildContext context) {
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
+
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     final groupMemberStyle = _resolvedStyle(context);
 
     return BlocProvider<GroupMembersBloc>.value(

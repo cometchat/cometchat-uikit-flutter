@@ -27,8 +27,13 @@ import '../utils/composer_attachment_utils.dart';
 import '../../../../shared_ui/src/logging/cometchat_log.dart';
 import '../../../../shared_ui/src/offline/message_composer_offline.dart';
 import '../../../../shared_ui/src/clean_architecture/core/utils/ui_event_target.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/sticker_popup_position.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
 import '../../../../shared_ui/src/offline/offline_gate.dart';
 import '../../../../shared_ui/src/offline/offline_send.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 ///
 /// [CometChatMessageComposer] component allows users to
@@ -87,6 +92,7 @@ class CometChatMessageComposer extends StatefulWidget {
 
   const CometChatMessageComposer({
     super.key,
+    this.layoutDirection,
     this.user,
     this.group,
     this.messageComposerStyle,
@@ -488,13 +494,26 @@ class CometChatMessageComposer extends StatefulWidget {
   /// primitive.
   final CometChatKeyboardDiagnosticsCallback? onKeyboardDiagnostics;
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   @override
   State<CometChatMessageComposer> createState() =>
       _CometChatMessageComposerState();
 }
 
 class _CometChatMessageComposerState extends State<CometChatMessageComposer>
-    with WidgetsBindingObserver, TickerProviderStateMixin {
+    with
+        WidgetsBindingObserver,
+        TickerProviderStateMixin,
+        LayoutDirectionOwner<CometChatMessageComposer> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   // ============================================================================
   // BLoC and State Management
   // ============================================================================
@@ -2043,64 +2062,82 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
     const double popupWidth = 360;
     const double popupHeight = 400;
 
-    // Position: anchored to the bottom-right of the composer, floating above the sticker icon
+    // Position: anchored to the composer's bottom end corner, floating above
+    // the sticker icon, which sits at the end side.
     final double screenWidth = MediaQuery.of(context).size.width;
-    // right inset = distance from screen right edge to composer's right edge
-    final double composerRight =
-        screenWidth - (composerPosition.dx + composerWidth);
-    final double right = composerRight.clamp(8, screenWidth - popupWidth - 24);
+    final double end = stickerPopupEndInset(
+      direction: CometChatLayoutDirectionScope.resolve(
+        context,
+        layoutDirection: widget.layoutDirection,
+      ),
+      screenWidth: screenWidth,
+      composerLeft: composerPosition.dx,
+      composerWidth: composerWidth,
+      popupWidth: popupWidth,
+    );
     // Use the actual screen height from the root view for correct positioning
     // in nested navigator layouts (e.g., split-pane desktop layout)
     final double screenHeight = MediaQuery.of(context).size.height;
     final double bottom = screenHeight - composerPosition.dy + 8;
 
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(
+        context,
+        layoutDirection: widget.layoutDirection,
+      ).name,
+    );
     _stickerOverlayEntry = OverlayEntry(
-      builder: (overlayContext) => Stack(
-        children: [
-          // Tap-away dismissal barrier
-          Positioned.fill(
-            child: GestureDetector(
-              onTap: _hideStickerOverlay,
-              behavior: HitTestBehavior.opaque,
-              child: const SizedBox.expand(),
-            ),
-          ),
-          // Floating sticker popup
-          Positioned(
-            right: right,
-            bottom: bottom,
-            child: Material(
-              elevation: 8,
-              borderRadius: BorderRadius.circular(12),
-              clipBehavior: Clip.antiAlias,
-              color:
-                  keyboardBackground ??
-                  colorPalette.background1 ??
-                  Colors.white,
-              child: SizedBox(
-                width: popupWidth.clamp(0, composerWidth.toDouble()),
-                height: popupHeight,
-                child: CometChatStickerKeyboard(
-                  height: popupHeight - 16,
-                  style: _style.stickerKeyboardStyle,
-                  onStickerTap: (Sticker sticker) {
-                    _bloc.add(
-                      SendCustomMessage(
-                        customData: {
-                          'sticker_url': sticker.stickerUrl,
-                          'sticker_name': sticker.stickerName,
-                        },
-                        type: ExtensionType.sticker,
-                      ),
-                    );
-                    // Collapse popup after sending sticker
-                    _hideStickerOverlay();
-                  },
+      builder: (_) => CometChatLayoutDirectionScope(
+        layoutDirection: openerDirection,
+        child: Builder(
+          builder: (overlayContext) => Stack(
+            children: [
+              // Tap-away dismissal barrier
+              Positioned.fill(
+                child: GestureDetector(
+                  onTap: _hideStickerOverlay,
+                  behavior: HitTestBehavior.opaque,
+                  child: const SizedBox.expand(),
                 ),
               ),
-            ),
+              // Floating sticker popup
+              PositionedDirectional(
+                end: end,
+                bottom: bottom,
+                child: Material(
+                  elevation: 8,
+                  borderRadius: BorderRadius.circular(12),
+                  clipBehavior: Clip.antiAlias,
+                  color:
+                      keyboardBackground ??
+                      colorPalette.background1 ??
+                      Colors.white,
+                  child: SizedBox(
+                    width: popupWidth.clamp(0, composerWidth.toDouble()),
+                    height: popupHeight,
+                    child: CometChatStickerKeyboard(
+                      height: popupHeight - 16,
+                      style: _style.stickerKeyboardStyle,
+                      onStickerTap: (Sticker sticker) {
+                        _bloc.add(
+                          SendCustomMessage(
+                            customData: {
+                              'sticker_url': sticker.stickerUrl,
+                              'sticker_name': sticker.stickerName,
+                            },
+                            type: ExtensionType.sticker,
+                          ),
+                        );
+                        // Collapse popup after sending sticker
+                        _hideStickerOverlay();
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
 
@@ -3182,30 +3219,41 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
     final style = widget.attachmentErrorAlertStyle;
     final colors = _colorPalette;
     messenger.hideCurrentSnackBar();
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(
+        context,
+        layoutDirection: widget.layoutDirection,
+      ).name,
+    );
     messenger.showSnackBar(
       SnackBar(
-        content: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            style?.icon ??
-                Icon(
-                  Icons.error_outline,
-                  size: 18,
-                  color: style?.iconColor ?? colors.error,
+        content: CometChatLayoutDirectionScope(
+          layoutDirection: openerDirection,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              style?.icon ??
+                  Icon(
+                    Icons.error_outline,
+                    size: 18,
+                    color: style?.iconColor ?? colors.error,
+                  ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  textDirection: kitTextDirection(context),
+                  textAlign: screenStartAlign(context),
+                  // neutral50 (not white): it inverts with the neutral900 fill —
+                  // white on near-black in light, near-black on white in dark.
+                  // Hardcoded white rendered white-on-white in dark theme.
+                  style: TextStyle(
+                    color: colors.neutral50,
+                  ).merge(style?.textStyle),
                 ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                message,
-                // neutral50 (not white): it inverts with the neutral900 fill —
-                // white on near-black in light, near-black on white in dark.
-                // Hardcoded white rendered white-on-white in dark theme.
-                style: TextStyle(
-                  color: colors.neutral50,
-                ).merge(style?.textStyle),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         backgroundColor: style?.backgroundColor ?? colors.neutral900,
         behavior: style?.behavior ?? SnackBarBehavior.floating,
@@ -3486,6 +3534,7 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
     }
     showCometChatCreatePoll(
       context: context,
+      layoutDirection: widget.layoutDirection,
       colorPalette: _colorPalette,
       spacing: _spacing,
       uid: widget.user?.uid,
@@ -3580,20 +3629,31 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
 
   /// Shows the bottom sheet recorder (legacy mode)
   void _showVoiceRecordingBottomSheet() {
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(
+        context,
+        layoutDirection: widget.layoutDirection,
+      ).name,
+    );
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (BuildContext context) {
-        return CometChatMediaRecorder(
-          startButtonIcon: widget.recorderStartButtonIcon,
-          pauseButtonIcon: widget.recorderPauseButtonIcon,
-          stopButtonIcon: widget.recorderStopButtonIcon,
-          deleteButtonIcon: widget.recorderDeleteButtonIcon,
-          sendButtonIcon: widget.recorderSendButtonIcon,
-          style: _style.mediaRecorderStyle,
-          onSubmit: _sendMediaRecording,
-        );
-      },
+      builder: (_) => CometChatLayoutDirectionScope(
+        layoutDirection: openerDirection,
+        child: Builder(
+          builder: (BuildContext context) {
+            return CometChatMediaRecorder(
+              startButtonIcon: widget.recorderStartButtonIcon,
+              pauseButtonIcon: widget.recorderPauseButtonIcon,
+              stopButtonIcon: widget.recorderStopButtonIcon,
+              deleteButtonIcon: widget.recorderDeleteButtonIcon,
+              sendButtonIcon: widget.recorderSendButtonIcon,
+              style: _style.mediaRecorderStyle,
+              onSubmit: _sendMediaRecording,
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -3652,23 +3712,34 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
     final controllerToUpdate = activeController;
     final focusToRestore = savedFocusNode;
 
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(
+        context,
+        layoutDirection: widget.layoutDirection,
+      ).name,
+    );
     showDialog(
       context: context,
-      builder: (dialogContext) => LinkEditDialog(
-        initialDisplayText: selectedText,
-        style: CometChatLinkPreviewStyle.of(context),
-        onSubmit: (displayText, url) {
-          Navigator.of(dialogContext).pop();
-          _applyLinkFormat(
-            displayText,
-            url,
-            savedText,
-            savedSelection,
-            controllerToUpdate,
-            focusToRestore,
-          );
-        },
-        onCancel: () => Navigator.of(dialogContext).pop(),
+      builder: (_) => CometChatLayoutDirectionScope(
+        layoutDirection: openerDirection,
+        child: Builder(
+          builder: (dialogContext) => LinkEditDialog(
+            initialDisplayText: selectedText,
+            style: CometChatLinkPreviewStyle.of(context),
+            onSubmit: (displayText, url) {
+              Navigator.of(dialogContext).pop();
+              _applyLinkFormat(
+                displayText,
+                url,
+                savedText,
+                savedSelection,
+                controllerToUpdate,
+                focusToRestore,
+              );
+            },
+            onCancel: () => Navigator.of(dialogContext).pop(),
+          ),
+        ),
       ),
     );
   }
@@ -3745,190 +3816,210 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
               ? _textEditingController as RichTextEditingController
               : null);
 
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(
+        context,
+        layoutDirection: widget.layoutDirection,
+      ).name,
+    );
     showDialog(
       context: context,
       barrierColor: Colors.black38,
-      builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          side: BorderSide(
-            color: colorPalette.borderLight ?? Colors.transparent,
-            width: 1,
-          ),
-          borderRadius: BorderRadius.all(
-            Radius.circular(spacing.radius4 ?? 16),
-          ),
-        ),
-        backgroundColor: colorPalette.background1,
-        iconPadding: EdgeInsets.only(
-          left: spacing.padding6 ?? 24,
-          right: spacing.padding6 ?? 24,
-          top: spacing.padding6 ?? 24,
-          bottom: spacing.padding3 ?? 12,
-        ),
-        icon: Container(
-          height: 64,
-          width: 64,
-          decoration: BoxDecoration(
-            color: colorPalette.background2,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(Icons.link, color: colorPalette.primary, size: 32),
-        ),
-        titlePadding: EdgeInsets.only(
-          left: spacing.padding6 ?? 24,
-          right: spacing.padding6 ?? 24,
-          bottom: spacing.padding1 ?? 4,
-        ),
-        title: Text(
-          details.displayText,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        titleTextStyle: TextStyle(
-          fontSize: typography.heading3?.medium?.fontSize,
-          fontWeight: typography.heading3?.medium?.fontWeight,
-          fontFamily: typography.heading3?.medium?.fontFamily,
-          color: colorPalette.textPrimary,
-        ),
-        contentPadding: EdgeInsets.only(
-          left: spacing.padding6 ?? 24,
-          right: spacing.padding6 ?? 24,
-          bottom: spacing.padding3 ?? 12,
-        ),
-        content: Text(
-          details.url,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        contentTextStyle: TextStyle(
-          fontSize: typography.body?.regular?.fontSize,
-          fontWeight: typography.body?.regular?.fontWeight,
-          fontFamily: typography.body?.regular?.fontFamily,
-          color: colorPalette.textSecondary,
-        ),
-        actionsPadding: EdgeInsets.only(
-          left: spacing.padding6 ?? 24,
-          right: spacing.padding6 ?? 24,
-          bottom: spacing.padding3 ?? 12,
-        ),
-        actionsAlignment: MainAxisAlignment.center,
-        actions: [
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: spacing.margin3 ?? 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(right: spacing.padding2 ?? 8),
-                    child: Semantics(
-                      button: true,
-                      label: Translations.of(context).edit,
-                      child: TextButton(
-                        onPressed: () {
-                          Navigator.of(dialogContext).pop();
-                          _showLinkEditDialogForExisting(details, richCtrl);
-                        },
-                        style: ButtonStyle(
-                          backgroundColor: WidgetStateProperty.all(
-                            Colors.transparent,
-                          ),
-                          side: WidgetStateProperty.all(
-                            BorderSide(
-                              color:
-                                  colorPalette.borderDark ?? Colors.transparent,
-                              width: 1,
-                            ),
-                          ),
-                          shape: WidgetStateProperty.all(
-                            RoundedRectangleBorder(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(spacing.radius2 ?? 8),
-                              ),
-                            ),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.edit_outlined,
-                              size: 18,
-                              color: colorPalette.textPrimary,
-                            ),
-                            SizedBox(width: spacing.padding1 ?? 4),
-                            Text(
-                              Translations.of(context).edit,
-                              style: TextStyle(
-                                fontSize: typography.button?.medium?.fontSize,
-                                fontWeight:
-                                    typography.button?.medium?.fontWeight,
-                                fontFamily:
-                                    typography.button?.medium?.fontFamily,
-                                color: colorPalette.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    label: Translations.of(context).delete,
-                    child: TextButton(
-                      onPressed: () {
-                        Navigator.of(dialogContext).pop();
-                        richCtrl?.removeLinkFormat(details.start, details.end);
-                      },
-                      style: ButtonStyle(
-                        backgroundColor: WidgetStateProperty.all(
-                          colorPalette.error,
-                        ),
-                        side: WidgetStateProperty.all(
-                          BorderSide(
-                            color: colorPalette.error ?? Colors.transparent,
-                            width: 0,
-                          ),
-                        ),
-                        shape: WidgetStateProperty.all(
-                          RoundedRectangleBorder(
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(spacing.radius2 ?? 8),
-                            ),
-                          ),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.link_off,
-                            size: 18,
-                            color: colorPalette.white,
-                          ),
-                          SizedBox(width: spacing.padding1 ?? 4),
-                          Text(
-                            Translations.of(context).delete,
-                            style: TextStyle(
-                              fontSize: typography.button?.medium?.fontSize,
-                              fontWeight: typography.button?.medium?.fontWeight,
-                              fontFamily: typography.button?.medium?.fontFamily,
-                              color: colorPalette.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+      builder: (_) => CometChatLayoutDirectionScope(
+        layoutDirection: openerDirection,
+        child: Builder(
+          builder: (dialogContext) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              side: BorderSide(
+                color: colorPalette.borderLight ?? Colors.transparent,
+                width: 1,
+              ),
+              borderRadius: BorderRadius.all(
+                Radius.circular(spacing.radius4 ?? 16),
+              ),
             ),
+            backgroundColor: colorPalette.background1,
+            iconPadding: EdgeInsets.only(
+              left: spacing.padding6 ?? 24,
+              right: spacing.padding6 ?? 24,
+              top: spacing.padding6 ?? 24,
+              bottom: spacing.padding3 ?? 12,
+            ),
+            icon: Container(
+              height: 64,
+              width: 64,
+              decoration: BoxDecoration(
+                color: colorPalette.background2,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.link, color: colorPalette.primary, size: 32),
+            ),
+            titlePadding: EdgeInsets.only(
+              left: spacing.padding6 ?? 24,
+              right: spacing.padding6 ?? 24,
+              bottom: spacing.padding1 ?? 4,
+            ),
+            title: Text(
+              details.displayText,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            titleTextStyle: TextStyle(
+              fontSize: typography.heading3?.medium?.fontSize,
+              fontWeight: typography.heading3?.medium?.fontWeight,
+              fontFamily: typography.heading3?.medium?.fontFamily,
+              color: colorPalette.textPrimary,
+            ),
+            contentPadding: EdgeInsets.only(
+              left: spacing.padding6 ?? 24,
+              right: spacing.padding6 ?? 24,
+              bottom: spacing.padding3 ?? 12,
+            ),
+            content: Text(
+              details.url,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            contentTextStyle: TextStyle(
+              fontSize: typography.body?.regular?.fontSize,
+              fontWeight: typography.body?.regular?.fontWeight,
+              fontFamily: typography.body?.regular?.fontFamily,
+              color: colorPalette.textSecondary,
+            ),
+            actionsPadding: EdgeInsets.only(
+              left: spacing.padding6 ?? 24,
+              right: spacing.padding6 ?? 24,
+              bottom: spacing.padding3 ?? 12,
+            ),
+            actionsAlignment: MainAxisAlignment.center,
+            actions: [
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: spacing.margin3 ?? 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          end: spacing.padding2 ?? 8,
+                        ),
+                        child: Semantics(
+                          button: true,
+                          label: Translations.of(context).edit,
+                          child: TextButton(
+                            onPressed: () {
+                              Navigator.of(dialogContext).pop();
+                              _showLinkEditDialogForExisting(details, richCtrl);
+                            },
+                            style: ButtonStyle(
+                              backgroundColor: WidgetStateProperty.all(
+                                Colors.transparent,
+                              ),
+                              side: WidgetStateProperty.all(
+                                BorderSide(
+                                  color:
+                                      colorPalette.borderDark ??
+                                      Colors.transparent,
+                                  width: 1,
+                                ),
+                              ),
+                              shape: WidgetStateProperty.all(
+                                RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(spacing.radius2 ?? 8),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.edit_outlined,
+                                  size: 18,
+                                  color: colorPalette.textPrimary,
+                                ),
+                                SizedBox(width: spacing.padding1 ?? 4),
+                                Text(
+                                  Translations.of(context).edit,
+                                  style: TextStyle(
+                                    fontSize:
+                                        typography.button?.medium?.fontSize,
+                                    fontWeight:
+                                        typography.button?.medium?.fontWeight,
+                                    fontFamily:
+                                        typography.button?.medium?.fontFamily,
+                                    color: colorPalette.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        label: Translations.of(context).delete,
+                        child: TextButton(
+                          onPressed: () {
+                            Navigator.of(dialogContext).pop();
+                            richCtrl?.removeLinkFormat(
+                              details.start,
+                              details.end,
+                            );
+                          },
+                          style: ButtonStyle(
+                            backgroundColor: WidgetStateProperty.all(
+                              colorPalette.error,
+                            ),
+                            side: WidgetStateProperty.all(
+                              BorderSide(
+                                color: colorPalette.error ?? Colors.transparent,
+                                width: 0,
+                              ),
+                            ),
+                            shape: WidgetStateProperty.all(
+                              RoundedRectangleBorder(
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(spacing.radius2 ?? 8),
+                                ),
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.link_off,
+                                size: 18,
+                                color: colorPalette.white,
+                              ),
+                              SizedBox(width: spacing.padding1 ?? 4),
+                              Text(
+                                Translations.of(context).delete,
+                                style: TextStyle(
+                                  fontSize: typography.button?.medium?.fontSize,
+                                  fontWeight:
+                                      typography.button?.medium?.fontWeight,
+                                  fontFamily:
+                                      typography.button?.medium?.fontFamily,
+                                  color: colorPalette.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -3941,25 +4032,36 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
     final controller = richCtrl;
     if (controller == null) return;
 
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(
+        context,
+        layoutDirection: widget.layoutDirection,
+      ).name,
+    );
     showDialog(
       context: context,
-      builder: (dialogContext) => LinkEditDialog(
-        initialDisplayText: details.displayText,
-        initialUrl: details.url,
-        style: CometChatLinkPreviewStyle.of(context),
-        onSubmit: (newDisplayText, newUrl) {
-          Navigator.of(dialogContext).pop();
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
-            controller.editLinkFormat(
-              details.start,
-              details.end,
-              newDisplayText,
-              newUrl,
-            );
-          });
-        },
-        onCancel: () => Navigator.of(dialogContext).pop(),
+      builder: (_) => CometChatLayoutDirectionScope(
+        layoutDirection: openerDirection,
+        child: Builder(
+          builder: (dialogContext) => LinkEditDialog(
+            initialDisplayText: details.displayText,
+            initialUrl: details.url,
+            style: CometChatLinkPreviewStyle.of(context),
+            onSubmit: (newDisplayText, newUrl) {
+              Navigator.of(dialogContext).pop();
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!mounted) return;
+                controller.editLinkFormat(
+                  details.start,
+                  details.end,
+                  newDisplayText,
+                  newUrl,
+                );
+              });
+            },
+            onCancel: () => Navigator.of(dialogContext).pop(),
+          ),
+        ),
       ),
     );
   }
@@ -4230,8 +4332,14 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
             // Positioned attachment options overlay - appears ABOVE the + button
             CompositedTransformFollower(
               link: _attachmentButtonLink,
-              targetAnchor: Alignment.topLeft,
-              followerAnchor: Alignment.bottomLeft,
+              // Opens above the + button and grows towards the inside: from
+              // its start edge, so it stays on screen in RTL too.
+              targetAnchor: AlignmentDirectional.topStart.resolve(
+                Directionality.of(context),
+              ),
+              followerAnchor: AlignmentDirectional.bottomStart.resolve(
+                Directionality.of(context),
+              ),
               offset: Offset(0, -(_spacing.padding2 ?? 5)),
               child: AttachmentOptionsOverlay(
                 actionItems: _actionItems,
@@ -4437,6 +4545,15 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
 
   @override
   Widget build(BuildContext context) {
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
+
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     // RepaintBoundary isolates this widget's repaints from parent rebuilds
     // This helps reduce jank during keyboard open/close animations
     final Widget composerTree = ValueListenableBuilder<bool>(
@@ -4500,13 +4617,25 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
                     listener: (context, state) {
                       final messenger = ScaffoldMessenger.maybeOf(context);
                       messenger?.hideCurrentSnackBar();
+                      final openerDirection = CometChatLayoutDirection.values
+                          .byName(
+                            CometChatLayoutDirectionScope.resolve(
+                              context,
+                              layoutDirection: widget.layoutDirection,
+                            ).name,
+                          );
                       messenger?.showSnackBar(
                         SnackBar(
-                          content: Text(
-                            state.errorMessage ??
-                                Translations.of(
-                                  context,
-                                ).somethingWentWrongError,
+                          content: CometChatLayoutDirectionScope(
+                            layoutDirection: openerDirection,
+                            child: Text(
+                              state.errorMessage ??
+                                  Translations.of(
+                                    context,
+                                  ).somethingWentWrongError,
+                              textDirection: kitTextDirection(context),
+                              textAlign: screenStartAlign(context),
+                            ),
                           ),
                         ),
                       );
@@ -4684,6 +4813,7 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
     final input =
         (widget.messageInputPadding ?? EdgeInsets.fromLTRB(p2, 0, p2, p2))
             .resolve(dir);
+    // rtl-guard: ignore both paddings are already resolved for the direction
     return EdgeInsets.only(
       left: base.left + input.left,
       right: base.right + input.right,
@@ -5659,8 +5789,8 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
 
           // Primary/Send button (far right)
           Padding(
-            padding: EdgeInsets.only(
-              left: 12,
+            padding: EdgeInsetsDirectional.only(
+              start: 12,
               top: 12,
               bottom: kIsWeb ? 10 : 12,
             ),
@@ -5694,7 +5824,7 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
             // otherwise collapses it to ~20dp.
             constraints: const BoxConstraints(minHeight: 48),
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: SegmentComposerWidget(
                 controller: _segmentComposerController!,
                 placeholder:
@@ -5760,7 +5890,9 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
                       _buildSecondaryButtonView(state),
                       if (isLeftAligned)
                         Padding(
-                          padding: EdgeInsets.only(left: clusterIconGap),
+                          padding: EdgeInsetsDirectional.only(
+                            start: clusterIconGap,
+                          ),
                           child: _buildAuxiliaryButtonView(state),
                         ),
                     ],
@@ -5775,7 +5907,9 @@ class _CometChatMessageComposerState extends State<CometChatMessageComposer>
                     children: [
                       if (!isLeftAligned) _buildAuxiliaryButtonView(state),
                       Padding(
-                        padding: EdgeInsets.only(left: clusterIconGap),
+                        padding: EdgeInsetsDirectional.only(
+                          start: clusterIconGap,
+                        ),
                         child: _buildSendButton(state),
                       ),
                     ],

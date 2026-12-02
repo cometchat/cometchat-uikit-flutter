@@ -508,6 +508,7 @@ void main() {
         ),
       );
 
+      // Left-to-right screen: drawn as it is, the same as before 6.5.0.
       expect(find.textContaining('You:'), findsOneWidget);
     });
 

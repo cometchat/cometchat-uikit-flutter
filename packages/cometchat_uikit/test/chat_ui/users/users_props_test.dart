@@ -24,6 +24,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network_image_mock/network_image_mock.dart';
+import '../../helpers/layout_direction_probe.dart';
 
 // ─── Mocks & fakes ───────────────────────────────────────────────────────────
 
@@ -121,6 +122,26 @@ void main() {
 
       expect(find.text('Choose a colleague'), findsNothing);
       expect(_texts(tester).contains('Users'), isTrue);
+    });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      await mockNetworkImagesFor(
+        () => tester.pumpWidget(
+          _wrap(
+            CometChatUsers(
+              usersBloc: _loadedBloc(),
+              layoutDirection: CometChatLayoutDirection.rtl,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        directionInside(tester, find.byType(CometChatUsers)),
+        TextDirection.rtl,
+      );
     });
 
     testWidgets('a selection count wins over the title', (tester) async {

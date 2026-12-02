@@ -16,6 +16,7 @@ import '../../../../shared_ui/src/offline/offline_hub.dart';
 import '../../../../shared_ui/src/offline/offline_list_errors.dart';
 import '../../../../shared_ui/src/offline/offline_list_states.dart';
 import '../../../../shared_ui/src/offline/offline_notice.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/offline/offline_notice_snack_bar.dart';
 import '../../../../shared_ui/src/offline/offline_send.dart';
 import '../../../../shared_ui/src/offline/scroll_anchor.dart';
 import 'cometchat_flag_message_dialog.dart';
@@ -23,6 +24,11 @@ import 'cometchat_message_action_overlay.dart';
 import 'cometchat_message_swipe.dart';
 import '../../../../shared_ui/src/logging/cometchat_log.dart';
 import '../../../../shared_ui/src/clean_architecture/core/utils/ui_event_target.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 /// Callback for thread replies click
 typedef ThreadRepliesClick =
@@ -112,6 +118,7 @@ class CometChatMessageList extends StatefulWidget {
 
   const CometChatMessageList({
     super.key,
+    this.layoutDirection,
     this.user,
     this.group,
     this.messageListBloc,
@@ -393,6 +400,13 @@ class CometChatMessageList extends StatefulWidget {
   /// Default: false
   final bool loadLastAgentConversation;
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   ///[hideOfflineNotices] when true, suppresses the transient offline notices
   ///(queue full, unsent removed, cache reset, etc.) this list would otherwise
   ///show. Defaults to false. Additive public API (W1 §2.8, G14).
@@ -403,7 +417,13 @@ class CometChatMessageList extends StatefulWidget {
 }
 
 class _CometChatMessageListState extends State<CometChatMessageList>
-    with WidgetsBindingObserver, CometChatUIEventListener {
+    with
+        WidgetsBindingObserver,
+        CometChatUIEventListener,
+        LayoutDirectionOwner<CometChatMessageList> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   late MessageListBloc _messageListBloc;
   late AnimatedMessageListBloc _animatedBloc;
   bool _isExternalBloc = false;
@@ -713,18 +733,12 @@ class _CometChatMessageListState extends State<CometChatMessageList>
       case UnsentMaybeLost():
         text = t.unsentMessagesMaybeLost;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(text),
-        duration: const Duration(seconds: 2),
-        action: (copyText != null && copyText.isNotEmpty)
-            ? SnackBarAction(
-                label: t.copy,
-                onPressed: () =>
-                    Clipboard.setData(ClipboardData(text: copyText!)),
-              )
-            : null,
-      ),
+    showOfflineNoticeSnackBar(
+      context,
+      text: text,
+      copyLabel: t.copy,
+      copyText: copyText,
+      layoutDirection: widget.layoutDirection,
     );
   }
 
@@ -1040,6 +1054,15 @@ class _CometChatMessageListState extends State<CometChatMessageList>
 
   @override
   Widget build(BuildContext context) {
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
+
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     return BlocProvider<MessageListBloc>.value(
       value: _messageListBloc,
       child: Container(
@@ -1426,11 +1449,11 @@ class _CometChatMessageListState extends State<CometChatMessageList>
                               width: 1,
                             ),
                           ),
-                          padding: EdgeInsets.only(
+                          padding: EdgeInsetsDirectional.only(
                             top: _spacing.padding2 ?? 8,
                             bottom: _spacing.padding2 ?? 8,
-                            left: _spacing.padding4 ?? 16,
-                            right: _spacing.padding3 ?? 12,
+                            start: _spacing.padding4 ?? 16,
+                            end: _spacing.padding3 ?? 12,
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1747,10 +1770,12 @@ class _CometChatMessageListState extends State<CometChatMessageList>
           vertical: _spacing.padding3 ?? 12,
         ),
         itemBuilder: (context, index) {
-          // Alternate left/right to mimic chat bubbles
+          // Alternate sent (end) and received (start) to mimic chat bubbles
           final isRight = index % 3 == 0;
           return Align(
-            alignment: isRight ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: isRight
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
             child: Container(
               margin: EdgeInsets.only(bottom: _spacing.padding3 ?? 12),
               width: isRight ? 200 : 240,
@@ -2396,7 +2421,7 @@ class _CometChatMessageListState extends State<CometChatMessageList>
   Widget _getAvatar(User? user, CometChatAvatarStyle? avatarStyle) {
     if (user == null) return const SizedBox();
     return Padding(
-      padding: EdgeInsets.only(right: _spacing.padding2 ?? 8),
+      padding: EdgeInsetsDirectional.only(end: _spacing.padding2 ?? 8),
       child: CometChatAvatar(
         image: user.avatar,
         name: user.name,
@@ -2559,8 +2584,8 @@ class _CometChatMessageListState extends State<CometChatMessageList>
         messagePreviewStyle: CometChatMessagePreviewStyle(
           messagePreviewBackground: bgColor,
           messagePreviewBorder: isOutgoing
-              ? Border(
-                  left: BorderSide(
+              ? BorderDirectional(
+                  start: BorderSide(
                     color: Colors.white.withValues(alpha: 0.5),
                     width: 2,
                   ),
@@ -3163,6 +3188,8 @@ class _CometChatMessageListState extends State<CometChatMessageList>
                 ),
                 child: Text(
                   Translations.of(context).messageBlockedByModeration,
+                  textDirection: kitTextDirection(context),
+                  textAlign: screenStartAlign(context),
                   style:
                       moderationStyle.moderationTextStyle ??
                       TextStyle(
@@ -3193,6 +3220,7 @@ class _CometChatMessageListState extends State<CometChatMessageList>
     // Preserve the existing radius magnitude if it resolves to a BorderRadius;
     // otherwise fall back to the theme's radius3.
     if (existing is BorderRadius) {
+      // rtl-guard: ignore copies the existing radius's own top corners
       return BorderRadius.only(
         topLeft: existing.topLeft,
         topRight: existing.topRight,
@@ -3349,9 +3377,15 @@ class _CometChatMessageListState extends State<CometChatMessageList>
       if (!bulletPending && statusItems.isNotEmpty) {
         statusItems.add(SizedBox(width: _spacing.padding1 ?? 4));
       }
+      final time = _formatTime(message, message.sentAt!);
       statusItems.add(
         Text(
-          _formatTime(message, message.sentAt!),
+          time.text,
+          // A time the kit formats reads in its own language's direction, so
+          // "1:14 pm" keeps that order inside an RTL bubble (FL3.1).
+          textDirection: time.kitMade
+              ? textDirectionOfLocale(kitLocaleOf(context))
+              : null,
           style: TextStyle(
             fontSize: _typography.caption2?.regular?.fontSize ?? 10,
             color: dateStyle?.textStyle?.color ?? dateColor,
@@ -3514,13 +3548,19 @@ class _CometChatMessageListState extends State<CometChatMessageList>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.subdirectory_arrow_right,
+                    threadArrowIconAt(
+                      context,
+                      layoutDirection: widget.layoutDirection,
+                    ),
                     size: 16,
                     color: iconColor,
                   ),
                   SizedBox(width: _spacing.padding1 ?? 4),
                   Text(
-                    '$replyCount ${replyCount == 1 ? Translations.of(context).reply : Translations.of(context).replies}',
+                    kitDigits(
+                      context,
+                      '$replyCount ${replyCount == 1 ? Translations.of(context).reply : Translations.of(context).replies}',
+                    ),
                     style: textStyle,
                   ),
                 ],
@@ -3534,22 +3574,28 @@ class _CometChatMessageListState extends State<CometChatMessageList>
 
   /// The timestamp shown on a bubble: [CometChatMessageList.datePattern] when
   /// set, else the `time` of the list's [DateTimeFormatterCallback], else the
-  /// app-wide one, else `h:mm am/pm`. Same fallback order as [CometChatDate].
-  String _formatTime(BaseMessage message, DateTime dateTime) {
+  /// app-wide one, else `h:mm am/pm` in the kit's language (FL3.1). Same
+  /// fallback order as [CometChatDate]. `kitMade` says the kit formatted it,
+  /// so it can be drawn in its own language's direction.
+  ({String text, bool kitMade}) _formatTime(
+    BaseMessage message,
+    DateTime dateTime,
+  ) {
     final custom = widget.datePattern?.call(message);
-    if (custom != null) return custom;
+    if (custom != null) return (text: custom, kitMade: false);
     final millis = dateTime.millisecondsSinceEpoch;
     final fromCallback =
         widget.dateTimeFormatterCallback?.time(millis) ??
         CometChatUIKit.authenticationSettings?.dateTimeFormatterCallback?.time(
           millis,
         );
-    if (fromCallback != null) return fromCallback;
-    final hour = dateTime.hour;
-    final minute = dateTime.minute.toString().padLeft(2, '0');
-    final period = hour >= 12 ? 'pm' : 'am';
-    final hour12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-    return '$hour12:$minute $period';
+    if (fromCallback != null) return (text: fromCallback, kitMade: false);
+    final text = formatKitDate(
+      context,
+      'h:mm a',
+      dateTime,
+    ).replaceAll('AM', 'am').replaceAll('PM', 'pm');
+    return (text: text, kitMade: true);
   }
 
   /// Build overlay bubble lazily with fresh formatters that have message set.
@@ -3768,6 +3814,7 @@ class _CometChatMessageListState extends State<CometChatMessageList>
 
     final result = await showMessageActionOverlay(
       context: context,
+      layoutDirection: widget.layoutDirection,
       message: message,
       bubbleWidget: overlayBubble,
       actionItems: actionItems,
@@ -4308,9 +4355,22 @@ class _CometChatMessageListState extends State<CometChatMessageList>
       Clipboard.setData(ClipboardData(text: textToCopy));
       // Show a snackbar to confirm copy
       if (mounted) {
+        final openerDirection = CometChatLayoutDirection.values.byName(
+          CometChatLayoutDirectionScope.resolve(
+            context,
+            layoutDirection: widget.layoutDirection,
+          ).name,
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(Translations.of(context).copyText),
+            content: CometChatLayoutDirectionScope(
+              layoutDirection: openerDirection,
+              child: Text(
+                Translations.of(context).copyText,
+                textDirection: kitTextDirection(context),
+                textAlign: screenStartAlign(context),
+              ),
+            ),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -4320,15 +4380,26 @@ class _CometChatMessageListState extends State<CometChatMessageList>
 
   /// Handle flag/report message action
   void _handleFlagMessage(BaseMessage message) {
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(
+        context,
+        layoutDirection: widget.layoutDirection,
+      ).name,
+    );
     showDialog<bool>(
       context: context,
-      builder: (dialogContext) {
-        return CometChatFlagMessageDialog(
-          message: message,
-          flagReasonLocalizer: widget.flagReasonLocalizer,
-          hideFlagRemarkField: widget.hideFlagRemarkField,
-        );
-      },
+      builder: (_) => CometChatLayoutDirectionScope(
+        layoutDirection: openerDirection,
+        child: Builder(
+          builder: (dialogContext) {
+            return CometChatFlagMessageDialog(
+              message: message,
+              flagReasonLocalizer: widget.flagReasonLocalizer,
+              hideFlagRemarkField: widget.hideFlagRemarkField,
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -4350,9 +4421,22 @@ class _CometChatMessageListState extends State<CometChatMessageList>
       if (text.isNotEmpty) {
         unawaited(Clipboard.setData(ClipboardData(text: text)));
         if (mounted) {
+          final openerDirection = CometChatLayoutDirection.values.byName(
+            CometChatLayoutDirectionScope.resolve(
+              context,
+              layoutDirection: widget.layoutDirection,
+            ).name,
+          );
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(Translations.of(context).copyText),
+              content: CometChatLayoutDirectionScope(
+                layoutDirection: openerDirection,
+                child: Text(
+                  Translations.of(context).copyText,
+                  textDirection: kitTextDirection(context),
+                  textAlign: screenStartAlign(context),
+                ),
+              ),
               duration: const Duration(seconds: 2),
             ),
           );
@@ -4383,9 +4467,22 @@ class _CometChatMessageListState extends State<CometChatMessageList>
       if (text.isNotEmpty) {
         unawaited(Clipboard.setData(ClipboardData(text: text)));
         if (mounted) {
+          final openerDirection = CometChatLayoutDirection.values.byName(
+            CometChatLayoutDirectionScope.resolve(
+              context,
+              layoutDirection: widget.layoutDirection,
+            ).name,
+          );
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(Translations.of(context).copyText),
+              content: CometChatLayoutDirectionScope(
+                layoutDirection: openerDirection,
+                child: Text(
+                  Translations.of(context).copyText,
+                  textDirection: kitTextDirection(context),
+                  textAlign: screenStartAlign(context),
+                ),
+              ),
               duration: const Duration(seconds: 2),
             ),
           );
@@ -4404,6 +4501,7 @@ class _CometChatMessageListState extends State<CometChatMessageList>
       title: Text(Translations.of(context).delete, textAlign: TextAlign.center),
       messageText: Text(
         Translations.of(context).deleteMessageWarning,
+        textDirection: kitTextDirection(context),
         textAlign: TextAlign.center,
       ),
       confirmButtonText: Translations.of(context).delete,
@@ -4438,11 +4536,22 @@ class _CometChatMessageListState extends State<CometChatMessageList>
           onError: (error) {
             ccLog('[MessageList] Delete failed: $error');
             if (mounted) {
+              final openerDirection = CometChatLayoutDirection.values.byName(
+                CometChatLayoutDirectionScope.resolve(
+                  context,
+                  layoutDirection: widget.layoutDirection,
+                ).name,
+              );
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   backgroundColor: _colorPalette.error,
-                  content: Text(
-                    Translations.of(context).somethingWentWrongError,
+                  content: CometChatLayoutDirectionScope(
+                    layoutDirection: openerDirection,
+                    child: Text(
+                      Translations.of(context).somethingWentWrongError,
+                      textDirection: kitTextDirection(context),
+                      textAlign: screenStartAlign(context),
+                    ),
                   ),
                 ),
               );
@@ -4468,19 +4577,30 @@ class _CometChatMessageListState extends State<CometChatMessageList>
 
   /// Show reaction info bottom sheet with participant details
   void _showReactionInfoSheet(BaseMessage message, String? selectedReaction) {
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(
+        context,
+        layoutDirection: widget.layoutDirection,
+      ).name,
+    );
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) {
-        return CometChatReactionList(
-          message: message,
-          selectedReaction: selectedReaction,
-          reactionRequestBuilder: widget.reactionsRequestBuilder,
-          onReactionListItemClick: widget.onReactionListItemClick,
-          style: _style.reactionListStyle,
-        );
-      },
+      builder: (_) => CometChatLayoutDirectionScope(
+        layoutDirection: openerDirection,
+        child: Builder(
+          builder: (context) {
+            return CometChatReactionList(
+              message: message,
+              selectedReaction: selectedReaction,
+              reactionRequestBuilder: widget.reactionsRequestBuilder,
+              onReactionListItemClick: widget.onReactionListItemClick,
+              style: _style.reactionListStyle,
+            );
+          },
+        ),
+      ),
     );
   }
 

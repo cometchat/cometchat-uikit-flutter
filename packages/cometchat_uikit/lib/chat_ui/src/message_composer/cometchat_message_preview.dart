@@ -70,14 +70,14 @@ class CometChatMessagePreview extends StatelessWidget {
           color: style.messagePreviewBackground,
           border:
               style.messagePreviewBorder ??
-              Border(
+              BorderDirectional(
                 top: BorderSide.none,
                 bottom: BorderSide.none,
-                left: BorderSide(
+                start: BorderSide(
                   color: colorPalette.borderHighlight ?? Colors.transparent,
                   width: 2,
                 ),
-                right: BorderSide.none,
+                end: BorderSide.none,
               ),
         ),
         child: Padding(
@@ -130,7 +130,9 @@ class CometChatMessagePreview extends StatelessWidget {
                 children: [
                   if (message != null)
                     Padding(
-                      padding: EdgeInsets.only(right: spacing.padding1 ?? 0),
+                      padding: EdgeInsetsDirectional.only(
+                        end: spacing.padding1 ?? 0,
+                      ),
                       child: ComposerUtils.getReplyIcon(
                         message!,
                         context,
@@ -140,7 +142,9 @@ class CometChatMessagePreview extends StatelessWidget {
                     ),
                   if (stickerUrl != null && stickerUrl!.isNotEmpty)
                     Padding(
-                      padding: EdgeInsets.only(right: spacing.padding1 ?? 0),
+                      padding: EdgeInsetsDirectional.only(
+                        end: spacing.padding1 ?? 0,
+                      ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(
                           spacing.radius1 ?? 4,

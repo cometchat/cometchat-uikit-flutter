@@ -2,6 +2,7 @@ import "../../../../clean_architecture.dart";
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'reactions_bloc.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 ///[CometChatReactions] is a widget which is used to set the reactions
 ///It takes [reactionList], [theme], [alignment], [onReactionTap], [onReactionLongPress], [style] as a parameter
@@ -201,7 +202,7 @@ class _CometChatReactionsState extends State<CometChatReactions> {
                 BorderRadius.all(Radius.circular(spacing.radius5 ?? 0)),
           ),
           child: Text(
-            "+${state.extraCount}",
+            kitDigits(context, "+${state.extraCount}"),
             style: TextStyle(
               fontSize: typography.body?.regular?.fontSize,
               color: colorPalette.textPrimary,
@@ -294,9 +295,11 @@ class _CometChatReactionsState extends State<CometChatReactions> {
                         ).merge(style.emojiTextStyle),
                       ),
                       Padding(
-                        padding: EdgeInsets.only(right: spacing.padding1 ?? 0),
+                        padding: EdgeInsetsDirectional.only(
+                          end: spacing.padding1 ?? 0,
+                        ),
                         child: Text(
-                          " ${reactionCount.count}",
+                          kitDigits(context, " ${reactionCount.count}"),
                           style: TextStyle(
                             fontSize: typography.body?.regular?.fontSize,
                             fontWeight: typography.body?.regular?.fontWeight,
@@ -318,7 +321,10 @@ class _CometChatReactionsState extends State<CometChatReactions> {
     );
   }
 
-  EdgeInsets getMargin(CometChatSpacing spacing) {
+  /// A sent message's reactions keep a gap on the start side and a received
+  /// one's on the end side, so they line up under their bubble in either
+  /// direction (ENG-41363).
+  EdgeInsetsGeometry getMargin(CometChatSpacing spacing) {
     double leftAlignment = 0;
     if (widget.alignment == BubbleAlignment.right) {
       leftAlignment = spacing.margin ?? 0;
@@ -328,6 +334,9 @@ class _CometChatReactionsState extends State<CometChatReactions> {
     if (widget.alignment == BubbleAlignment.left) {
       rightAlignment = spacing.margin ?? 0;
     }
-    return EdgeInsets.only(left: leftAlignment, right: rightAlignment);
+    return EdgeInsetsDirectional.only(
+      start: leftAlignment,
+      end: rightAlignment,
+    );
   }
 }

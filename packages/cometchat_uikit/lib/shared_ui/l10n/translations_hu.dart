@@ -654,6 +654,15 @@ class TranslationsHu extends Translations {
 
   @override
   String get newMessages => 'új üzenetek';
+  @override
+  String get newLabel => 'Új';
+
+  @override
+  String get notificationFeedEmptyTitle => 'Itt még nincs semmi';
+
+  @override
+  String get notificationFeedEmptySubtitle =>
+      'Az új tevékenységek itt jelennek meg, amint elérhetők.';
 
   @override
   String get newMessage => 'új üzenet';

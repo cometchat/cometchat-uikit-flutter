@@ -12,6 +12,7 @@ import 'package:alchemist/alchemist.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/golden_config.dart';
 import '../../../helpers/golden_harness.dart';
@@ -73,6 +74,29 @@ void main() {
           usersBloc: _bloc(UsersLoaded(users: _users(), hasMore: false)),
         ),
       );
+
+      // FL5.1 item 3 (ENG-41279): an English app whose kit is set to RTL
+      // with the global setting (FL1.4, ENG-41329). The app around it stays
+      // left to right; only the kit's screen mirrors, and its strings stay
+      // English. It should match users_list_loaded_rtl apart from the text.
+      group('with the global setting at rtl', () {
+        setUp(
+          () => CometChatUIKit.setLayoutDirection(CometChatLayoutDirection.rtl),
+        );
+        tearDown(
+          () =>
+              CometChatUIKit.setLayoutDirection(CometChatLayoutDirection.auto),
+        );
+        lightDarkGolden(
+          'users list in an English app, kit set to RTL globally',
+          fileName: 'users_list_loaded_global_rtl',
+          size: _listSize,
+          rtl: false,
+          builder: () => CometChatUsers(
+            usersBloc: _bloc(UsersLoaded(users: _users(), hasMore: false)),
+          ),
+        );
+      });
 
       lightDarkGolden(
         'users list in multi-select, two rows checked',

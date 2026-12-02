@@ -656,6 +656,15 @@ class TranslationsPt extends Translations {
 
   @override
   String get newMessages => 'novas mensagens';
+  @override
+  String get newLabel => 'Novas';
+
+  @override
+  String get notificationFeedEmptyTitle => 'Nada aqui ainda';
+
+  @override
+  String get notificationFeedEmptySubtitle =>
+      'Novas atividades aparecerão aqui quando estiverem disponíveis.';
 
   @override
   String get newMessage => 'nova mensagem';

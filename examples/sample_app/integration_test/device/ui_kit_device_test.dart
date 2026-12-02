@@ -58,8 +58,10 @@ List<String> _overflowsIn(WidgetTester tester) {
     if (node is RenderFlex && node.debugNeedsLayout == false) {
       final overflow = _flexOverflow(node);
       if (overflow > 0.5) {
-        findings.add('${node.direction.name} flex overflowed by '
-            '${overflow.toStringAsFixed(1)}px');
+        findings.add(
+          '${node.direction.name} flex overflowed by '
+          '${overflow.toStringAsFixed(1)}px',
+        );
       }
     }
     node.visitChildren(visit);
@@ -104,9 +106,9 @@ Widget _app(Widget child, {double scale = 1.0}) => MaterialApp(
   supportedLocales: const [Locale('en')],
   home: Builder(
     builder: (context) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        textScaler: TextScaler.linear(scale),
-      ),
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(scale)),
       child: Scaffold(body: child),
     ),
   ),
@@ -118,15 +120,17 @@ Map<String, Widget Function(BuildContext)> _surfaces() => {
     alignment: BubbleAlignment.left,
   ),
   'deleted bubble': (context) => const CometChatDeletedBubble(),
-  'deleted bubble via its factory': (context) =>
-      DeletedBubbleFactory().build(context, _FakeMessage(), BubbleAlignment.left),
+  'deleted bubble via its factory': (context) => DeletedBubbleFactory().build(
+    context,
+    _FakeMessage(),
+    BubbleAlignment.left,
+  ),
   'shared list item': (context) => const CometChatListItem(
     title: 'Alexandra Constantinou',
     avatarName: 'Alexandra Constantinou',
   ),
-  'date': (context) => CometChatDate(
-    date: DateTime.fromMillisecondsSinceEpoch(1700000000000),
-  ),
+  'date': (context) =>
+      CometChatDate(date: DateTime.fromMillisecondsSinceEpoch(1700000000000)),
   'badge': (context) => const CometChatBadge(count: 128),
   'avatar': (context) => const CometChatAvatar(name: 'Alexandra Constantinou'),
   'status indicator': (context) => const CometChatStatusIndicator(),
@@ -150,9 +154,122 @@ Map<String, Widget Function(BuildContext)> _surfaces() => {
     subtitle: '2.4 MB',
     fileExtension: 'pdf',
   ),
-  'message input': (context) => const CometChatMessageInput(
-    placeholderText: 'Message',
+  'message input': (context) =>
+      const CometChatMessageInput(placeholderText: 'Message'),
+};
+
+// ---------------------------------------------------------------------------
+// Right to left with real fonts (FL5.1 / N6, ENG-41279)
+// ---------------------------------------------------------------------------
+
+/// [child] in Arabic, laid out in [direction]. The language is the same both
+/// ways, so text widths match and only the direction differs.
+Widget _arabic(TextDirection direction, Widget child) => MaterialApp(
+  localizationsDelegates: CometChatLocalize.localizationsDelegates,
+  locale: const Locale('ar'),
+  supportedLocales: const [Locale('ar')],
+  builder: (context, page) =>
+      Directionality(textDirection: direction, child: page!),
+  home: Scaffold(
+    body: Align(
+      alignment: Alignment.topCenter,
+      child: SizedBox(key: _rtlFrame, width: 360, child: child),
+    ),
   ),
+);
+
+const _rtlFrame = Key('rtl-frame');
+
+/// What a piece draws: every bubble, avatar, badge, receipt, icon, image and
+/// line of text inside the frame.
+List<Rect> _drawnIn(WidgetTester tester, Finder within) => [
+  for (final type in const [
+    RichText,
+    Icon,
+    Image,
+    CometChatAvatar,
+    CometChatBadge,
+    CometChatReceipt,
+    CometChatMessageBubble,
+    Slider,
+  ])
+    for (final e
+        in find.descendant(of: within, matching: find.byType(type)).evaluate())
+      tester.getRect(find.byElementPredicate((x) => x == e)),
+];
+
+/// The same text shaped in the other base direction can come out a fraction
+/// of a pixel wider; a mirroring mistake moves a whole padding or gap.
+const _rtlTolerance = 1.0;
+
+/// Every rect in [expected] has its own rect in [actual] within tolerance,
+/// or the description of the first one that does not.
+String? _unmatched(List<Rect> actual, List<Rect> expected) {
+  if (actual.length != expected.length) {
+    return '${actual.length} drawn, ${expected.length} expected';
+  }
+  final left = [...actual];
+  for (final want in expected) {
+    final i = left.indexWhere(
+      (got) =>
+          (got.left - want.left).abs() <= _rtlTolerance &&
+          (got.top - want.top).abs() <= _rtlTolerance &&
+          (got.right - want.right).abs() <= _rtlTolerance &&
+          (got.bottom - want.bottom).abs() <= _rtlTolerance,
+    );
+    if (i < 0) return 'nothing drawn near $want';
+    left.removeAt(i);
+  }
+  return null;
+}
+
+Rect _mirror(Rect r, Rect frame) => Rect.fromLTRB(
+  frame.left + frame.right - r.right,
+  r.top,
+  frame.left + frame.right - r.left,
+  r.bottom,
+);
+
+/// A bubble placed the way the message list places it: sent on the end
+/// side, received on the start side, with its time and receipt.
+Widget _bubbleRow(BubbleAlignment alignment, String text) => Align(
+  alignment: alignment == BubbleAlignment.right
+      ? AlignmentDirectional.centerEnd
+      : AlignmentDirectional.centerStart,
+  child: CometChatMessageBubble(
+    alignment: alignment,
+    contentView: CometChatTextBubble(text: text, alignment: alignment),
+    statusInfoView: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text('٩:٣٠ ص'),
+        if (alignment == BubbleAlignment.right)
+          const CometChatReceipt(status: ReceiptStatus.read),
+      ],
+    ),
+  ),
+);
+
+/// Pieces that must mirror in RTL. Players are not here: they stay left to
+/// right (checked on their own below).
+Map<String, Widget Function()> _mirroredPieces() => {
+  'list row with badge': () => const CometChatListItem(
+    title: 'سارة أحمد',
+    avatarName: 'سارة أحمد',
+    subtitleView: Text('نلتقي يوم الخميس'),
+    tailView: CometChatBadge(count: 12),
+  ),
+  'sent bubble': () =>
+      _bubbleRow(BubbleAlignment.right, 'نلتقي الساعة الخامسة'),
+  'received bubble': () =>
+      _bubbleRow(BubbleAlignment.left, 'See you at five 🎉'),
+  // ignore: deprecated_member_use
+  'file bubble': () => const CometChatFileBubble(
+    title: 'خطة الربع الثالث.pdf',
+    subtitle: '2.4 MB',
+    fileExtension: 'pdf',
+  ),
+  'message input': () => const CometChatMessageInput(placeholderText: 'رسالة'),
 };
 
 class _FakeMessage extends Fake implements BaseMessage {
@@ -171,8 +288,9 @@ void main() {
 
   // =========================================================================
   group('the device is the thing under test', () {
-    testWidgets('this really is a device, not the headless harness',
-        (tester) async {
+    testWidgets('this really is a device, not the headless harness', (
+      tester,
+    ) async {
       // If any of these stop holding, every other case in this file has
       // quietly become a slower copy of a widget test.
       expect(binding, isA<IntegrationTestWidgetsFlutterBinding>());
@@ -185,16 +303,23 @@ void main() {
       // is not, and the composer and call screens subtract it.
       late MediaQueryData data;
       await tester.pumpWidget(
-        _app(Builder(builder: (context) {
-          data = MediaQuery.of(context);
-          return const SizedBox();
-        })),
+        _app(
+          Builder(
+            builder: (context) {
+              data = MediaQuery.of(context);
+              return const SizedBox();
+            },
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
       expect(data.size.width, greaterThan(0));
-      expect(data.devicePixelRatio, greaterThan(1.0),
-          reason: 'a retina device, not the 1.0 of flutter_test');
+      expect(
+        data.devicePixelRatio,
+        greaterThan(1.0),
+        reason: 'a retina device, not the 1.0 of flutter_test',
+      );
       expect(
         data.padding.top,
         greaterThan(0),
@@ -228,8 +353,7 @@ void main() {
     // uniform glyphs make text wider than reality in some places and narrower
     // in others. This is the same gate against what a user sees.
     for (final entry in _surfaces().entries) {
-      testWidgets('${entry.key} survives 100%, 130% and 200%',
-          (tester) async {
+      testWidgets('${entry.key} survives 100%, 130% and 200%', (tester) async {
         final failures = <String>[];
 
         for (final viewport in _viewports.entries) {
@@ -241,8 +365,10 @@ void main() {
             await tester.pumpAndSettle();
 
             for (final overflow in _overflowsIn(tester)) {
-              failures.add('${entry.key} · ${viewport.key} · ${scale}x — '
-                  '$overflow');
+              failures.add(
+                '${entry.key} · ${viewport.key} · ${scale}x — '
+                '$overflow',
+              );
             }
           }
         }
@@ -251,7 +377,8 @@ void main() {
         expect(
           failures,
           isEmpty,
-          reason: 'scale-caused overflow with the real font:\n'
+          reason:
+              'scale-caused overflow with the real font:\n'
               '${failures.join('\n')}',
         );
       });
@@ -304,7 +431,9 @@ void main() {
         AssetConstants.back,
         package: UIConstants.packageName,
       );
-      provider.resolve(ImageConfiguration.empty).addListener(
+      provider
+          .resolve(ImageConfiguration.empty)
+          .addListener(
             ImageStreamListener(
               (info, _) {
                 if (!completer.isCompleted) completer.complete(info);
@@ -329,14 +458,19 @@ void main() {
 
   // =========================================================================
   group('localization resolves on device', () {
-    testWidgets('the delegates supply a real string, not a key',
-        (tester) async {
+    testWidgets('the delegates supply a real string, not a key', (
+      tester,
+    ) async {
       late String deleted;
       await tester.pumpWidget(
-        _app(Builder(builder: (context) {
-          deleted = Translations.of(context).thisMessageDeleted;
-          return Text(deleted);
-        })),
+        _app(
+          Builder(
+            builder: (context) {
+              deleted = Translations.of(context).thisMessageDeleted;
+              return Text(deleted);
+            },
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -359,8 +493,9 @@ void main() {
     // just as much as for the Kit's composer, and holding the pointer across
     // a frame does not help. So the composer is exercised through
     // `enterText` in the group below rather than by tapping it.
-    testWidgets('a single-select option reports the value it carries',
-        (tester) async {
+    testWidgets('a single-select option reports the value it carries', (
+      tester,
+    ) async {
       String? chosen;
       await tester.pumpWidget(
         _app(
@@ -386,8 +521,9 @@ void main() {
 
   // =========================================================================
   group('real text input', () {
-    testWidgets('the composer takes text through the platform text input',
-        (tester) async {
+    testWidgets('the composer takes text through the platform text input', (
+      tester,
+    ) async {
       // Headless, TextInput is a mock channel. On device this crosses into
       // UIKit and back, which is the only place the connection can break.
       final controller = TextEditingController();
@@ -509,8 +645,7 @@ void main() {
       expect(failures, isEmpty, reason: failures.join('\n'));
     });
 
-    testWidgets('every surface survives right-to-left at 200%',
-        (tester) async {
+    testWidgets('every surface survives right-to-left at 200%', (tester) async {
       // The Kit ships Arabic and Hebrew translations, so RTL is a shipped
       // configuration, not a hypothetical.
       final failures = <String>[];
@@ -537,6 +672,101 @@ void main() {
   });
 
   // =========================================================================
+  group('right to left with real fonts (FL5.1, N6)', () {
+    testWidgets('each piece drawn right to left is the left-to-right one '
+        'reflected', (tester) async {
+      final failures = <String>[];
+      for (final entry in _mirroredPieces().entries) {
+        Future<(Rect, List<Rect>)> draw(TextDirection d) async {
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(_arabic(d, entry.value()));
+          await tester.pumpAndSettle();
+          final frame = find.byKey(_rtlFrame);
+          return (tester.getRect(frame), _drawnIn(tester, frame));
+        }
+
+        final (frame, ltr) = await draw(TextDirection.ltr);
+        final (_, rtl) = await draw(TextDirection.rtl);
+        if (ltr.isEmpty) failures.add('${entry.key}: nothing drawn');
+        final miss = _unmatched(rtl, [for (final r in ltr) _mirror(r, frame)]);
+        if (miss != null) failures.add('${entry.key}: $miss');
+      }
+      expect(failures, isEmpty, reason: failures.join('\n'));
+    });
+
+    testWidgets('in RTL a sent bubble sits on the left, a received one on '
+        'the right', (tester) async {
+      await tester.pumpWidget(
+        _arabic(
+          TextDirection.rtl,
+          Column(
+            children: [
+              _bubbleRow(BubbleAlignment.right, 'مرسلة'),
+              _bubbleRow(BubbleAlignment.left, 'مستلمة'),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final frame = tester.getRect(find.byKey(_rtlFrame));
+      final bubbles = find.byType(CometChatMessageBubble);
+      expect(tester.getRect(bubbles.at(0)).left, closeTo(frame.left, 1));
+      expect(tester.getRect(bubbles.at(1)).right, closeTo(frame.right, 1));
+    });
+
+    testWidgets('an audio player stays left to right', (tester) async {
+      Future<List<Rect>> draw(TextDirection d) async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          _arabic(
+            d,
+            const CometChatAudioPlayer(
+              audioUrl: 'https://files.invalid/clip.m4a',
+              title: 'clip.m4a',
+              alignment: BubbleAlignment.left,
+              id: 9101,
+              metadata: {'audioDurationMs': 32000},
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        return _drawnIn(tester, find.byKey(_rtlFrame));
+      }
+
+      final ltr = await draw(TextDirection.ltr);
+      final rtl = await draw(TextDirection.rtl);
+      expect(ltr, isNotEmpty);
+      expect(_unmatched(rtl, ltr), isNull);
+    });
+
+    testWidgets('dates use Arabic-Indic digits when the kit is in Arabic', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _arabic(
+          TextDirection.rtl,
+          CometChatDate(
+            date: DateTime(2024, 3, 14, 9, 30),
+            pattern: DateTimePattern.dayDateTimeFormat,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final shown = tester
+          .widgetList<RichText>(
+            find.descendant(
+              of: find.byType(CometChatDate),
+              matching: find.byType(RichText),
+            ),
+          )
+          .map((t) => t.text.toPlainText())
+          .join();
+      expect(shown, matches(RegExp('[\u0660-\u0669]')), reason: shown);
+      expect(shown, isNot(matches(RegExp('[0-9]'))), reason: shown);
+    });
+  });
+
+  // =========================================================================
   group('theme resolves against the real platform', () {
     for (final brightness in Brightness.values) {
       testWidgets('the palette, typography and spacing resolve in '
@@ -553,12 +783,14 @@ void main() {
             localizationsDelegates: Translations.localizationsDelegates,
             supportedLocales: const [Locale('en')],
             theme: ThemeData(brightness: brightness),
-            home: Builder(builder: (context) {
-              palette = CometChatThemeHelper.getColorPalette(context);
-              typography = CometChatThemeHelper.getTypography(context);
-              spacing = CometChatThemeHelper.getSpacing(context);
-              return const Scaffold(body: SizedBox());
-            }),
+            home: Builder(
+              builder: (context) {
+                palette = CometChatThemeHelper.getColorPalette(context);
+                typography = CometChatThemeHelper.getTypography(context);
+                spacing = CometChatThemeHelper.getSpacing(context);
+                return const Scaffold(body: SizedBox());
+              },
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -575,10 +807,14 @@ void main() {
       // where headless always hands back light.
       late Brightness reported;
       await tester.pumpWidget(
-        _app(Builder(builder: (context) {
-          reported = MediaQuery.platformBrightnessOf(context);
-          return const SizedBox();
-        })),
+        _app(
+          Builder(
+            builder: (context) {
+              reported = MediaQuery.platformBrightnessOf(context);
+              return const SizedBox();
+            },
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 

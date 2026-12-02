@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import '../helpers/layout_direction_probe.dart';
 
 class MockCallButtonsBloc extends MockBloc<CallButtonsEvent, CallButtonsState>
     implements CallButtonsBloc {}
@@ -206,6 +207,25 @@ void main() {
         find.byType(IconButton),
         findsNothing,
         reason: 'both hide flags suppress the buttons',
+      );
+    });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          CometChatCallButtons(
+            group: Group(guid: 'g1', name: 'Team', type: 'public'),
+            callButtonsBloc: _bloc(),
+            layoutDirection: CometChatLayoutDirection.rtl,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        directionInside(tester, find.byType(CometChatCallButtons)),
+        TextDirection.rtl,
       );
     });
   });

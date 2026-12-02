@@ -46,6 +46,7 @@ import 'package:cometchat_sdk/src/domain/repositories/messages/message_repositor
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:network_image_mock/network_image_mock.dart';
+import '../../helpers/layout_direction_probe.dart';
 
 // ─── Sentinels ───────────────────────────────────────────────────────────────
 
@@ -500,6 +501,26 @@ void main() {
         );
       });
     }
+  });
+
+  testWidgets('layoutDirection rtl lays the component out right to left', (
+    tester,
+  ) async {
+    await mockNetworkImagesFor(() async {
+      await tester.pumpWidget(
+        _host(
+          CometChatPinnedMessages(
+            user: _alice,
+            layoutDirection: CometChatLayoutDirection.rtl,
+          ),
+        ),
+      );
+      await _load(tester);
+    });
+    expect(
+      directionInside(tester, find.byType(CometChatPinnedMessages)),
+      TextDirection.rtl,
+    );
   });
 
   group('CometChatPinnedMessagesStyle prop matrix', () {

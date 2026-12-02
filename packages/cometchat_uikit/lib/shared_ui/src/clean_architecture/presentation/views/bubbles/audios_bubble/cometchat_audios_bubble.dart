@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart' as vp;
@@ -14,6 +15,7 @@ import '../../../../core/utils/platform_utils/platform_file_utils.dart'
     as platform_file;
 import '../../../../core/utils/platform_utils/web_download.dart'
     as web_download;
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// Renders an **audio message** (1..N audio attachments, NOT voice notes) as a
 /// stack of inline player rows — audio icon, play/pause, flat seek slider,
@@ -224,7 +226,7 @@ class _AudioListState extends State<_AudioList> {
                                 context,
                               ).fileListShowMore.replaceAll(
                                 '{count}',
-                                '${audios.length - 3}',
+                                kitDigits(context, '${audios.length - 3}'),
                               ),
                         style: TextStyle(
                           color: actionColor,
@@ -791,118 +793,123 @@ class _AudioRowState extends State<_AudioRow> {
         color: rowBg,
         borderRadius: widget.borderRadius,
       ),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: _onLeadingTap,
-            child: CircleAvatar(
-              radius: 18,
-              backgroundColor: accent,
-              child: _busy
-                  ? SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          _sent
-                              ? (colors.primary ?? Colors.blue)
-                              : Colors.white,
+      // The player row (play, name, seek bar, clock, download) stays left to
+      // right in every language (FL4.2, ENG-41278).
+      child: CometChatLayoutDirectionScope(
+        isMediaPlayer: true,
+        child: Row(
+          children: [
+            GestureDetector(
+              onTap: _onLeadingTap,
+              child: CircleAvatar(
+                radius: 18,
+                backgroundColor: accent,
+                child: _busy
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            _sent
+                                ? (colors.primary ?? Colors.blue)
+                                : Colors.white,
+                          ),
                         ),
+                      )
+                    : Icon(
+                        leadingIcon,
+                        color:
+                            style?.playIconColor ??
+                            (_sent
+                                ? (colors.primary ?? Colors.blue)
+                                : Colors.white),
+                        size: 22,
                       ),
-                    )
-                  : Icon(
-                      leadingIcon,
-                      color:
-                          style?.playIconColor ??
-                          (_sent
-                              ? (colors.primary ?? Colors.blue)
-                              : Colors.white),
-                      size: 22,
-                    ),
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.attachment.fileName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: mainColor,
-                  ).merge(style?.nameTextStyle),
-                ),
-                SizedBox(
-                  height: 20,
-                  child: SliderTheme(
-                    data: SliderTheme.of(context).copyWith(
-                      trackHeight: 2,
-                      thumbShape: const RoundSliderThumbShape(
-                        enabledThumbRadius: 5,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.attachment.fileName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: mainColor,
+                    ).merge(style?.nameTextStyle),
+                  ),
+                  SizedBox(
+                    height: 20,
+                    child: SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 2,
+                        thumbShape: const RoundSliderThumbShape(
+                          enabledThumbRadius: 5,
+                        ),
+                        overlayShape: const RoundSliderOverlayShape(
+                          overlayRadius: 10,
+                        ),
+                        padding: EdgeInsets.zero,
+                        thumbColor: style?.sliderThumbColor,
                       ),
-                      overlayShape: const RoundSliderOverlayShape(
-                        overlayRadius: 10,
+                      child: Slider(
+                        value: posMs,
+                        max: maxMs <= 0 ? 1.0 : maxMs,
+                        activeColor: style?.sliderActiveColor ?? accent,
+                        inactiveColor:
+                            style?.sliderInactiveColor ??
+                            subColor.withValues(alpha: 0.35),
+                        onChanged: ready
+                            ? (v) => _controller?.seekTo(
+                                Duration(milliseconds: v.round()),
+                              )
+                            : null,
                       ),
-                      padding: EdgeInsets.zero,
-                      thumbColor: style?.sliderThumbColor,
-                    ),
-                    child: Slider(
-                      value: posMs,
-                      max: maxMs <= 0 ? 1.0 : maxMs,
-                      activeColor: style?.sliderActiveColor ?? accent,
-                      inactiveColor:
-                          style?.sliderInactiveColor ??
-                          subColor.withValues(alpha: 0.35),
-                      onChanged: ready
-                          ? (v) => _controller?.seekTo(
-                              Duration(milliseconds: v.round()),
-                            )
-                          : null,
                     ),
                   ),
-                ),
-                Text(
-                  clock,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: subColor,
-                  ).merge(style?.durationTextStyle),
-                ),
-              ],
+                  Text(
+                    kitDigits(context, clock),
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: subColor,
+                    ).merge(style?.durationTextStyle),
+                  ),
+                ],
+              ),
             ),
-          ),
-          // Download-only affordance while the file isn't on the device
-          // (native cache / web browser download).
-          if (_showDownload && !_busy) ...[
-            const SizedBox(width: 6),
-            Semantics(
-              button: true,
-              label: Translations.of(context).download,
-              child: GestureDetector(
-                onTap: _onDownloadTap,
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  // The UIKit's own download glyph — same asset the legacy
-                  // file bubble ships (reference design).
-                  child: Image.asset(
-                    AssetConstants.download,
-                    excludeFromSemantics: true,
-                    height: 22,
-                    width: 22,
-                    package: UIConstants.packageName,
-                    color: style?.downloadIconColor ?? accent,
+            // Download-only affordance while the file isn't on the device
+            // (native cache / web browser download).
+            if (_showDownload && !_busy) ...[
+              const SizedBox(width: 6),
+              Semantics(
+                button: true,
+                label: Translations.of(context).download,
+                child: GestureDetector(
+                  onTap: _onDownloadTap,
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    // The UIKit's own download glyph — same asset the legacy
+                    // file bubble ships (reference design).
+                    child: Image.asset(
+                      AssetConstants.download,
+                      excludeFromSemantics: true,
+                      height: 22,
+                      width: 22,
+                      package: UIConstants.packageName,
+                      color: style?.downloadIconColor ?? accent,
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

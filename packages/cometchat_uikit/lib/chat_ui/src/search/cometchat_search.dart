@@ -5,9 +5,13 @@ import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart' as cc;
 import '../conversations/utils/conversation_subtitle_utils.dart';
 import '../../../shared_ui/src/clean_architecture/presentation/views/misc/message_preview_subtitle.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
 import '../../../shared_ui/src/offline/offline_list_errors.dart';
 import '../../../shared_ui/src/offline/offline_list_states.dart';
 import '../../../shared_ui/src/offline/offline_media.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 /// Full-screen search widget for conversations and messages.
 ///
@@ -16,6 +20,7 @@ import '../../../shared_ui/src/offline/offline_media.dart';
 class CometChatSearch extends StatefulWidget {
   const CometChatSearch({
     super.key,
+    this.layoutDirection,
     this.onBack,
     this.onConversationClicked,
     this.onMessageClicked,
@@ -107,11 +112,22 @@ class CometChatSearch extends StatefulWidget {
   final ConversationsRequestBuilder? conversationsRequestBuilder;
   final MessagesRequestBuilder? messagesRequestBuilder;
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   @override
   State<CometChatSearch> createState() => _CometChatSearchState();
 }
 
-class _CometChatSearchState extends State<CometChatSearch> {
+class _CometChatSearchState extends State<CometChatSearch>
+    with LayoutDirectionOwner<CometChatSearch> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   late final SearchBloc _searchBloc;
   bool _isExternalBloc = false;
   late final TextEditingController _textController;
@@ -286,6 +302,15 @@ class _CometChatSearchState extends State<CometChatSearch> {
 
   @override
   Widget build(BuildContext context) {
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
+
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     return BlocListener<SearchBloc, SearchState>(
       bloc: _searchBloc,
       listener: (context, state) => _reportSearchState(state),
@@ -442,7 +467,15 @@ class _CometChatSearchState extends State<CometChatSearch> {
               final isSelected = state.selectedFilters.contains(filter.label);
               return SearchFilterChip(
                 label: filter.label,
-                icon: filter.icon,
+                // Video camera mirrors in RTL on Android and web (FL2.1).
+                icon: switch (filter.icon) {
+                  final IconData icon => platformMirroredIcon(
+                    icon,
+                    context,
+                    layoutDirection: widget.layoutDirection,
+                  ),
+                  null => null,
+                },
                 isSelected: isSelected,
                 onTap: () => _searchBloc.add(SearchFilterToggled(filter.label)),
                 colorPalette: colorPalette,
@@ -801,7 +834,7 @@ class _CometChatSearchState extends State<CometChatSearch> {
     final unreadCount = conversation.unreadMessageCount;
 
     return Padding(
-      padding: EdgeInsets.only(left: spacing.padding2 ?? 0),
+      padding: EdgeInsetsDirectional.only(start: spacing.padding2 ?? 0),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -982,7 +1015,11 @@ class _CometChatSearchState extends State<CometChatSearch> {
           message: message,
           title: conversationTitle,
           subtitlePrefix: _senderPrefix(message),
-          subtitleIcon: Icons.videocam_outlined,
+          subtitleIcon: platformMirroredIcon(
+            Icons.videocam_outlined,
+            context,
+            layoutDirection: widget.layoutDirection,
+          ),
           subtitle: AttachmentUtils.previewSubtitleFor(mediaMsg, context),
           trailing: _mediaThumb(mediaMsg, isVideo: true),
         );
@@ -1094,11 +1131,12 @@ class _CometChatSearchState extends State<CometChatSearch> {
     if (sender == null) return '';
     final loggedInUid = CometChatUIKit.loggedInUser?.uid;
     if (loggedInUid != null && sender.uid == loggedInUid) {
-      return '${cc.Translations.of(context).you}:';
+      return '${isolatedAt(context, cc.Translations.of(context).you)}:';
     }
     final name = sender.name.trim();
     if (name.isEmpty) return '';
-    return '${name.split(' ').first}:';
+    // The name keeps its own direction inside the line (FL3.1).
+    return '${isolatedAt(context, name.split(' ').first)}:';
   }
 
   /// Trailing thumbnail for an image/video search row — the message's first
@@ -1303,7 +1341,9 @@ class _CometChatSearchState extends State<CometChatSearch> {
             children: [
               if (leading != null)
                 Padding(
-                  padding: EdgeInsets.only(right: spacing.padding3 ?? 0),
+                  padding: EdgeInsetsDirectional.only(
+                    end: spacing.padding3 ?? 0,
+                  ),
                   child: leading,
                 ),
               Expanded(
@@ -1336,7 +1376,9 @@ class _CometChatSearchState extends State<CometChatSearch> {
               ),
               if (trailing != null)
                 Padding(
-                  padding: EdgeInsets.only(left: spacing.padding2 ?? 0),
+                  padding: EdgeInsetsDirectional.only(
+                    start: spacing.padding2 ?? 0,
+                  ),
                   child: trailing,
                 ),
             ],

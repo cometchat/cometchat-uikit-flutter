@@ -641,6 +641,14 @@ class TranslationsZh extends Translations {
 
   @override
   String get newMessages => '新留言';
+  @override
+  String get newLabel => '新';
+
+  @override
+  String get notificationFeedEmptyTitle => '这里还没有内容';
+
+  @override
+  String get notificationFeedEmptySubtitle => '有新动态时会显示在这里。';
 
   @override
   String get newMessage => '新消息';
@@ -2263,6 +2271,14 @@ class TranslationsZhTw extends TranslationsZh {
 
   @override
   String get newMessages => '新訊息';
+  @override
+  String get newLabel => '新';
+
+  @override
+  String get notificationFeedEmptyTitle => '這裡還沒有內容';
+
+  @override
+  String get notificationFeedEmptySubtitle => '有新動態時會顯示在這裡。';
 
   @override
   String get newMessage => '新訊息';

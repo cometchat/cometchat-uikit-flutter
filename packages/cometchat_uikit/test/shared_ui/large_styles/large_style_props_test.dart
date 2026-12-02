@@ -8,6 +8,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../helpers/layout_direction_probe.dart';
 
 class MockMessageInformationBloc
     extends MockBloc<MessageInformationEvent, MessageInformationState>
@@ -351,6 +352,30 @@ void _remainingStyles() {
       );
       await _settle(tester);
       expect(find.text('Message info'), findsOneWidget);
+    });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CometChatMessageInformation(
+              message: _message(),
+              messageInformationBloc: _infoBloc(),
+              layoutDirection: CometChatLayoutDirection.rtl,
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+      expect(
+        directionInside(tester, find.byType(CometChatMessageInformation)),
+        TextDirection.rtl,
+      );
     });
   });
 }

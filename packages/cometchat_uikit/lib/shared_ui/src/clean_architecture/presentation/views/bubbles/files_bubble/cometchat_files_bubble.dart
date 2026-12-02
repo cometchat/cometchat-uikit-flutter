@@ -13,6 +13,7 @@ import '../../../../core/utils/platform_utils/platform_file_utils.dart'
     as platform_file;
 import '../../../../core/utils/platform_utils/web_download.dart'
     as web_download;
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// Renders a **file message** (1..N attachments) as a connected vertical stack
 /// of rounded file cards — colour-coded type icon, file name, "size • TYPE"
@@ -188,8 +189,12 @@ class _FileListState extends State<_FileList> {
                       Text(
                         _expanded
                             ? Translations.of(context).fileListShowLess
-                            : Translations.of(context).fileListShowMore
-                                  .replaceAll('{count}', '${files.length - 3}'),
+                            : Translations.of(
+                                context,
+                              ).fileListShowMore.replaceAll(
+                                '{count}',
+                                kitDigits(context, '${files.length - 3}'),
+                              ),
                         style: TextStyle(
                           color: actionColor,
                           fontSize: 13,
@@ -444,7 +449,14 @@ class _FileCardState extends State<_FileCard> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${_fmtSize(a.fileSize ?? 0)} • ${_ext().toUpperCase()}',
+                      // Only the size takes the kit's digits; the extension
+                      // is the file's own ("MP3", not "MP٣").
+                      '${kitDigits(context, _fmtSize(a.fileSize ?? 0))} • '
+                      '${_ext().toUpperCase()}',
+                      // The kit's own "5 B • TXT" line reads in the kit
+                      // language's direction, so the size keeps its order in
+                      // an English kit set to RTL (FL3.1, D-d).
+                      textDirection: kitTextDirection(context),
                       maxLines: scaledMaxLines(context),
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

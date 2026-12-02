@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../cometchat_chat_uikit.dart';
 import '../../../../shared_ui/src/logging/cometchat_log.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
 
 /// [CometChatStickerKeyboard] renders a keyboard consisting of stickers provided by the extension
 ///
@@ -263,6 +264,9 @@ class _CometChatStickerKeyboardState extends State<CometChatStickerKeyboard> {
                         child: Image.asset(
                           AssetConstants.stickerFilled,
                           package: UIConstants.packageName,
+                          matchTextDirection: assetMirrorsInRtl(
+                            AssetConstants.stickerFilled,
+                          ),
                           height: 60,
                           width: 60,
                           color: colorPalette.iconTertiary,

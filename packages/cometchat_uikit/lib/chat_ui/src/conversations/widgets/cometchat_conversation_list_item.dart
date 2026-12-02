@@ -3,6 +3,9 @@ import '../../../../cometchat_chat_uikit.dart';
 import '../utils/status_indicator_helper.dart';
 import '../utils/conversation_utils.dart' as conv_utils;
 import '../utils/conversation_subtitle_utils.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
 import '../../../../shared_ui/src/offline/conversations_offline.dart';
 import '../../../../shared_ui/src/offline/offline_gate.dart';
 
@@ -485,9 +488,9 @@ class CometChatConversationListItem extends StatelessWidget {
     final checkBoxStrokeWidth = effectiveStyle.checkBoxStrokeWidth ?? 1.5;
     final selectIcon = effectiveStyle.checkBoxSelectIcon;
     return Padding(
-      padding: EdgeInsets.only(
-        left: effectiveSpacing.padding3 ?? 12,
-        right: effectiveSpacing.padding2 ?? 8,
+      padding: EdgeInsetsDirectional.only(
+        start: effectiveSpacing.padding3 ?? 12,
+        end: effectiveSpacing.padding2 ?? 8,
       ),
       child: SizedBox(
         width: 20,
@@ -582,7 +585,7 @@ class CometChatConversationListItem extends StatelessWidget {
     );
 
     return Padding(
-      padding: EdgeInsets.only(right: effectiveSpacing.padding3 ?? 12),
+      padding: EdgeInsetsDirectional.only(end: effectiveSpacing.padding3 ?? 12),
       child: Stack(
         children: [
           CometChatAvatar(
@@ -595,8 +598,8 @@ class CometChatConversationListItem extends StatelessWidget {
             style: effectiveAvatarStyle,
           ),
           if (_shouldShowStatusIndicator())
-            Positioned(
-              right: 0,
+            PositionedDirectional(
+              end: 0,
               bottom: 0,
               child: CometChatStatusIndicator(
                 height: statusIndicatorHeight ?? 14,
@@ -691,6 +694,8 @@ class CometChatConversationListItem extends StatelessWidget {
 
       return Text(
         typingText,
+        textDirection: kitTextDirection(context),
+        textAlign: screenStartAlign(context),
         style:
             (typingIndicatorStyle?.textStyle ??
                     effectiveStyle.typingIndicatorStyle?.textStyle ??
@@ -716,7 +721,7 @@ class CometChatConversationListItem extends StatelessWidget {
             SizedBox(width: effectiveSpacing.padding1 ?? 4),
           ],
           Icon(
-            Icons.subdirectory_arrow_right,
+            threadArrowIconAt(context),
             color: effectiveColorPalette.iconSecondary,
             size: 16,
           ),
@@ -759,7 +764,7 @@ class CometChatConversationListItem extends StatelessWidget {
       if (conversation.conversationWith is User) {
         return Translations.of(context).isTyping;
       } else {
-        return '${typingIndicators.first.sender.name} ${Translations.of(context).isTyping}';
+        return '${isolatedAt(context, typingIndicators.first.sender.name)} ${Translations.of(context).isTyping}';
       }
     }
     // Multiple people typing - use simple format "N people are typing..."
@@ -923,7 +928,9 @@ class CometChatConversationListItem extends StatelessWidget {
     }
 
     return Padding(
-      padding: EdgeInsets.only(left: effectiveSpacing.padding2 ?? 0),
+      padding: EdgeInsetsDirectional.only(
+        start: effectiveSpacing.padding2 ?? 0,
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -948,8 +955,8 @@ class CometChatConversationListItem extends StatelessWidget {
                 // placed it (a self pin or an admin/app_system pin).
                 if (conversation.pinnedBy != null)
                   Padding(
-                    padding: EdgeInsets.only(
-                      right: effectiveSpacing.padding1 ?? 4,
+                    padding: EdgeInsetsDirectional.only(
+                      end: effectiveSpacing.padding1 ?? 4,
                     ),
                     child: Icon(
                       Icons.push_pin,

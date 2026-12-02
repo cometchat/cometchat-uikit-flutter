@@ -4,6 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../cometchat_chat_uikit.dart';
 import '../../../../cometchat_chat_uikit.dart' as cc;
 import '../../../../shared_ui/src/clean_architecture/core/utils/thread_toast.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 /// [CometChatThreadedHeader] is a widget that displays a parent message
 /// and its reply count in a threaded conversation view.
@@ -21,6 +24,7 @@ import '../../../../shared_ui/src/clean_architecture/core/utils/thread_toast.dar
 class CometChatThreadedHeader extends StatefulWidget {
   const CometChatThreadedHeader({
     super.key,
+    this.layoutDirection,
     required this.parentMessage,
     this.messageActionView,
     this.style,
@@ -95,12 +99,23 @@ class CometChatThreadedHeader extends StatefulWidget {
   ///supply a reply count without a live SDK.
   final ThreadedHeaderBloc? threadedHeaderBloc;
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   @override
   State<CometChatThreadedHeader> createState() =>
       _CometChatThreadedHeaderState();
 }
 
-class _CometChatThreadedHeaderState extends State<CometChatThreadedHeader> {
+class _CometChatThreadedHeaderState extends State<CometChatThreadedHeader>
+    with LayoutDirectionOwner<CometChatThreadedHeader> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   /// BLoC for managing threaded header state
   late ThreadedHeaderBloc _bloc;
   bool _isExternalBloc = false;
@@ -410,7 +425,10 @@ class _CometChatThreadedHeaderState extends State<CometChatThreadedHeader> {
         children: [
           Expanded(
             child: Text(
-              "$replyCount ${replyCount > 1 ? cc.Translations.of(context).replies : cc.Translations.of(context).reply}",
+              kitDigits(
+                context,
+                "$replyCount ${replyCount > 1 ? cc.Translations.of(context).replies : cc.Translations.of(context).reply}",
+              ),
               style:
                   TextStyle(
                         color:
@@ -433,6 +451,15 @@ class _CometChatThreadedHeaderState extends State<CometChatThreadedHeader> {
 
   @override
   Widget build(BuildContext context) {
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
+
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     return BlocBuilder<ThreadedHeaderBloc, ThreadedHeaderState>(
       bloc: _bloc,
       builder: (context, state) {

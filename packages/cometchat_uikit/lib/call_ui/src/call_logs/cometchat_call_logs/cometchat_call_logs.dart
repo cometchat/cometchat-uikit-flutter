@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../cometchat_calls_uikit.dart';
@@ -7,6 +6,10 @@ import '../../../../cometchat_chat_uikit.dart' as cc;
 import '../../../../cometchat_chat_uikit.dart';
 import '../../../../src/call_errors.dart';
 import '../../../../src/call_logs_load_more_retry.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/icon_mirroring.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
+import 'package:cometchat_chat_uikit/src/layout_direction_owner.dart';
 
 ///[CometChatCallLogs] is a component that displays a list of callLogs with the help of [CometChatListBase] and [CometChatListItem]
 ///fetched callLogs are listed down in order of recent activity
@@ -26,6 +29,7 @@ import '../../../../src/call_logs_load_more_retry.dart';
 class CometChatCallLogs extends StatefulWidget {
   const CometChatCallLogs({
     super.key,
+    this.layoutDirection,
     this.listItemView,
     this.subTitleView,
     this.backButton,
@@ -209,11 +213,22 @@ class CometChatCallLogs extends StatefulWidget {
   ///This allows for custom bloc implementations with overridden hooks.
   final CallLogsBloc? callLogsBloc;
 
+  /// The direction this component lays out in:
+  /// [CometChatLayoutDirection.ltr] or [CometChatLayoutDirection.rtl]. It
+  /// overrides the UI Kit's global `layoutDirection` for this component and
+  /// everything inside it. Leave it null to inherit from an enclosing kit
+  /// component or the global setting.
+  final CometChatLayoutDirection? layoutDirection;
+
   @override
   State<CometChatCallLogs> createState() => _CometChatCallLogsState();
 }
 
-class _CometChatCallLogsState extends State<CometChatCallLogs> {
+class _CometChatCallLogsState extends State<CometChatCallLogs>
+    with LayoutDirectionOwner<CometChatCallLogs> {
+  @override
+  CometChatLayoutDirection? get ownLayoutDirection => widget.layoutDirection;
+
   /// BLoC to manage call logs state
   late CallLogsBloc _callLogsBloc;
 
@@ -325,6 +340,15 @@ class _CometChatCallLogsState extends State<CometChatCallLogs> {
 
   @override
   Widget build(BuildContext context) {
+    return CometChatLayoutDirectionScope(
+      layoutDirection: widget.layoutDirection,
+      child: Builder(builder: _buildInLayoutDirection),
+    );
+  }
+
+  /// The component's content, built inside its layout direction, so
+  /// everything here reads the resolved direction from [context].
+  Widget _buildInLayoutDirection(BuildContext context) {
     return BlocProvider.value(
       value: _callLogsBloc,
       child: CometChatListBase(
@@ -438,7 +462,7 @@ class _CometChatCallLogsState extends State<CometChatCallLogs> {
 
     if (callDate == today) return cc.Translations.of(context).today;
     if (callDate == yesterday) return cc.Translations.of(context).yesterday;
-    return DateFormat('MMM d, yyyy').format(date);
+    return formatKitDate(context, 'MMM d, yyyy', date);
   }
 
   /// Section header shown above the first log of each date bucket.
@@ -599,6 +623,12 @@ class _CometChatCallLogsState extends State<CometChatCallLogs> {
     final Offset offset = renderBox.localToGlobal(Offset.zero);
     final Size size = renderBox.size;
 
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(
+        context,
+        layoutDirection: widget.layoutDirection,
+      ).name,
+    );
     showMenu(
       context: context,
       position: RelativeRect.fromLTRB(
@@ -610,22 +640,25 @@ class _CometChatCallLogsState extends State<CometChatCallLogs> {
       items: options.map((option) {
         return PopupMenuItem(
           onTap: option.onClick,
-          child: Row(
-            children: [
-              if (option.iconWidget != null) ...[
-                option.iconWidget!,
-                const SizedBox(width: 8),
-              ] else if (option.icon != null) ...[
-                Image.network(
-                  option.icon!,
-                  width: 24,
-                  height: 24,
-                  color: option.iconTint,
-                ),
-                const SizedBox(width: 8),
+          child: CometChatLayoutDirectionScope(
+            layoutDirection: openerDirection,
+            child: Row(
+              children: [
+                if (option.iconWidget != null) ...[
+                  option.iconWidget!,
+                  const SizedBox(width: 8),
+                ] else if (option.icon != null) ...[
+                  Image.network(
+                    option.icon!,
+                    width: 24,
+                    height: 24,
+                    color: option.iconTint,
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Text(option.title ?? '', style: option.titleStyle),
               ],
-              Text(option.title ?? '', style: option.titleStyle),
-            ],
+            ),
           ),
         );
       }).toList(),
@@ -643,7 +676,11 @@ class _CometChatCallLogsState extends State<CometChatCallLogs> {
     } else {
       IconData iconData = (callLog.type == CallTypeConstants.audioCall)
           ? Icons.call_outlined
-          : Icons.videocam_outlined;
+          : platformMirroredIcon(
+              Icons.videocam_outlined,
+              context,
+              layoutDirection: widget.layoutDirection,
+            );
 
       Widget? icon = (callLog.type == CallTypeConstants.audioCall)
           ? widget.audioCallIcon
@@ -694,7 +731,7 @@ class _CometChatCallLogsState extends State<CometChatCallLogs> {
       return Row(
         children: [
           Padding(
-            padding: EdgeInsets.only(right: spacing.padding1 ?? 4),
+            padding: EdgeInsetsDirectional.only(end: spacing.padding1 ?? 4),
             child: CallUtils.getCallIcon(
               context,
               callLog,
@@ -768,7 +805,9 @@ class _CometChatCallLogsState extends State<CometChatCallLogs> {
               child: Row(
                 children: [
                   Padding(
-                    padding: EdgeInsets.only(right: spacing.padding3 ?? 0),
+                    padding: EdgeInsetsDirectional.only(
+                      end: spacing.padding3 ?? 0,
+                    ),
                     child: const CircleAvatar(
                       radius: 24,
                       backgroundColor: Colors.grey,
@@ -804,7 +843,9 @@ class _CometChatCallLogsState extends State<CometChatCallLogs> {
                   ),
                   const Spacer(),
                   Padding(
-                    padding: EdgeInsets.only(right: spacing.padding3 ?? 0),
+                    padding: EdgeInsetsDirectional.only(
+                      end: spacing.padding3 ?? 0,
+                    ),
                     child: Container(
                       height: 32,
                       width: 32,

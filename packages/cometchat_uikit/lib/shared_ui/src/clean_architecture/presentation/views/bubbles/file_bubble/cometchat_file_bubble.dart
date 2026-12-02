@@ -7,8 +7,8 @@ import 'package:url_launcher/url_launcher.dart';
 import "../../../../clean_architecture.dart";
 import '../../../../core/utils/platform_utils/web_download.dart'
     as web_download;
-import 'package:intl/intl.dart';
 import '../../../../../logging/cometchat_log.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 ///[CometChatFileBubble] creates a widget that gives file bubble
 ///
@@ -439,13 +439,17 @@ class _CometChatFileBubbleState extends State<CometChatFileBubble> {
   }
 
   String _formatDate(DateTime? date) {
-    return DateFormat('d MMM, yyyy').format(date ?? DateTime.now());
+    return formatKitDate(context, 'd MMM, yyyy', date ?? DateTime.now());
   }
 
+  /// "15 May, 2025 • 1 MB • PDF". The date and size are the kit's own and
+  /// take the kit language's digits; the extension is the file's and is
+  /// shown as given, so an Arabic kit shows "MP3", not "MP٣".
   String _getDefaultSubtitle() {
     final ext = (widget.fileExtension ?? _getFileExtension() ?? "")
         .toUpperCase();
-    return "${_formatDate(widget.dateTime)} • ${_formatFileSize(widget.fileSize ?? 0)} • $ext";
+    final size = kitDigits(context, _formatFileSize(widget.fileSize ?? 0));
+    return "${_formatDate(widget.dateTime)} • $size • $ext";
   }
 
   Color? _getTitleColor() {
@@ -531,7 +535,7 @@ class _CometChatFileBubbleState extends State<CometChatFileBubble> {
         margin: widget.margin,
         padding:
             widget.padding ??
-            EdgeInsets.fromLTRB(
+            EdgeInsetsDirectional.fromSTEB(
               _spacing.padding1 ?? 0,
               _spacing.padding2 ?? 0,
               0,
@@ -575,6 +579,13 @@ class _CometChatFileBubbleState extends State<CometChatFileBubble> {
                     ),
                     Text(
                       widget.subtitle ?? _getDefaultSubtitle(),
+                      // The kit's own "15 May, 2025 • 1 MB • PDF" line reads
+                      // in the kit language's direction, so the date keeps
+                      // its order in an English kit set to RTL (FL3.1, D-d).
+                      // An app's subtitle is shown as given.
+                      textDirection: widget.subtitle == null
+                          ? kitTextDirection(context)
+                          : null,
                       style:
                           TextStyle(
                                 fontSize:

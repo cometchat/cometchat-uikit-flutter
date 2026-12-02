@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 import '../../../../clean_architecture.dart';
 import 'waveform_utils.dart';
 import 'gesture_waveform.dart';
 import '../../../../../logging/cometchat_log.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// Single-audio player widget (lazy loading + gesture-controlled waveform).
 ///
@@ -411,56 +413,62 @@ class _CometChatAudioPlayerState extends State<CometChatAudioPlayer> {
       child: SizedBox(
         height: widget.height,
         width: widget.width,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Play/Pause Button
-            _buildPlayButton(isRight, playState, isInitializing),
-            SizedBox(width: gap),
-            // Waveform and Duration
-            Flexible(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Waveform — uses ValueListenableBuilder so only the painter repaints
-                  RepaintBoundary(
-                    child: ValueListenableBuilder<double>(
-                      valueListenable: _progressNotifier,
-                      builder: (context, progress, _) {
-                        return _buildWaveform(
-                          progress,
-                          isRight,
-                          barWidth,
-                          barSpacing,
+        // Play, waveform and duration stay left to right in every language
+        // (FL4.2, ENG-41278).
+        child: CometChatLayoutDirectionScope(
+          isMediaPlayer: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Play/Pause Button
+              _buildPlayButton(isRight, playState, isInitializing),
+              SizedBox(width: gap),
+              // Waveform and Duration
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Waveform — uses ValueListenableBuilder so only the painter repaints
+                    RepaintBoundary(
+                      child: ValueListenableBuilder<double>(
+                        valueListenable: _progressNotifier,
+                        builder: (context, progress, _) {
+                          return _buildWaveform(
+                            progress,
+                            isRight,
+                            barWidth,
+                            barSpacing,
+                          );
+                        },
+                      ),
+                    ),
+                    SizedBox(height: _spacing.padding ?? 4),
+                    // Duration — uses ValueListenableBuilder
+                    ValueListenableBuilder<String>(
+                      valueListenable: _durationNotifier,
+                      builder: (context, durationText, _) {
+                        return Text(
+                          kitDigits(context, durationText),
+                          style: TextStyle(
+                            color:
+                                _style.durationTextColor ??
+                                (isRight
+                                    ? _colorPalette.white
+                                    : _colorPalette.neutral600),
+                            fontSize:
+                                _typography.caption2?.regular?.fontSize ?? 12,
+                            fontWeight:
+                                _typography.caption2?.regular?.fontWeight,
+                          ).merge(_style.durationTextStyle),
                         );
                       },
                     ),
-                  ),
-                  SizedBox(height: _spacing.padding ?? 4),
-                  // Duration — uses ValueListenableBuilder
-                  ValueListenableBuilder<String>(
-                    valueListenable: _durationNotifier,
-                    builder: (context, durationText, _) {
-                      return Text(
-                        durationText,
-                        style: TextStyle(
-                          color:
-                              _style.durationTextColor ??
-                              (isRight
-                                  ? _colorPalette.white
-                                  : _colorPalette.neutral600),
-                          fontSize:
-                              _typography.caption2?.regular?.fontSize ?? 12,
-                          fontWeight: _typography.caption2?.regular?.fontWeight,
-                        ).merge(_style.durationTextStyle),
-                      );
-                    },
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

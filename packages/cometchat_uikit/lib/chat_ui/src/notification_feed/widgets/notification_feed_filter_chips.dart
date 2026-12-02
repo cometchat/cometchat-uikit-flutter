@@ -3,6 +3,7 @@ import 'package:cometchat_sdk/cometchat_sdk.dart' hide CardMessage;
 
 import '../../../../shared_ui/l10n/translations.dart';
 import '../cometchat_notification_feed_style.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// Horizontal scrollable row of filter chips for the notification feed.
 ///
@@ -60,7 +61,7 @@ class NotificationFeedFilterChips extends StatelessWidget {
             ...categories.map((category) {
               final unread = categoryUnreadCounts[category.id] ?? 0;
               return Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsetsDirectional.only(end: 8),
                 child: _buildChip(
                   label: category.label,
                   isActive: activeCategory == category.id,
@@ -139,12 +140,18 @@ class NotificationFeedFilterChips extends StatelessWidget {
       height: 22,
       alignment: Alignment.center,
       decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
-      child: Text(
-        count > 99 ? '99+' : count.toString(),
-        style:
-            (style.badgeTextStyle ??
-                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))
-                .copyWith(color: textColor),
+      // A Builder for the context that picks the kit's digits (FL3.1).
+      child: Builder(
+        builder: (context) => Text(
+          kitDigits(context, count > 99 ? '99+' : count.toString()),
+          style:
+              (style.badgeTextStyle ??
+                      const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ))
+                  .copyWith(color: textColor),
+        ),
       ),
     );
   }

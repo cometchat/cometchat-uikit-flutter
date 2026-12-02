@@ -9,6 +9,8 @@ import '../../../../core/utils/platform_utils/platform_image_utils.dart'
     as platform_image;
 import 'image_viewer.dart';
 import '../../../../../logging/cometchat_log.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 import '../../../../../offline/offline_hub_event.dart';
 import '../../../../../offline/offline_media.dart';
 
@@ -431,17 +433,26 @@ class _CometChatImageBubbleState extends State<CometChatImageBubble> {
           : widget.onClick ??
                 () {
                   if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty) {
+                    final openerDirection = CometChatLayoutDirection.values
+                        .byName(
+                          CometChatLayoutDirectionScope.resolve(context).name,
+                        );
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => ImageViewer(
-                          // Offline on: the copy saved on the phone.
-                          imageUrl: kIsWeb
-                              ? widget.imageUrl!
-                              : _offlinePath ?? widget.imageUrl!,
-                          placeholderImage: widget.placeholderImage,
-                          placeHolderImagePackageName:
-                              widget.placeHolderImagePackageName,
+                        builder: (_) => CometChatLayoutDirectionScope(
+                          layoutDirection: openerDirection,
+                          child: Builder(
+                            builder: (context) => ImageViewer(
+                              // Offline on: the copy saved on the phone.
+                              imageUrl: kIsWeb
+                                  ? widget.imageUrl!
+                                  : _offlinePath ?? widget.imageUrl!,
+                              placeholderImage: widget.placeholderImage,
+                              placeHolderImagePackageName:
+                                  widget.placeHolderImagePackageName,
+                            ),
+                          ),
                         ),
                       ),
                     );

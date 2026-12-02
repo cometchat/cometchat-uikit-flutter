@@ -26,6 +26,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:network_image_mock/network_image_mock.dart';
 
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
+import '../../../helpers/layout_direction_probe.dart';
 
 // ─── Mocks & Fakes ───────────────────────────────────────────────────────────
 
@@ -785,6 +786,26 @@ void main() {
 
       expect(find.text('Chats'), findsOneWidget);
     });
+
+    testWidgets('layoutDirection rtl lays the component out right to left', (
+      tester,
+    ) async {
+      await mockNetworkImagesFor(() async {
+        await tester.pumpWidget(
+          _wrap(
+            CometChatConversations(
+              conversationsBloc: _loadedBloc(),
+              layoutDirection: CometChatLayoutDirection.rtl,
+            ),
+          ),
+        );
+        await tester.pump();
+      });
+      expect(
+        directionInside(tester, find.byType(CometChatConversations)),
+        TextDirection.rtl,
+      );
+    });
   });
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1298,6 +1319,8 @@ void main() {
       }
 
       // The mention is a widget span in the preview: its own Text.
+      // Left-to-right screen and line: drawn as it is, the same as before
+      // 6.5.0 (no isolates).
       Finder preview(String label) => find.text('@$label');
 
       await pump();

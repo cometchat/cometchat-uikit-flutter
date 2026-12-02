@@ -653,6 +653,15 @@ class TranslationsNl extends Translations {
 
   @override
   String get newMessages => 'nieuwe berichten';
+  @override
+  String get newLabel => 'Nieuw';
+
+  @override
+  String get notificationFeedEmptyTitle => 'Hier is nog niets';
+
+  @override
+  String get notificationFeedEmptySubtitle =>
+      'Nieuwe activiteit verschijnt hier zodra die beschikbaar is.';
 
   @override
   String get newMessage => 'nieuw bericht';

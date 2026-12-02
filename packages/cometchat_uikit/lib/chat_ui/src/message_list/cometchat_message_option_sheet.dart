@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
 
 ///[CometchatMessageOptionSheet] renders a bottom modal sheet
 ///that contains all the actions available to execute on a particular type of message
@@ -337,21 +338,29 @@ Future<ActionItem?> showMessageOptionSheet({
   CometChatMessageOptionSheetStyle? style,
   bool? hideReactionOption,
 }) {
+  final openerDirection = CometChatLayoutDirection.values.byName(
+    CometChatLayoutDirectionScope.resolve(context).name,
+  );
   return showModalBottomSheet<ActionItem>(
     backgroundColor: colorPalette.background1,
     context: context,
     isScrollControlled: true,
     isDismissible: true,
-    builder: (BuildContext context) => CometchatMessageOptionSheet(
-      messageObject: message,
-      actionItems: actionItems,
-      addReactionIcon: addReactionIcon,
-      onAddReactionIconTap: addReactionIconTap,
-      hideReactions: hideReactions,
-      favoriteReactions: favoriteReactions,
-      onReactionTap: onReactionTap,
-      messageOptionStyle: style,
-      hideReactionOption: hideReactionOption,
+    builder: (_) => CometChatLayoutDirectionScope(
+      layoutDirection: openerDirection,
+      child: Builder(
+        builder: (BuildContext context) => CometchatMessageOptionSheet(
+          messageObject: message,
+          actionItems: actionItems,
+          addReactionIcon: addReactionIcon,
+          onAddReactionIconTap: addReactionIconTap,
+          hideReactions: hideReactions,
+          favoriteReactions: favoriteReactions,
+          onReactionTap: onReactionTap,
+          messageOptionStyle: style,
+          hideReactionOption: hideReactionOption,
+        ),
+      ),
     ),
   );
 }

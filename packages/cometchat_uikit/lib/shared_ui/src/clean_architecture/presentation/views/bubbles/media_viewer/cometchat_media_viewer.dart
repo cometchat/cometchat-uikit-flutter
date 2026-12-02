@@ -16,6 +16,9 @@ import '../../../../core/utils/platform_utils/web_video.dart' as web_video;
 import '../../../../../logging/cometchat_log.dart';
 import '../../../../core/utils/platform_utils/web_download.dart'
     as web_download;
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction.dart';
+import 'package:cometchat_chat_uikit/shared_ui/src/layout_direction/cometchat_layout_direction_scope.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 import '../../../../../offline/offline_media.dart';
 
 bool _isRemote(String url) =>
@@ -84,12 +87,20 @@ class CometChatMediaViewer extends StatefulWidget {
     List<Attachment> mediaItems, {
     int startIndex = 0,
   }) {
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(context).name,
+    );
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
-        builder: (_) => CometChatMediaViewer(
-          mediaItems: mediaItems,
-          startIndex: startIndex,
+        builder: (_) => CometChatLayoutDirectionScope(
+          layoutDirection: openerDirection,
+          child: Builder(
+            builder: (_) => CometChatMediaViewer(
+              mediaItems: mediaItems,
+              startIndex: startIndex,
+            ),
+          ),
         ),
       ),
     );
@@ -199,9 +210,15 @@ class _CometChatMediaViewerState extends State<CometChatMediaViewer> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger == null) return;
     messenger.hideCurrentSnackBar();
+    final openerDirection = CometChatLayoutDirection.values.byName(
+      CometChatLayoutDirectionScope.resolve(context).name,
+    );
     messenger.showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: CometChatLayoutDirectionScope(
+          layoutDirection: openerDirection,
+          child: Text(message),
+        ),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
       ),
@@ -211,7 +228,9 @@ class _CometChatMediaViewerState extends State<CometChatMediaViewer> {
   /// Circular translucent prev/next arrow, vertically centered over the pager.
   Widget _navArrow({required bool forward}) {
     return Align(
-      alignment: forward ? Alignment.centerRight : Alignment.centerLeft,
+      alignment: forward
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Material(
@@ -248,7 +267,7 @@ class _CometChatMediaViewerState extends State<CometChatMediaViewer> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: Text('${_index + 1} / $total'),
+        title: Text(kitDigits(context, '${_index + 1} / $total')),
         leading: IconButton(
           tooltip: Translations.of(context).close,
           icon: const Icon(Icons.close),
@@ -613,48 +632,58 @@ class _VideoPageState extends State<_VideoPage> {
                               ),
                             ),
                           ),
-                          // Bottom seek bar + time.
+                          // Bottom seek bar + time. They stay left to right
+                          // in every language (FL4.2, ENG-41278).
                           Positioned(
                             left: 10,
                             right: 10,
                             bottom: 10,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                vp.VideoProgressIndicator(
-                                  c,
-                                  allowScrubbing: true,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 6,
-                                  ),
-                                  colors: const vp.VideoProgressColors(
-                                    playedColor: Colors.white,
-                                    bufferedColor: Colors.white38,
-                                    backgroundColor: Colors.white24,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      _fmtDuration(value.position),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 11,
-                                      ),
+                            child: CometChatLayoutDirectionScope(
+                              isMediaPlayer: true,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  vp.VideoProgressIndicator(
+                                    c,
+                                    allowScrubbing: true,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 6,
                                     ),
-                                    Text(
-                                      _fmtDuration(value.duration),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 11,
-                                      ),
+                                    colors: const vp.VideoProgressColors(
+                                      playedColor: Colors.white,
+                                      bufferedColor: Colors.white38,
+                                      backgroundColor: Colors.white24,
                                     ),
-                                  ],
-                                ),
-                              ],
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        kitDigits(
+                                          context,
+                                          _fmtDuration(value.position),
+                                        ),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                      Text(
+                                        kitDigits(
+                                          context,
+                                          _fmtDuration(value.duration),
+                                        ),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],

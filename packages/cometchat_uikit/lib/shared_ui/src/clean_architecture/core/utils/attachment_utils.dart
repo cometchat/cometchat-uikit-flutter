@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart' show BuildContext;
 
 import '../constants/ui_kit_constants.dart';
 import '../../../../l10n/translations.dart';
+import 'package:cometchat_chat_uikit/src/locale_format.dart';
 
 /// Result of categorizing a message's attachments into the three gallery
 /// sections (see the multiple-attachments design, §8.0).
@@ -193,7 +194,7 @@ class AttachmentUtils {
           ).searchAudiosCount,
           _ => Translations.of(context).searchFilesCount,
         };
-        return countLabel.replaceAll('{count}', '$count');
+        return countLabel.replaceAll('{count}', kitDigits(context, '$count'));
       }
     }
     return singularSubtitleFor(message.type, context);
@@ -227,7 +228,7 @@ class AttachmentUtils {
             final template = message.type == MessageTypeConstants.image
                 ? t.searchImagesCount
                 : t.searchVideosCount;
-            return template.replaceAll('{count}', '$count');
+            return template.replaceAll('{count}', kitDigits(context, '$count'));
           }
           return message.attachment?.fileName ??
               singularSubtitleFor(message.type, context);
@@ -237,7 +238,7 @@ class AttachmentUtils {
               ? (message.type == MessageTypeConstants.audio
                         ? t.searchAudiosCount
                         : t.searchFilesCount)
-                    .replaceAll('{count}', '$count')
+                    .replaceAll('{count}', kitDigits(context, '$count'))
               : null;
           if (hasCaption && countLabel != null) return '$caption · $countLabel';
           if (hasCaption) return caption;

@@ -25,12 +25,17 @@ const Color goldenDarkBackground = Color(0xFF141414);
 /// `MediaQuery.platformBrightness` and sizes bubbles from `MediaQuery.size`,
 /// so both are pinned; Theme / Directionality / Material / Overlay are
 /// supplied because the scenario is built outside a MaterialApp.
+///
+/// [textDirection] is left to right by default. In RTL a physical
+/// [alignment] (`centerRight` for a sent bubble) is mirrored, so the
+/// scenario sits where the message list would put it.
 Widget goldenThemed({
   required Brightness brightness,
   required Size size,
   required Widget child,
   AlignmentGeometry alignment = Alignment.centerLeft,
   EdgeInsetsGeometry padding = const EdgeInsets.all(8),
+  TextDirection textDirection = TextDirection.ltr,
 }) {
   return MediaQuery(
     data: MediaQueryData(platformBrightness: brightness, size: size),
@@ -39,7 +44,7 @@ Widget goldenThemed({
           ? ThemeData.dark()
           : ThemeData.light(),
       child: Directionality(
-        textDirection: TextDirection.ltr,
+        textDirection: textDirection,
         child: Material(
           color: brightness == Brightness.dark
               ? goldenDarkBackground
@@ -52,7 +57,10 @@ Widget goldenThemed({
               OverlayEntry(
                 builder: (_) => Padding(
                   padding: padding,
-                  child: Align(alignment: alignment, child: child),
+                  child: Align(
+                    alignment: _forDirection(alignment, textDirection),
+                    child: child,
+                  ),
                 ),
               ),
             ],
@@ -63,10 +71,19 @@ Widget goldenThemed({
   );
 }
 
+/// The Arabic, right-to-left variant every [goldenLightDark] also renders
+/// (FL5.1, ENG-41279), into `<fileName>_rtl.png` next to the LTR one.
+const Locale goldenRtlLocale = Locale('ar');
+
 /// One golden file holding [build] rendered light and dark.
 ///
 /// [build] is called once per theme so stateful widgets never share state
 /// across the two scenarios.
+///
+/// Unless [rtl] is false, a second golden, `<fileName>_rtl`, renders the same
+/// scenarios in Arabic and right to left. The CI variant draws text as
+/// blocks, so it checks the layout; text direction, digits and dates are
+/// checked by widget tests.
 void goldenLightDark(
   String fileName,
   String description, {
@@ -74,6 +91,34 @@ void goldenLightDark(
   required Size size,
   AlignmentGeometry alignment = Alignment.centerLeft,
   EdgeInsetsGeometry padding = const EdgeInsets.all(8),
+  bool rtl = true,
+}) {
+  for (final (suffix, label, locale, direction) in [
+    ('', '', const Locale('en'), TextDirection.ltr),
+    if (rtl) ('_rtl', ' (RTL, Arabic)', goldenRtlLocale, TextDirection.rtl),
+  ]) {
+    _goldenLightDark(
+      '$fileName$suffix',
+      '$description$label',
+      build: build,
+      size: size,
+      alignment: alignment,
+      padding: padding,
+      locale: locale,
+      textDirection: direction,
+    );
+  }
+}
+
+void _goldenLightDark(
+  String fileName,
+  String description, {
+  required Widget Function() build,
+  required Size size,
+  required AlignmentGeometry alignment,
+  required EdgeInsetsGeometry padding,
+  required Locale locale,
+  required TextDirection textDirection,
 }) {
   goldenTest(
     description,
@@ -82,30 +127,46 @@ void goldenLightDark(
     // this the golden captures the placeholder instead of the picture.
     pumpBeforeTest: precacheImages,
     builder: () => Localizations(
-      locale: const Locale('en'),
+      locale: locale,
       delegates: Translations.localizationsDelegates,
-      child: GoldenTestGroup(
-        scenarioConstraints: BoxConstraints.tightFor(
-          width: size.width,
-          height: size.height,
-        ),
-        children: [
-          for (final brightness in Brightness.values.reversed)
-            GoldenTestScenario(
-              name: brightness == Brightness.light ? 'light' : 'dark',
-              child: goldenThemed(
-                brightness: brightness,
-                size: size,
-                alignment: alignment,
-                padding: padding,
-                child: build(),
+      // Arabic Localizations would also turn the frame around the scenarios
+      // right to left; keep it as in the LTR golden. Each scenario sets its
+      // own direction.
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: GoldenTestGroup(
+          scenarioConstraints: BoxConstraints.tightFor(
+            width: size.width,
+            height: size.height,
+          ),
+          children: [
+            for (final brightness in Brightness.values.reversed)
+              GoldenTestScenario(
+                name: brightness == Brightness.light ? 'light' : 'dark',
+                child: goldenThemed(
+                  brightness: brightness,
+                  size: size,
+                  alignment: alignment,
+                  padding: padding,
+                  textDirection: textDirection,
+                  child: build(),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     ),
   );
 }
+
+/// [alignment] as the scenario should place it in [direction]: a physical
+/// [Alignment] is mirrored in RTL; directional values already follow it.
+AlignmentGeometry _forDirection(
+  AlignmentGeometry alignment,
+  TextDirection direction,
+) => alignment is Alignment && direction == TextDirection.rtl
+    ? Alignment(-alignment.x, alignment.y)
+    : alignment;
 
 /// The alignment a bubble of [alignment] takes in the message list.
 AlignmentGeometry goldenRowAlignment(BubbleAlignment alignment) =>

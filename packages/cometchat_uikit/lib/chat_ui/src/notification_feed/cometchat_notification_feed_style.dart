@@ -117,7 +117,9 @@ class CometChatNotificationFeedStyle
       backgroundColor: colorPalette.background1,
       // Header
       headerTitleColor: colorPalette.textPrimary,
-      headerTitleTextStyle: typography.heading3?.bold,
+      // The same size and weight as the other list headers' titles (Chats,
+      // Calls, Users, Groups) and Android's feed: heading 1, bold.
+      headerTitleTextStyle: typography.heading1?.bold,
       backIconColor: colorPalette.iconPrimary,
       // Filter Chips
       chipActiveBackgroundColor: colorPalette.primary,

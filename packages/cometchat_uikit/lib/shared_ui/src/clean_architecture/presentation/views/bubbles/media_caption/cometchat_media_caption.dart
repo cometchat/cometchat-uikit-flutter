@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../clean_architecture.dart';
+import 'package:cometchat_chat_uikit/src/content_direction.dart';
 
 /// Renders a media message's caption so it reads **exactly like a normal text
 /// message** — body typography, outgoing/incoming colour, and the same
@@ -66,18 +67,24 @@ class CometChatMediaCaption extends StatelessWidget {
         children: [
           if (showDivider) Container(height: 0.33, color: dividerColor),
           if (showDivider) const SizedBox(height: 3),
-          RichText(
-            textAlign: TextAlign.left,
-            text: TextSpan(
-              style: captionStyle,
-              // Pass the caption style down as well: the spans set their own
-              // style, which would otherwise override this parent's.
-              children: FormatterUtils.buildTextSpan(
-                caption,
-                formatters,
-                context,
-                alignment,
-                textStyle: captionStyle,
+          // The caption reads in its own language's direction (FL3.1).
+          Directionality(
+            textDirection: contentDirectionOr(context, caption),
+            child: Builder(
+              builder: (context) => RichText(
+                textAlign: TextAlign.start,
+                text: TextSpan(
+                  style: captionStyle,
+                  // Pass the caption style down as well: the spans set their
+                  // own style, which would otherwise override this parent's.
+                  children: FormatterUtils.buildTextSpan(
+                    caption,
+                    formatters,
+                    context,
+                    alignment,
+                    textStyle: captionStyle,
+                  ),
+                ),
               ),
             ),
           ),

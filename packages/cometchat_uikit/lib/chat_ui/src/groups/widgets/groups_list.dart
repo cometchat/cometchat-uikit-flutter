@@ -232,7 +232,9 @@ class GroupsList extends StatelessWidget {
             child: Row(
               children: [
                 Padding(
-                  padding: EdgeInsets.only(right: spacing.padding3 ?? 0),
+                  padding: EdgeInsetsDirectional.only(
+                    end: spacing.padding3 ?? 0,
+                  ),
                   child: const CircleAvatar(
                     radius: 24,
                     backgroundColor: Colors.grey,

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' as intl;
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart';
 import 'package:cometchat_chat_uikit/cometchat_chat_uikit.dart' as cc;
 import 'package:cometchat_chat_uikit/shared_ui/src/clean_architecture/core/utils/thread_toast.dart';
@@ -9,6 +10,7 @@ import 'messages_screen.dart';
 import 'responsive_home_screen.dart';
 import 'thread_screen.dart';
 import 'transfer_ownership_screen.dart';
+import 'package:sample_app/utils/rtl_icons.dart';
 
 /// Group Info screen — shows group details, members, and management actions.
 class GroupInfoScreen extends StatefulWidget {
@@ -233,7 +235,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen>
   void _showLeaveConfirm() {
     CometChatConfirmDialog(
       context: context,
-      icon: Icon(Icons.logout, color: _colorPalette.error, size: 48),
+      icon: Icon(RtlIcons.logout, color: _colorPalette.error, size: 48),
       title: Text(
         cc.Translations.of(context).leaveThisGroup,
         style: TextStyle(
@@ -505,7 +507,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen>
                 child: Row(
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(right: _spacing.padding1 ?? 0),
+                      padding: EdgeInsetsDirectional.only(end: _spacing.padding1 ?? 0),
                       child: Icon(Icons.info_outline,
                           color: _colorPalette.iconPrimary, size: 16),
                     ),
@@ -654,6 +656,11 @@ class _GroupInfoScreenState extends State<GroupInfoScreen>
                 ),
                 Text(
                   title,
+                  // Its own direction, so a cut-off English label in RTL ends
+                  // in "…" at its end (ENG-57569).
+                  textDirection: intl.Bidi.startsWithRtl(title)
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -822,7 +829,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen>
             !(_membersCount <= 1 && _group.owner == _loggedInUser?.uid))
           _listTileOption(
             cc.Translations.of(context).leave,
-            Icon(Icons.exit_to_app, color: _colorPalette.error),
+            Icon(RtlIcons.exitToApp, color: _colorPalette.error),
             _onLeave,
           ),
         // Delete option
