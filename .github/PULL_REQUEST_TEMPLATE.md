@@ -5,7 +5,7 @@
 > pipeline. Anything merged here is overwritten on the next release unless a
 > maintainer ports it upstream first.
 >
-> Small fixes are still very welcome — open the PR, and a maintainer will
+> Small fixes are still very welcome - open the PR, and a maintainer will
 > carry it into the internal repository and credit you in the changelog. For
 > anything larger, please open an issue first so we can agree the approach
 > before you write the code.
