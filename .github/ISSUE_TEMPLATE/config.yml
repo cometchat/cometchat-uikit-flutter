@@ -8,7 +8,7 @@ blank_issues_enabled: false
 
 contact_links:
   - name: Documentation
-    url: https://www.cometchat.com/docs/ui-kit/flutter/v6/overview
+    url: https://www.cometchat.com/docs/ui-kit/flutter/overview
     about: Setup, configuration and usage guides for the Flutter UIKit.
 
   - name: Account, billing or integration support
