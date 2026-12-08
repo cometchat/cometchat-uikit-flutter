@@ -43,6 +43,7 @@ import '../domain/usecases/mark_as_read_usecase.dart';
 import '../domain/usecases/mark_as_delivered_usecase.dart';
 import '../domain/usecases/mark_as_unread_usecase.dart';
 import '../domain/usecases/get_logged_in_user_usecase.dart';
+import '../utils/message_template_utils.dart';
 import '../../../../shared_ui/src/clean_architecture/core/constants/enums.dart'
     as core_enums;
 import '../../../../shared_ui/src/constants/ui_kit_constants.dart'
@@ -900,12 +901,17 @@ class MessageListBloc extends Bloc<MessageListEvent, MessageListState>
   /// * an incoming message that @-mentions the logged-in user (its thread:
   ///   the parent for a reply, the message itself for a root), and
   /// * the FIRST reply by someone else to a root the logged-in user
-  ///   authored. First-reply-only is what protects a deliberate
-  ///   unsubscribe: at reply one the author is guaranteed subscribed
-  ///   (authoring set the flag and nothing has happened since); by reply
-  ///   two they may have unsubscribed, so re-applying would silently undo
-  ///   their choice. Must run BEFORE the reply-count increment — the
-  ///   "first" test is `replyCount == 0` on the rendered parent.
+  ///   authored — unless they unsubscribed from it this session. The
+  ///   first-reply bound assumes the author is still subscribed at reply
+  ///   one ("authoring set the flag and nothing has happened since"), but
+  ///   an explicit unsubscribe IS something happening in between, so the
+  ///   bound alone would silently re-subscribe them (ENG-38229). Must run
+  ///   BEFORE the reply-count increment — the "first" test is
+  ///   `replyCount == 0` on the rendered parent.
+  ///
+  /// The @-mention mirror deliberately ignores that opt-out: unsubscribing
+  /// is not sticky, and the server really does re-subscribe a mentioned
+  /// user, so mirroring it stays correct.
   ///
   /// This is local mirroring, not a write — no subscribe call is made.
   void _applyThreadSubscriptionMirrors(BaseMessage message) {
@@ -922,7 +928,9 @@ class MessageListBloc extends Bloc<MessageListEvent, MessageListState>
     );
 
     var firstReplyToOwnRoot = false;
-    if (message.parentMessageId > 0 && message.sender?.uid != myUid) {
+    if (message.parentMessageId > 0 &&
+        message.sender?.uid != myUid &&
+        !_unsubscribedThisSession.contains(threadId)) {
       final parent = findMessage(message.parentMessageId);
       firstReplyToOwnRoot =
           parent != null &&
@@ -938,16 +946,36 @@ class MessageListBloc extends Bloc<MessageListEvent, MessageListState>
     CometChatMessageEvents.ccThreadSubscriptionChanged(threadId, true);
   }
 
-  /// Restamps this bloc's copy of a thread root when any surface announces a
+  /// Threads the logged-in user explicitly unsubscribed from during this
+  /// session. Consulted only by the first-reply mirror, which would
+  /// otherwise re-subscribe them the moment a reply lands (ENG-38229).
+  /// Session-scoped by design: the next fetch carries the server's answer,
+  /// and that always wins.
+  final Set<int> _unsubscribedThisSession = {};
+
+  /// Restamps every loaded message of a thread when any surface announces a
   /// subscription change — the message object is the single source of truth,
-  /// so every list instance must converge on it. Silent: the options sheet
+  /// so the root AND its replies must converge on it. Stamping only the root
+  /// left sibling replies showing the opposite state until a refetch, because
+  /// each reply carries its own copy of the flag. Silent: the options sheet
   /// reads the object lazily on open, no rebuild needed.
   void _handleThreadSubscriptionChangedEvent(
     int parentMessageId,
     bool subscribed,
   ) {
     if (isClosed) return;
-    findMessage(parentMessageId)?.threadSubscribed = subscribed;
+
+    if (subscribed) {
+      _unsubscribedThisSession.remove(parentMessageId);
+    } else {
+      _unsubscribedThisSession.add(parentMessageId);
+    }
+
+    MessageTemplateUtils.applyThreadSubscription(
+      state.messages,
+      parentMessageId,
+      subscribed,
+    );
   }
 
   // ============================================================

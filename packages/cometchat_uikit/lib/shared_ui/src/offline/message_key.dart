@@ -45,6 +45,11 @@ String renderKey(BaseMessage m, String? myUid) {
 /// server id wins over one without, and the kept copy takes the later
 /// `deliveredAt` and `readAt` of both. Other senders' rows are never folded.
 /// Returns [rows] itself when no two rows fold.
+///
+/// Two rows with different server ids are two messages, so a shared muid
+/// alone never folds them (ENG-58478: tray sends to one chat used to share
+/// one). They still fold on a shared render key, which only one send that
+/// reached the server twice has; distinct render keys cannot collide.
 List<BaseMessage> collapseRepeatedOwnRows(
   List<BaseMessage> rows,
   String? myUid,
@@ -57,12 +62,17 @@ List<BaseMessage> collapseRepeatedOwnRows(
     final keys = _ownKeys(m, myUid);
     int? at;
     for (final k in keys) {
-      at ??= firstAt[k];
+      final hit = firstAt[k];
+      if (hit == null || at != null) continue;
+      if (k.startsWith('m:') && _twoServerMessages((out ?? rows)[hit], m)) {
+        continue;
+      }
+      at = hit;
     }
     if (at == null) {
       final index = out?.length ?? i;
       for (final k in keys) {
-        firstAt[k] = index;
+        firstAt.putIfAbsent(k, () => index);
       }
       out?.add(m);
       continue;
@@ -79,6 +89,9 @@ List<BaseMessage> collapseRepeatedOwnRows(
   }
   return out ?? rows;
 }
+
+bool _twoServerMessages(BaseMessage a, BaseMessage b) =>
+    a.id > 0 && b.id > 0 && a.id != b.id;
 
 List<String> _ownKeys(BaseMessage m, String myUid) {
   if (m.sender?.uid != myUid) return const [];

@@ -159,6 +159,37 @@ class MessageTemplateUtils {
       ? messageObject.parentMessageId
       : messageObject.id;
 
+  /// Restamps every loaded message belonging to [parentMessageId]'s thread.
+  ///
+  /// Subscription state lives on the message object, but a *thread's* state
+  /// is shared by its root and all its replies — each carries its own copy of
+  /// the flag from the fetch. Stamping only the root left sibling replies
+  /// showing the opposite state until a refetch (ENG-38229 follow-up), so a
+  /// toggle must sweep the whole thread.
+  static void applyThreadSubscription(
+    List<BaseMessage> messages,
+    int parentMessageId,
+    bool subscribed,
+  ) {
+    for (final message in messages) {
+      if (resolveThreadId(message) == parentMessageId) {
+        message.threadSubscribed = subscribed;
+      }
+    }
+  }
+
+  /// Whether the pin / save glyphs should render for [message].
+  ///
+  /// Deleted messages carry none: the delete path deliberately preserves the
+  /// original object (it stamps only `deletedAt`/`deletedBy`), so `pinnedAt`
+  /// and `savedAt` survive on a message the server has already unpinned —
+  /// which left a pin glyph on a deleted bubble until the next fetch
+  /// (ENG-38221).
+  static bool hasStateGlyphs(BaseMessage message) =>
+      message.deletedAt == null &&
+      ((message.pinnedAt != null && CometChat.isPinMessageEnabled()) ||
+          (message.savedAt != null && CometChat.isSaveMessageEnabled()));
+
   /// Whether the logged-in user follows this message's thread.
   ///
   /// Stateless redesign: the message object IS the state — the SDK stamps

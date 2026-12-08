@@ -208,6 +208,14 @@ Future<bool> saveFileWithPicker(
 
 bool fileExistsSync(String path) => false;
 
+/// iOS-only voice-note conversion. Web → null: browsers play WebM/Ogg Opus
+/// natively.
+Future<String?> iosPlayableAudioPath({
+  String? localPath,
+  String? url,
+  required String downloadName,
+}) async => null;
+
 Future<String?> writeBytesToTempFile(List<int> bytes, String fileName) async {
   // Not supported on web — keyboard content insertion is already guarded
   return null;

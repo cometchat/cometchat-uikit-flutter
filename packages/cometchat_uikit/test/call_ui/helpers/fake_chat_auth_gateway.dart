@@ -8,7 +8,9 @@ import 'package:cometchat_sdk/cometchat_sdk.dart';
 
 /// The chat SDK, as `CometChatUIKit` sees it. Like the real one, a login
 /// notifies the login listeners, then calls onSuccess without awaiting it,
-/// then returns.
+/// then returns. Like Chat SDK 5.1.3 and later, a login for the session
+/// already held (the same uid, or the same auth token) resumes it: no
+/// request, no login listener, the stored user back.
 class FakeChatAuthGateway implements ChatAuthGateway {
   FakeChatAuthGateway(this.log);
 
@@ -59,6 +61,10 @@ class FakeChatAuthGateway implements ChatAuthGateway {
     required Function(CometChatException excep)? onError,
   }) async {
     log.add('chat login:$uid');
+    final held = loggedInUser;
+    if (held != null && held.uid == uid && authToken != null) {
+      return _resume(held, onSuccess);
+    }
     return _complete(
       User(uid: uid, name: uid),
       'chat-token-$uid',
@@ -74,8 +80,24 @@ class FakeChatAuthGateway implements ChatAuthGateway {
     required Function(CometChatException excep)? onError,
   }) async {
     log.add('chat loginWithAuthToken:$authToken');
+    final held = loggedInUser;
+    if (held != null && this.authToken == authToken) {
+      return _resume(held, onSuccess);
+    }
     final user = usersByToken[authToken] ?? User(uid: 'uid-x', name: 'X');
     return _complete(user, authToken, onSuccess, onError);
+  }
+
+  /// How many logins resumed the held session instead of logging in.
+  int resumeCount = 0;
+
+  User? _resume(User held, Function(User user)? onSuccess) {
+    // No request is made, so no login error can come back.
+    resumeCount++;
+    log.add('chat login resumed');
+    onSuccess?.call(held);
+    log.add('chat login returned');
+    return held;
   }
 
   User? _complete(

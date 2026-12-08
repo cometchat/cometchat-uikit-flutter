@@ -801,8 +801,57 @@ void main() {
 
       await CometChatUIKit.login('uid-1');
 
-      expect(dataSource.calls, isEmpty);
+      // The chat SDK is called and resumes the session (ENG-57964); no call
+      // is touched.
+      expect(dataSource.calls, <String>[
+        'chat login:uid-1',
+        'chat login resumed',
+        'chat login returned',
+      ]);
       expect((service.activeCall as Call?)?.sessionId, 'call-5');
+    });
+  });
+
+  group('a token login through CometChatUIKit.loginWithAuthToken '
+      '(ENG-57964)', () {
+    test("another token: the previous user's calls are cleaned up, as them, "
+        'before the chat login replaces them', () async {
+      ActiveCallTracker.ringingCall = _call('ring-7', status: 'initiated');
+      service.activeCall = _call('call-6');
+      calls.chatToken = 'chat-token-uid-2';
+      chat.usersByToken['chat-token-uid-2'] = User(uid: 'uid-2', name: 'Two');
+
+      await CometChatUIKit.loginWithAuthToken(
+        'chat-token-uid-2',
+        onSuccess: (user) => host.add('onSuccess:${user.uid}'),
+        onError: (e) => host.add('onError:${e.code}'),
+      );
+
+      expect(dataSource.calls.take(2), <String>[
+        'rejectCall:ring-7:rejected',
+        'chat loginWithAuthToken:chat-token-uid-2',
+      ]);
+      expect(host, <String>['onSuccess:uid-2']);
+      expect(CallsLifecycle.uid, 'uid-2');
+      expect(ActiveCallTracker.ringingCall, isNull);
+      expect(service.activeCall, isNull);
+    });
+
+    test('the same token cleans nothing up', () async {
+      service.activeCall = _call('call-7');
+
+      await CometChatUIKit.loginWithAuthToken(
+        'chat-token-uid-1',
+        onSuccess: (user) => host.add('onSuccess:${user.uid}'),
+      );
+
+      expect(dataSource.calls, <String>[
+        'chat loginWithAuthToken:chat-token-uid-1',
+        'chat login resumed',
+        'chat login returned',
+      ]);
+      expect(host, <String>['onSuccess:uid-1']);
+      expect((service.activeCall as Call?)?.sessionId, 'call-7');
     });
   });
 

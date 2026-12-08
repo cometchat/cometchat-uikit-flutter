@@ -11,9 +11,9 @@
 #  for what that obliges you to do.
 #
 #  package        : cometchat_chat_uikit
-#  version        : 6.5.0
+#  version        : 6.5.1
 #  dart sdk floor : 3.10.8
-#  api elements   : 21352
+#  api elements   : 21354
 #  deprecated     : 77
 #  entry points   : 730
 #
@@ -19777,6 +19777,7 @@
 [meth] MessageRepositoryImpl.searchMessages({required String conversationId, required String query}) : Future<Result<List<MessageEntity>>>
 [meth] MessageRepositoryImpl.sendMediaMessage({required String conversationId, required String filePath, required MessageType type, String? caption}) : Future<Result<MessageEntity>>
 [meth] MessageRepositoryImpl.sendMessage({required String conversationId, required String text, Map<String, dynamic>? metadata}) : Future<Result<MessageEntity>>
+[meth] MessageTemplateUtils.applyThreadSubscription(List<BaseMessage> messages, int parentMessageId, bool subscribed) : void [static]
 [meth] MessageTemplateUtils.getAIAssistantMessageTemplate() : CometChatMessageTemplate [static]
 [meth] MessageTemplateUtils.getAllMessageCategories() : List<String> [static]
 [meth] MessageTemplateUtils.getAllMessageTemplates() : List<CometChatMessageTemplate> [static]
@@ -19834,6 +19835,7 @@
 [meth] MessageTemplateUtils.getVideoMessageContentView(MediaMessage message, BuildContext context, BubbleAlignment alignment, {AdditionalConfigurations? additionalConfigurations}) : Widget [static]
 [meth] MessageTemplateUtils.getVideoMessageOptions(User loggedInUser, BaseMessage messageObject, BuildContext context, Group? group, AdditionalConfigurations? additionalConfigurations) : List<CometChatMessageOption> [static]
 [meth] MessageTemplateUtils.getVideoMessageTemplate() : CometChatMessageTemplate [static]
+[meth] MessageTemplateUtils.hasStateGlyphs(BaseMessage message) : bool [static]
 [meth] MessageTemplateUtils.isMessagePinned(BaseMessage messageObject) : bool [static]
 [meth] MessageTemplateUtils.isMessageSaved(BaseMessage messageObject) : bool [static]
 [meth] MessageTemplateUtils.isSentByMe(User loggedInUser, BaseMessage message) : bool [static]

@@ -44,6 +44,13 @@ Future<bool> saveFileWithPicker(
 
 bool fileExistsSync(String path) => false;
 
+/// iOS-only voice-note conversion. Stub → null (play the original).
+Future<String?> iosPlayableAudioPath({
+  String? localPath,
+  String? url,
+  required String downloadName,
+}) async => null;
+
 Future<String?> writeBytesToTempFile(List<int> bytes, String fileName) async {
   return null;
 }

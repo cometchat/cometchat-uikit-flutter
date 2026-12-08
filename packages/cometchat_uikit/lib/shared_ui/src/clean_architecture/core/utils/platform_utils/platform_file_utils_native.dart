@@ -1,10 +1,12 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
 import 'clipboard_image.dart';
 import 'web_picked_file.dart';
+import '../audio_container_sniff.dart';
 import '../download_cache_key.dart';
 import '../../../../logging/cometchat_log.dart';
 
@@ -263,6 +265,89 @@ Future<String?> getDownloadedFilePath(
 
 bool fileExistsSync(String path) {
   return File(path).existsSync();
+}
+
+/// iOS only: a playable copy of a voice note that AVPlayer cannot open.
+///
+/// Browser recordings are Opus in WebM or Ogg (see [isWebmOrOggHeader]); the
+/// native side converts those to a cached .m4a. Returns null when the source
+/// is already playable, on any other platform, or when conversion fails — in
+/// every case the caller plays the original as before.
+///
+/// [localPath] is used when the file is already on disk; otherwise [url] is
+/// probed and, if it is WebM/Ogg, downloaded into its attachment bucket under
+/// [downloadName] first.
+Future<String?> iosPlayableAudioPath({
+  String? localPath,
+  String? url,
+  required String downloadName,
+}) async {
+  if (!Platform.isIOS) return null;
+  return convertedAudioPathFor(
+    localPath: localPath,
+    url: url,
+    downloadName: downloadName,
+  );
+}
+
+/// [iosPlayableAudioPath] without the platform gate, so it can run in tests.
+@visibleForTesting
+Future<String?> convertedAudioPathFor({
+  String? localPath,
+  String? url,
+  required String downloadName,
+}) async {
+  try {
+    var source = localPath;
+    if (source == null) {
+      if (url == null || url.isEmpty) return null;
+      source = await getDownloadedFilePath(downloadName, fileUrl: url);
+      if (source == null) {
+        // Only download what needs converting; everything else keeps
+        // streaming straight from the URL.
+        if (!await remoteAudioIsWebmOrOgg(url)) return null;
+        source = await downloadFileToLocal(url, downloadName);
+        if (source == null) return null;
+      }
+    }
+    // The native side sniffs the file itself and returns null for anything
+    // that is not WebM/Ogg, so a local m4a costs one channel round trip.
+    return await _uikitChannel.invokeMethod<String>('convertToPlayableAudio', {
+      'path': source,
+    });
+  } catch (e) {
+    ccLog('Voice note conversion skipped: $e');
+    return null;
+  }
+}
+
+/// Fetches just the first bytes of [url] to see whether it is WebM/Ogg.
+/// False on any failure, which leaves the voice note on the normal path.
+@visibleForTesting
+Future<bool> remoteAudioIsWebmOrOgg(String url) async {
+  const timeout = Duration(seconds: 10);
+  final client = HttpClient()..connectionTimeout = timeout;
+  try {
+    final request = await client.getUrl(Uri.parse(url));
+    request.headers.set(HttpHeaders.rangeHeader, 'bytes=0-3');
+    final response = await request.close().timeout(timeout);
+    if (response.statusCode != HttpStatus.ok &&
+        response.statusCode != HttpStatus.partialContent) {
+      return false;
+    }
+    // A server that ignores Range sends the whole file; stop after 4 bytes.
+    final head = <int>[];
+    await for (final chunk in response.timeout(timeout)) {
+      head.addAll(chunk);
+      if (head.length >= 4) break;
+    }
+    return isWebmOrOggHeader(head);
+  } catch (e) {
+    ccLog('Voice note format probe failed: $e');
+    return false;
+  } finally {
+    client.close(force: true);
+  }
 }
 
 /// Write bytes to a temporary file and return the path.

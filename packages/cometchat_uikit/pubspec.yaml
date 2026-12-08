@@ -1,6 +1,6 @@
 name: cometchat_chat_uikit
 description: CometChat's Flutter UI Kit offers custom UI components for streamlined text and chat features in your app, designed with developers in mind to minimize development effort.
-version: 6.5.0
+version: 6.5.1
 homepage: https://www.cometchat.com/
 repository: https://github.com/cometchat/cometchat-uikit-flutter
 issue_tracker: https://github.com/cometchat/cometchat-uikit-flutter/issues
@@ -35,7 +35,7 @@ dependencies:
   # Android build on Flutter 3.44 and later), and 5.1.2 stops firing the pin and
   # save listener on the acting device, which the kit relies on because it
   # updates from onSuccess.
-  cometchat_sdk: ^5.1.2
+  cometchat_sdk: ^5.1.3
   cometchat_cards: ^1.0.1
   video_player: ^2.10.1
   http: ^1.4.0

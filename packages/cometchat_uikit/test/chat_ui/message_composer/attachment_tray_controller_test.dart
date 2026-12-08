@@ -622,7 +622,7 @@ void main() {
       expect(c.doneAttachments, isEmpty);
     });
 
-    test('one kind produces one message keyed by the plain batch id', () async {
+    test('one kind produces one message with its own muid', () async {
       await stageAndFinish([
         ('a.jpg', 'image/jpeg', 'jpg'),
         ('b.jpg', 'image/jpeg', 'jpg'),
@@ -636,7 +636,8 @@ void main() {
       expect(msgs.length, 1);
       final m = msgs.single;
       expect(m.type, 'image');
-      expect(m.muid, c.batchId, reason: 'single kind ⇒ no _kind suffix');
+      expect(m.muid, matches(RegExp(r'^\d+$')), reason: 'no _kind suffix');
+      expect(m.muid, isNot(c.batchId), reason: 'ENG-58478');
       expect(m.attachments?.length, 2);
       expect(m.attachment?.fileName, 'a.jpg');
       expect(m.caption, 'holiday', reason: 'trimmed');
@@ -672,9 +673,12 @@ void main() {
           receiverType: 'user',
         );
         expect(msgs.map((m) => m.type), ['image', 'video', 'audio', 'file']);
+        final stamp = msgs.first.muid.split('_').first;
+        expect(stamp, matches(RegExp(r'^\d+$')));
+        expect(stamp, isNot(c.batchId), reason: 'ENG-58478');
         expect(
           msgs.map((m) => m.muid),
-          ['image', 'video', 'audio', 'file'].map((k) => '${c.batchId}_$k'),
+          ['image', 'video', 'audio', 'file'].map((k) => '${stamp}_$k'),
           reason: 'multi-kind ⇒ per-kind muid',
         );
         expect(msgs.map((m) => m.metadata?['batchIndex']), [0, 1, 2, 3]);
@@ -726,6 +730,27 @@ void main() {
       expect(msgs.every((m) => m.sender == sender), isTrue);
       expect(msgs.every((m) => m.receiverUid == 'bob'), isTrue);
     });
+
+    test(
+      'ENG-58478: two sends under one batch id get different muids',
+      () async {
+        // With offline on, the SDK hands every batch to a chat the same id, so
+        // two separate sends can carry one batch id.
+        await stageAndFinish([('a.jpg', 'image/jpeg', 'jpg')]);
+        final first = c
+            .buildBatchMessages(receiverUid: 'bob', receiverType: 'user')
+            .single;
+        await Future<void>.delayed(const Duration(milliseconds: 2));
+        final second = c
+            .buildBatchMessages(receiverUid: 'bob', receiverType: 'user')
+            .single;
+        expect(
+          second.metadata?[UploadMetadataKeys.batchId],
+          first.metadata?[UploadMetadataKeys.batchId],
+        );
+        expect(second.muid, isNot(first.muid));
+      },
+    );
 
     test('a removed tile drops out of the sent set', () async {
       await stageAndFinish([

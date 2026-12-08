@@ -47,7 +47,7 @@ final class CallsSdkSettings {
 
   /// [clientHost] as the Calls SDK takes it (`CallAppSettingBuilder.clientHost`):
   /// the host without the scheme, with the API version
-  /// (`{appId}.apiclient-us.example.com/v3.0`), or null.
+  /// (`{appId}.apiclient-us.cometchat-staging.com/v3.0`), or null.
   ///
   /// The version is part of it because the native Calls SDK (5.1.0-alpha.6)
   /// appends nothing to an override: without it its login went to `/me` and
@@ -61,8 +61,8 @@ final class CallsSdkSettings {
 
   /// The Calls API host of the app [clientHost] names, or null for the
   /// default: the same host with `call-` for `apiclient-`
-  /// (`{appId}.apiclient-us.example.com` →
-  /// `{appId}.call-us.example.com`), the pattern of the Calls
+  /// (`{appId}.apiclient-us.cometchat-staging.com` →
+  /// `{appId}.call-us.cometchat-staging.com`), the pattern of the Calls
   /// SDK's own default (`{appId}.call-{region}.cometchat.io`).
   String? get callsSdkCallsHost {
     final client = _bareHost(clientHost);

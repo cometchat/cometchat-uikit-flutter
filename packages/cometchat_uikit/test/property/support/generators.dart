@@ -40,6 +40,30 @@ void forAll<T>(
   }
 }
 
+/// [forAll] for a body that has to await, such as one that pumps a widget.
+///
+/// Same seeding and the same report: case `i` uses `Random(i)`, and a failure
+/// names the seed and the input.
+Future<void> forAllAsync<T>(
+  T Function(Random r) gen,
+  Future<void> Function(T input) body, {
+  int cases = kDefaultCases,
+  int firstSeed = 0,
+  String Function(T input)? describe,
+}) async {
+  for (var seed = firstSeed; seed < firstSeed + cases; seed++) {
+    final input = gen(Random(seed));
+    try {
+      await body(input);
+    } catch (e, st) {
+      final shown = describe != null ? describe(input) : show(input);
+      fail(
+        'Property falsified.\n  seed:  $seed\n  input: $shown\n  cause: $e\n$st',
+      );
+    }
+  }
+}
+
 /// Renders any generated value so that it can be pasted back into a test:
 /// strings are quoted with every non-printable / non-ASCII rune escaped.
 String show(Object? value) {

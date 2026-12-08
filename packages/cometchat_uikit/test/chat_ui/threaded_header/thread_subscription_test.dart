@@ -157,6 +157,120 @@ void main() {
     );
   });
 
+  group('applyThreadSubscription — a toggle sweeps the whole thread', () {
+    BaseMessage msg({required int id, int parentMessageId = 0}) => BaseMessage(
+      id: id,
+      parentMessageId: parentMessageId,
+      receiverUid: 'r1',
+      type: 'text',
+      receiverType: 'group',
+    );
+
+    test('restamps the root AND its replies, not just the root', () {
+      final root = msg(id: 7);
+      final replyA = msg(id: 8, parentMessageId: 7);
+      final replyB = msg(id: 9, parentMessageId: 7);
+
+      MessageTemplateUtils.applyThreadSubscription(
+        [root, replyA, replyB],
+        7,
+        true,
+      );
+      expect(root.threadSubscribed, isTrue);
+      expect(
+        replyA.threadSubscribed,
+        isTrue,
+        reason:
+            'a sibling reply carries its own copy of the flag and must '
+            'converge — stamping only the root left it stale until refetch',
+      );
+      expect(replyB.threadSubscribed, isTrue);
+
+      MessageTemplateUtils.applyThreadSubscription(
+        [root, replyA, replyB],
+        7,
+        false,
+      );
+      expect(root.threadSubscribed, isFalse);
+      expect(replyA.threadSubscribed, isFalse);
+      expect(replyB.threadSubscribed, isFalse);
+    });
+
+    test('leaves messages of other threads untouched', () {
+      final mine = msg(id: 7)..threadSubscribed = false;
+      final otherRoot = msg(id: 20)..threadSubscribed = false;
+      final otherReply = msg(id: 21, parentMessageId: 20)
+        ..threadSubscribed = false;
+
+      MessageTemplateUtils.applyThreadSubscription(
+        [mine, otherRoot, otherReply],
+        7,
+        true,
+      );
+      expect(mine.threadSubscribed, isTrue);
+      expect(otherRoot.threadSubscribed, isFalse);
+      expect(otherReply.threadSubscribed, isFalse);
+    });
+
+    test('empty list is a no-op, never throws', () {
+      expect(
+        () => MessageTemplateUtils.applyThreadSubscription([], 7, true),
+        returnsNormally,
+      );
+    });
+  });
+
+  group('hasStateGlyphs — pin / save indicators', () {
+    BaseMessage media({
+      DateTime? pinnedAt,
+      DateTime? savedAt,
+      DateTime? deletedAt,
+    }) {
+      final message = BaseMessage(
+        id: 30,
+        receiverUid: 'r1',
+        type: 'image',
+        receiverType: 'group',
+      );
+      message.pinnedAt = pinnedAt;
+      message.savedAt = savedAt;
+      message.deletedAt = deletedAt;
+      return message;
+    }
+
+    final when = DateTime(2026, 8, 14);
+
+    test('pinned or saved message shows glyphs', () {
+      expect(
+        MessageTemplateUtils.hasStateGlyphs(media(pinnedAt: when)),
+        isTrue,
+      );
+      expect(MessageTemplateUtils.hasStateGlyphs(media(savedAt: when)), isTrue);
+    });
+
+    test('plain message shows none', () {
+      expect(MessageTemplateUtils.hasStateGlyphs(media()), isFalse);
+    });
+
+    test('a DELETED pinned message shows none (ENG-38221)', () {
+      expect(
+        MessageTemplateUtils.hasStateGlyphs(
+          media(pinnedAt: when, deletedAt: when),
+        ),
+        isFalse,
+        reason:
+            'the delete path preserves pinnedAt on the object, so the '
+            'glyph must be gated on deletedAt or it survives the deletion',
+      );
+      expect(
+        MessageTemplateUtils.hasStateGlyphs(
+          media(savedAt: when, deletedAt: when),
+        ),
+        isFalse,
+      );
+    });
+  });
+
   group('CometChatMessageHeader.threadSubscriptionVisibility', () {
     BaseMessage rootMessage() => BaseMessage(
       id: 42,

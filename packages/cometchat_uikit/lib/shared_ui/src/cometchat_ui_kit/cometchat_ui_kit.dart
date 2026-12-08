@@ -345,56 +345,69 @@ class CometChatUIKit {
   /// SDK is also initialised and the user logged into it, as in the Android
   /// UI Kit. That wait is bounded (about 22 s at most). A Calls SDK failure
   /// or timeout never turns into [onError]: [onSuccess] still follows, and
-  /// the Calls SDK is set up again when a call needs it. The same applies
-  /// when [uid] is already logged in. The returned future completes after
-  /// [onSuccess] or [onError] has been called.
+  /// the Calls SDK is set up again when a call needs it. The returned future
+  /// completes after [onSuccess] or [onError] has been called.
+  ///
+  /// The chat SDK is always called: when [uid] already has the session on
+  /// this device, the SDK resumes it locally, with no network request
+  /// (Chat SDK 5.1.3 and later).
   static Future<User?> login(
     String uid, {
     Function(User user)? onSuccess,
     Function(CometChatException excep)? onError,
   }) async {
     if (!checkAuthSettings(onError)) return null;
-    User? loggedInUser = await getLoggedInUser();
-
-    if (loggedInUser == null || loggedInUser.uid != uid) {
-      if (loggedInUser != null) {
-        // Another user is logged in and this login replaces them. End their
-        // calls first, as logout does, while they can still be heard:
-        // after the login anything sent goes out as the new user. Call
-        // handling itself is switched over once the new user is in.
-        try {
-          await CallsLifecycle.prepareForLogout();
-        } catch (e) {
-          ccLog('CometChatUIKit.login: call clean-up failed: $e');
-        }
-      }
-      // The chat SDK calls onSuccess without awaiting it. Keep what it
-      // starts, so this future completes only once the host's onSuccess ran.
-      Future<void>? succeeded;
-      User? user = await ChatAuthGateway.instance.login(
+    final User? loggedInUser = await getLoggedInUser();
+    if (loggedInUser != null && loggedInUser.uid != uid) {
+      // Another user is logged in and this login replaces them.
+      await _endCallsBeforeUserSwitch('login');
+    }
+    return _chatLogin(
+      (onChatSuccess) => ChatAuthGateway.instance.login(
         uid,
         authenticationSettings!.authKey!,
-        onSuccess: (User user) {
-          succeeded = _afterLogin(
-            user,
-            onSuccess,
-            onError,
-            "user login is successful but failed to execute onSuccess callback",
-          );
-        },
+        onSuccess: onChatSuccess,
         onError: onError,
-      );
-      await succeeded;
-      return user;
-    } else {
-      await _afterLogin(
-        loggedInUser,
+      ),
+      onSuccess,
+      onError,
+    );
+  }
+
+  /// Ends the logged-in user's calls before a login replaces them, as
+  /// [logout] does, while they can still be heard: after the login anything
+  /// sent goes out as the new user. Call handling itself is switched over
+  /// once the new user is in. The chat SDK's own session-ended signal comes
+  /// only after the new login has committed, too late for this. Never
+  /// throws.
+  static Future<void> _endCallsBeforeUserSwitch(String caller) async {
+    try {
+      await CallsLifecycle.prepareForLogout();
+    } catch (e) {
+      ccLog('CometChatUIKit.$caller: call clean-up failed: $e');
+    }
+  }
+
+  /// Runs a chat SDK login through [start], then [_afterLogin] on success.
+  /// The chat SDK calls onSuccess without awaiting it, so what that starts is
+  /// kept and awaited: the returned future completes only once the host's
+  /// [onSuccess] ran.
+  static Future<User?> _chatLogin(
+    Future<User?> Function(void Function(User user) onChatSuccess) start,
+    Function(User user)? onSuccess,
+    Function(CometChatException excep)? onError,
+  ) async {
+    Future<void>? succeeded;
+    final User? user = await start((User user) {
+      succeeded = _afterLogin(
+        user,
         onSuccess,
         onError,
-        "user already logged in but failed to execute onSuccess callback",
+        "user login is successful but failed to execute onSuccess callback",
       );
-      return loggedInUser;
-    }
+    });
+    await succeeded;
+    return user;
   }
 
   ///Returns a  [User] object after login in CometChat API.
@@ -414,10 +427,14 @@ class CometChatUIKit {
   /// the Calls SDK is set up again when a call needs it. The returned future
   /// completes after [onSuccess] or [onError] has been called.
   ///
-  /// When a user is already logged in: for the same auth token the chat SDK
-  /// holds, [onSuccess] is called with that user; for any other token,
-  /// [onError] gets `ERR_USER_ALREADY_LOGGED_IN` and null is returned. Call
-  /// [logout] first to log in as someone else.
+  /// The chat SDK is always called: for the auth token of the session
+  /// already on this device, the SDK resumes it locally, with no network
+  /// request (Chat SDK 5.1.3 and later). Another token logs in for real and
+  /// replaces the logged-in user, as in the other UI Kits. The kit cannot
+  /// tell from a token whose it is, so when one differs from the token the
+  /// chat SDK holds, the logged-in user's calls are ended first, as in
+  /// [login] when the uid differs; a fresh token for the same user ends
+  /// them too.
   ///
   ///  method could throw [PlatformException] with error codes specifying the cause
   static Future<User?> loginWithAuthToken(
@@ -426,58 +443,27 @@ class CometChatUIKit {
     Function(CometChatException excep)? onError,
   }) async {
     if (!checkAuthSettings(onError)) return null;
-    User? loggedInUser = await getLoggedInUser();
-
-    if (loggedInUser == null) {
-      // See login: this future completes once the host's onSuccess ran.
-      Future<void>? succeeded;
-      User? user = await ChatAuthGateway.instance.loginWithAuthToken(
+    final User? loggedInUser = await getLoggedInUser();
+    if (loggedInUser != null) {
+      String? currentToken;
+      try {
+        currentToken = await ChatAuthGateway.instance.getUserAuthToken();
+      } catch (e) {
+        ccLog('CometChatUIKit.loginWithAuthToken: reading the auth token: $e');
+      }
+      if (currentToken != authToken) {
+        await _endCallsBeforeUserSwitch('loginWithAuthToken');
+      }
+    }
+    return _chatLogin(
+      (onChatSuccess) => ChatAuthGateway.instance.loginWithAuthToken(
         authToken,
-        onSuccess: (User user) {
-          //executing custom onSuccess handler when user is logged in successfully using auth token
-          succeeded = _afterLogin(
-            user,
-            onSuccess,
-            onError,
-            "user login is successful but failed to execute onSuccess callback",
-          );
-        },
+        onSuccess: onChatSuccess,
         onError: onError,
-      );
-      await succeeded;
-      return user;
-    }
-
-    // Someone is logged in already. A uid cannot be read from a token, so
-    // compare with the token the chat SDK holds: succeeding with the current
-    // user for another user's token would hand the host the wrong identity.
-    String? currentToken;
-    try {
-      currentToken = await ChatAuthGateway.instance.getUserAuthToken();
-    } catch (e) {
-      ccLog('CometChatUIKit.loginWithAuthToken: reading the auth token: $e');
-    }
-    if (currentToken != null && currentToken == authToken) {
-      await _afterLogin(
-        loggedInUser,
-        onSuccess,
-        onError,
-        "user already logged in but failed to execute onSuccess callback",
-      );
-      return loggedInUser;
-    }
-    _runHostCallback(
-      () => onError?.call(
-        CometChatException(
-          'ERR_USER_ALREADY_LOGGED_IN',
-          'User ${loggedInUser.uid} is logged in with a different auth token.',
-          'A user is already logged in. Log out first '
-              '(CometChatUIKit.logout), then log in with this auth token.',
-        ),
       ),
-      "user already logged in but failed to execute onError callback",
+      onSuccess,
+      onError,
     );
-    return null;
   }
 
   /// What the login paths run once the chat SDK has a logged-in [user],

@@ -373,6 +373,17 @@ UINavigationControllerDelegate {
             audioRecorder?.extractWaveform(sampleCount: sampleCount) { amplitudes in
                 result(amplitudes)
             }
+        case "convertToPlayableAudio":
+            // Opus voice notes in WebM/Ogg (browser recordings) -> cached .m4a;
+            // nil means the file is already playable or could not be converted.
+            guard let path = args["path"] as? String, !path.isEmpty else {
+                result(nil)
+                return
+            }
+            DispatchQueue.global(qos: .userInitiated).async {
+                let playablePath = WebmOpusConverter.convertIfNeeded(path)
+                DispatchQueue.main.async { result(playablePath) }
+            }
         case "extractWaveformFromFile":
             let filePath = args["filePath"] as? String
             let sampleCount = args["sampleCount"] as? Int ?? 40
@@ -1613,16 +1624,16 @@ UINavigationControllerDelegate {
     
     // MARK: - Waveform Extraction
     private func extractWaveformFromFile(filePath: String, sampleCount: Int, completion: @escaping ([Double]) -> Void) {
-        let fileUrl = URL(fileURLWithPath: filePath)
-        
         guard FileManager.default.fileExists(atPath: filePath) else {
             completion([])
             return
         }
-        
+
         DispatchQueue.global(qos: .userInitiated).async {
             do {
-                let audioFile = try AVAudioFile(forReading: fileUrl)
+                // AVAudioFile cannot open WebM/Ogg either; read the converted copy.
+                let readablePath = WebmOpusConverter.convertIfNeeded(filePath) ?? filePath
+                let audioFile = try AVAudioFile(forReading: URL(fileURLWithPath: readablePath))
                 let format = audioFile.processingFormat
                 let frameCount = UInt32(audioFile.length)
                 

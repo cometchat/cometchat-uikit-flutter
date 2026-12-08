@@ -60,12 +60,44 @@ void main() {
       },
     );
 
-    test('a shared muid folds even when one copy has no localMessageId', () {
-      final a = msg(id: 5, senderUid: 'me', localMessageId: 'l', muid: 'm');
+    test('a shared muid folds a pending copy into its sent copy', () {
+      final pending = msg(senderUid: 'me', localMessageId: 'l', muid: 'm');
+      final sent = msg(id: 9, senderUid: 'me', muid: 'm');
+      expect(collapseRepeatedOwnRows([pending, sent], 'me'), [same(sent)]);
+    });
+
+    test('ENG-58478: two sent messages that share only a muid both stay', () {
+      // Two tray sends to one chat, read back from the cache: each has its own
+      // server id and local id, but the old tray gave both the batch id muid.
+      final first = msg(
+        id: 5,
+        senderUid: 'me',
+        localMessageId: 'l1',
+        muid: 'b',
+      );
+      final second = msg(
+        id: 9,
+        senderUid: 'me',
+        localMessageId: 'l2',
+        muid: 'b',
+      );
+      final rows = [first, msg(id: 7, senderUid: 'bob'), second];
+      expect(collapseRepeatedOwnRows(rows, 'me'), same(rows));
+      // A sent message without a local id keys on its muid, apart from 'l1'.
+      final restCopy = msg(id: 9, senderUid: 'me', muid: 'b');
+      expect(collapseRepeatedOwnRows([first, restCopy], 'me'), [
+        same(first),
+        same(restCopy),
+      ]);
+    });
+
+    test('two sent messages that share a render key still fold', () {
+      // Neither has a local id, so both key on the muid: kept apart, their
+      // bubbles would share one GlobalKey.
+      final a = msg(id: 5, senderUid: 'me', muid: 'm');
       final b = msg(id: 9, senderUid: 'me', muid: 'm');
       expect(collapseRepeatedOwnRows([a, b], 'me'), [same(a)]);
     });
-
     test('other senders\' rows never fold, even on one muid', () {
       final rows = [
         msg(id: 5, senderUid: 'bob', muid: 'm'),

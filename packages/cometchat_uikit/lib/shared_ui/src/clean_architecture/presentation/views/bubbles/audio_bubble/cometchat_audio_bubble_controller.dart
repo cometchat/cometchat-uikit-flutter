@@ -159,6 +159,14 @@ class AudioBubbleState {
   /// Completer to prevent concurrent initialization calls
   Completer<void>? _initCompleter;
 
+  /// File name for a voice note downloaded only so iOS can convert it. The
+  /// message id keeps it unique inside its attachment bucket.
+  String get _voiceNoteDownloadName {
+    final segments = Uri.tryParse(audioUrl ?? '')?.pathSegments ?? const [];
+    final last = segments.isEmpty ? '' : segments.last;
+    return last.isEmpty ? '${id}_voice-note' : '${id}_$last';
+  }
+
   /// Hard cap on a single [initializeController] attempt.
   ///
   /// A controller opened on a local file that another controller is tearing
@@ -242,7 +250,28 @@ class AudioBubbleState {
             localPath!.isNotEmpty &&
             platform.fileExistsSync(localPath!);
 
-        if (hasValidLocalFile) {
+        // AVPlayer cannot open Opus voice notes in WebM/Ogg (browser
+        // recordings, often uploaded as ".wav"), so iOS plays a converted
+        // copy. Null everywhere else and for files that already play.
+        final String? convertedPath = platform.platformIsIOS()
+            ? await platform.iosPlayableAudioPath(
+                localPath: hasValidLocalFile ? localPath : null,
+                url: audioUrl,
+                downloadName: _voiceNoteDownloadName,
+              )
+            : null;
+
+        if (convertedPath != null) {
+          ccLog("Using CONVERTED audio file: $convertedPath");
+          // Route like the source it was converted from — see
+          // [_playsLocalFile].
+          _playsLocalFile = hasValidLocalFile;
+
+          _controller = VideoPlayerController.networkUrl(
+            Uri.file(convertedPath),
+            videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+          );
+        } else if (hasValidLocalFile) {
           ccLog("Using LOCAL audio file: $localPath");
           _playsLocalFile = true;
 

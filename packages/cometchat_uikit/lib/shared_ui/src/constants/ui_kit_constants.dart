@@ -371,7 +371,7 @@ class SetSourceConstant {
 
   /// Semantic version of the UIKit package.
   /// Must be kept in sync with pubspec.yaml version field.
-  static const String version = "6.5.0";
+  static const String version = "6.5.1";
 }
 
 class ErrorConstants {

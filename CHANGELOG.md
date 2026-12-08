@@ -1,3 +1,19 @@
+# v6.5.1
+
+## New
+- None
+
+## Enhancements
+- Updated `CometChatUIKit.login()` and `CometChatUIKit.loginWithAuthToken()` to always pass the login to the Chat SDK, which resumes the session already on the device without a network request, as in the other CometChat UI Kits. When the login replaces a different user, that user's active calls still end before the new user logs in. This release requires Chat SDK 5.1.3 or later.
+- Added playback on iOS for voice notes recorded in a web browser, which are saved as Opus audio in WebM or Ogg files. The UI Kit converts them the first time they play.
+
+## Fixes
+- Fixed media messages sent from the attachment tray disappearing from the sender's message list after the conversation was reopened, when offline support was enabled. Only the first attachment sent to that conversation stayed visible, although every message was delivered and the conversation list showed the latest one. Messages hidden by this issue appear again after the update. This was introduced in v6.4.0.
+- Fixed received videos not playing in the media viewer and voice notes not playing after an app restart on iOS, with offline support enabled, through the update to Chat SDK 5.1.3.
+- Fixed an issue where a pinned message kept its pin indicator after being deleted. The indicator stayed until the user refreshed the page or reopened the conversation. It is now removed as soon as the message is deleted.
+- Fixed an issue where a message with several images and a video did not show the Pin and Save indicators after being pinned or saved, although it appeared in the pinned and saved message lists. The indicators now appear on these mixed-media messages.
+- Fixed an issue where unsubscribing from a thread did not change the action to "Subscribe to thread" right away when the "Notify for subscribed thread" dashboard setting was enabled. The action now updates immediately, without leaving and reopening the conversation.
+
 # v6.5.0
 
 ## New

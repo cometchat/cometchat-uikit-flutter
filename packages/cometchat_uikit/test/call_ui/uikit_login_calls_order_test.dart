@@ -293,8 +293,9 @@ void main() {
       expect(chatCallListeners, isEmpty);
     });
 
-    testWidgets('same uid already logged in: no chat login, onSuccess with '
-        'that user once the Calls SDK is ready', (tester) async {
+    testWidgets('same uid already logged in: the chat SDK is called and '
+        'resumes it; onSuccess with that user once the Calls SDK is ready '
+        '(ENG-57964)', (tester) async {
       chat
         ..loggedInUser = _me
         ..authToken = 'chat-token-uid-1';
@@ -303,12 +304,17 @@ void main() {
 
       track(CometChatUIKit.login('uid-1', onSuccess: onSuccessLogger));
       await tester.pump(const Duration(milliseconds: 1));
-      expect(log, isEmpty);
+      expect(log, <String>[
+        'chat login:uid-1',
+        'chat login resumed',
+        'chat login returned',
+      ]);
+      expect(chat.resumeCount, 1);
       expect(CallsLifecycle.uid, 'uid-1');
 
       loginGate.complete();
       await tester.pump(const Duration(milliseconds: 1));
-      expect(log, <String>['onSuccess:uid-1', 'returned']);
+      expect(log.sublist(3), <String>['onSuccess:uid-1', 'returned']);
     });
 
     testWidgets('same uid already logged in: bounded too', (tester) async {
@@ -320,7 +326,7 @@ void main() {
       track(CometChatUIKit.login('uid-1', onSuccess: onSuccessLogger));
       await tester.pump(const Duration(seconds: 10));
 
-      expect(log, <String>['onSuccess:uid-1', 'returned']);
+      expect(log.sublist(3), <String>['onSuccess:uid-1', 'returned']);
     });
 
     testWidgets('a user switch: onSuccess once the Calls SDK has logged the '
@@ -450,19 +456,25 @@ void main() {
           ..authToken = 'chat-token-uid-1';
       });
 
-      testWidgets('with the same token: onSuccess with that user, after the '
-          'Calls SDK is ready (it used to never be called)', (tester) async {
+      testWidgets('with the same token: the chat SDK is called and resumes '
+          'it; onSuccess with that user, after the Calls SDK is ready '
+          '(ENG-57964)', (tester) async {
         final loginGate = Completer<void>();
         calls.onLogin = (_) => loginGate.future;
 
         run('chat-token-uid-1');
         await tester.pump(const Duration(milliseconds: 1));
-        expect(log, isEmpty);
+        expect(log, <String>[
+          'chat loginWithAuthToken:chat-token-uid-1',
+          'chat login resumed',
+          'chat login returned',
+        ]);
+        expect(chat.resumeCount, 1);
         expect(CallsLifecycle.uid, 'uid-1');
 
         loginGate.complete();
         await tester.pump(const Duration(milliseconds: 1));
-        expect(log, <String>['onSuccess:uid-1', 'returned']);
+        expect(log.sublist(3), <String>['onSuccess:uid-1', 'returned']);
         expect(returned?.uid, 'uid-1');
         expect(CometChatUIKit.loggedInUser?.uid, 'uid-1');
       });
@@ -472,10 +484,10 @@ void main() {
 
         run('chat-token-uid-1');
         await tester.pump(const Duration(seconds: 9));
-        expect(log, isEmpty);
+        expect(log.where((e) => e.startsWith('on')), isEmpty);
 
         await tester.pump(const Duration(seconds: 1));
-        expect(log, <String>['onSuccess:uid-1', 'returned']);
+        expect(log.sublist(3), <String>['onSuccess:uid-1', 'returned']);
       });
 
       testWidgets('with the same token and no enableCalls: onSuccess at once', (
@@ -486,12 +498,19 @@ void main() {
         run('chat-token-uid-1');
         await tester.pump(const Duration(milliseconds: 1));
 
-        expect(log, <String>['onSuccess:uid-1', 'returned']);
+        expect(log, <String>[
+          'chat loginWithAuthToken:chat-token-uid-1',
+          'chat login resumed',
+          'onSuccess:uid-1',
+          'chat login returned',
+          'returned',
+        ]);
         expect(calls.calls, isEmpty);
       });
 
-      testWidgets('with another token: ERR_USER_ALREADY_LOGGED_IN, null, and '
-          'nothing logged in or started', (tester) async {
+      testWidgets('with another token: a real login that replaces the '
+          'user, never ERR_USER_ALREADY_LOGGED_IN (ENG-57964)', (tester) async {
+        chat.usersByToken['chat-token-uid-2'] = User(uid: 'uid-2', name: 'Two');
         CometChatException? error;
         unawaited(
           CometChatUIKit.loginWithAuthToken(
@@ -503,27 +522,34 @@ void main() {
             log.add('returned');
           }),
         );
-        await tester.pump(const Duration(milliseconds: 1));
+        await tester.pump(const Duration(seconds: 25));
 
-        expect(error?.code, 'ERR_USER_ALREADY_LOGGED_IN');
-        expect(error?.message, contains('Log out first'));
-        expect(log, <String>['returned']);
-        expect(returned, isNull);
-        expect(chat.loggedInUser?.uid, 'uid-1', reason: 'no chat login');
-        expect(calls.calls, isEmpty);
-        expect(CallsLifecycle.isStarted, isFalse);
+        expect(error, isNull);
+        expect(log.first, 'chat loginWithAuthToken:chat-token-uid-2');
+        expect(log.where((e) => e.startsWith('on')), <String>[
+          'onSuccess:uid-2',
+        ]);
+        expect(log.last, 'returned');
+        expect(returned?.uid, 'uid-2');
+        expect(chat.loggedInUser?.uid, 'uid-2');
+        expect(chat.resumeCount, 0);
       });
 
-      testWidgets('when the chat SDK has no token to compare: the error too', (
-        tester,
-      ) async {
-        chat.authToken = null;
+      testWidgets('when the chat SDK has no token to compare: a real login, '
+          'not an error', (tester) async {
+        chat
+          ..authToken = null
+          ..usersByToken['chat-token-uid-1'] = _me;
 
         run('chat-token-uid-1');
-        await tester.pump(const Duration(milliseconds: 1));
+        await tester.pump(const Duration(seconds: 25));
 
-        expect(log, <String>['onError:ERR_USER_ALREADY_LOGGED_IN', 'returned']);
-        expect(returned, isNull);
+        expect(log.first, 'chat loginWithAuthToken:chat-token-uid-1');
+        expect(log.where((e) => e.startsWith('on')), <String>[
+          'onSuccess:uid-1',
+        ]);
+        expect(returned?.uid, 'uid-1');
+        expect(chat.resumeCount, 0);
       });
     });
   });

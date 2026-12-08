@@ -102,7 +102,7 @@ class AttachmentTile {
 /// One controller per composer instance. The controller **supplies each file's
 /// id**, so a tile is rendered at 0% the instant a file is staged — no waiting
 /// for the SDK to assign an id. The request's `getBatchId()` becomes the sent
-/// message's `metadata.batchId` (and its `muid`) for optimistic reconciliation.
+/// message's `metadata.batchId`; each message gets a `muid` of its own.
 class AttachmentTrayController extends ChangeNotifier {
   AttachmentTrayController({this.receiverId, this.receiverType}) {
     _listener = _TrayUploadListener(this);
@@ -437,9 +437,14 @@ class AttachmentTrayController extends ChangeNotifier {
   /// Every fanned-out message carries the batch contract shared by all UIKits:
   /// `metadata['batchId']` (so the list groups them — avatar on the first,
   /// timestamp on the last) plus `batchIndex`/`batchSize` for order-independent
-  /// grouping, a unique `muid` (`{batchId}_{kind}` when multi-kind), and an
-  /// incremented [sentAt] for stable ordering. The [caption] rides on the last
-  /// message only.
+  /// grouping, a `muid` of its own, and an incremented [sentAt] for stable
+  /// ordering. The [caption] rides on the last message only.
+  ///
+  /// The `muid` is the send time in microseconds (`{time}_{kind}` when
+  /// multi-kind), like the kit's other sends, and never the batch id: with
+  /// offline on the SDK gives every batch to one chat the same id, so a batch
+  /// id `muid` made separate sends share one and the list folded them into
+  /// one row on reopen (ENG-58478).
   List<MediaMessage> buildBatchMessages({
     required String receiverUid,
     required String receiverType,
@@ -483,6 +488,7 @@ class AttachmentTrayController extends ChangeNotifier {
     final cap = caption.trim();
     final isBatch = kinds.length > 1;
     final now = DateTime.now();
+    final muidStamp = now.microsecondsSinceEpoch.toString();
 
     final msgs = <MediaMessage>[];
     for (var i = 0; i < kinds.length; i++) {
@@ -493,7 +499,7 @@ class AttachmentTrayController extends ChangeNotifier {
         receiverUid: receiverUid,
         receiverType: receiverType,
         type: kind,
-        muid: isBatch ? '${batchId}_$kind' : batchId,
+        muid: isBatch ? '${muidStamp}_$kind' : muidStamp,
       );
       msg.attachments = atts;
       msg.attachment = atts.first;

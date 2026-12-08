@@ -2005,9 +2005,16 @@ class _CometChatMessageListState extends State<CometChatMessageList>
           final receiptStatus = _messageListBloc
               .getReceiptNotifierForMessage(message)
               .value;
+          // A pinned or saved message must show its glyphs wherever it sits
+          // in the batch — pin/save state belongs to the message, not to the
+          // batch's last bubble. Without this a mixed-media send (images and
+          // a video render as separate section bubbles) showed no indicator
+          // at all (ENG-38222). Timestamp and receipts stay suppressed, so
+          // the row still carries only what a non-last bubble should.
           if (receiptStatus == MessageReceiptStatus.error ||
               (OfflineSend.instance.appliesTo(message, offlineOn: offlineOn) &&
-                  OfflineSend.instance.isFailed(message))) {
+                  OfflineSend.instance.isFailed(message)) ||
+              MessageTemplateUtils.hasStateGlyphs(message)) {
             statusInfoView = _getStatusInfoView(
               message,
               alignment,
@@ -3299,10 +3306,17 @@ class _CometChatMessageListState extends State<CometChatMessageList>
     // Pin & Save indicators: a pin glyph while the message is pinned, a
     // filled bookmark while the logged-in user has saved it. Same caption
     // row as the Edited tag / timestamp so they inherit its color logic.
+    // Gated through _hasStateGlyphs so this row and the batch gating that
+    // decides whether to mount it can never disagree.
+    final bool hasStateGlyphs = MessageTemplateUtils.hasStateGlyphs(message);
     final bool showsPin =
-        message.pinnedAt != null && CometChat.isPinMessageEnabled();
+        hasStateGlyphs &&
+        message.pinnedAt != null &&
+        CometChat.isPinMessageEnabled();
     final bool showsSave =
-        message.savedAt != null && CometChat.isSaveMessageEnabled();
+        hasStateGlyphs &&
+        message.savedAt != null &&
+        CometChat.isSaveMessageEnabled();
 
     // Each glyph is closed by its own bullet — "pin • save • time" — the
     // same caption the pinned and saved lists use. The LAST bullet is held

@@ -212,7 +212,8 @@ void main() {
         isTrue,
       );
 
-      await tester.pump(const Duration(seconds: 3)); // drain the fallback
+      // DefaultCacheManager schedules a 10-second cache cleanup after lookup.
+      await tester.pump(const Duration(seconds: 10));
     });
 
     testWidgets('retry re-keys the image so the fetch is attempted again', (
@@ -256,6 +257,7 @@ void main() {
       // whatever the fetch did.
       await tester.pump(const Duration(seconds: 3));
       expect(_showsLoadingScrim(tester), isFalse);
+      await tester.pump(const Duration(seconds: 10)); // drain cache cleanup
     });
 
     testWidgets('an already-cached picture is rendered through imageBuilder, '
@@ -274,7 +276,8 @@ void main() {
       expect(built, isNotEmpty);
       expect(built.first.fit, BoxFit.contain);
 
-      await tester.pump(const Duration(seconds: 3)); // drain the fallback
+      // DefaultCacheManager schedules a 10-second cache cleanup after lookup.
+      await tester.pump(const Duration(seconds: 10));
     });
   });
 
