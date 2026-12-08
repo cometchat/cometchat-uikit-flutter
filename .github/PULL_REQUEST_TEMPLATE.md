@@ -31,7 +31,7 @@ widget, note whether golden tests were updated.
 
 ## Checklist
 
-- [ ] `flutter analyze` is clean for `packages/cometchat_uikit`
+- [ ] `dart tool/analyze_gate.dart` passes in `packages/cometchat_uikit` (no new analyzer diagnostics)
 - [ ] `flutter test` passes for `packages/cometchat_uikit`
 - [ ] No credentials (App ID, Auth Key, REST API key) appear in the diff
 - [ ] Public API changes are documented, and breaking changes are called out below
