@@ -23,3 +23,5 @@
 /CHANGELOG.md                   @cometchat/flutter-ui
 /LICENSE                        @cometchat/repo-managers
 
+# Security policy changes should be seen by a repo manager.
+/SECURITY.md                    @cometchat/repo-managers @raj-cometchat

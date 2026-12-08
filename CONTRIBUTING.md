@@ -19,14 +19,15 @@ request forms ask for the details) and include:
 - Steps to reproduce, expected behaviour and actual behaviour
 - Relevant logs or a screenshot, with your App ID, Auth Key and any other credential removed
 
-To report a security vulnerability, email security@cometchat.com. Never open a public issue for a security report.
+To report a security vulnerability, follow [SECURITY.md](SECURITY.md). Never open a public issue for a security report.
 
 ## Submitting changes
 
 1. Fork this repository.
 2. Create a branch from `v6`, the default branch, using the [branch naming](#branch-naming) rules below.
 3. Make your change in `packages/cometchat_uikit` (the kit) or `examples/` (the sample apps).
-4. Run the checks from `packages/cometchat_uikit`: `flutter analyze` and `flutter test`. Fix anything they report.
+4. Run the checks from `packages/cometchat_uikit`: `dart tool/analyze_gate.dart` and `flutter test`. The gate fails only on new analyzer
+   diagnostics; plain `flutter analyze` also lists the existing backlog, which you do not need to fix.
 5. Commit with a clear message in [Conventional Commits](https://www.conventionalcommits.org/) form,
    `type(scope): summary`, for example `fix(message-list): keep scroll position when a message is deleted`.
 6. Push the branch to your fork.
@@ -43,7 +44,7 @@ Examples: `fix/composer-crash-on-empty-input`, `docs/clarify-install-steps`, `co
 
 ## Pull request checklist
 
-- [ ] `flutter analyze` and `flutter test` pass in `packages/cometchat_uikit`
+- [ ] `dart tool/analyze_gate.dart` and `flutter test` pass in `packages/cometchat_uikit`
 - [ ] Tests are added or updated where the change can be tested
 - [ ] `CHANGELOG.md` has an entry for any user-visible change (the root file and `packages/cometchat_uikit/CHANGELOG.md` are identical)
 - [ ] The README or the docs are updated if behaviour changed

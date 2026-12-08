@@ -12,9 +12,10 @@ fixes are welcome as pull requests and larger changes should start with an issue
 ## Commands
 - Toolchain (from `packages/cometchat_uikit/pubspec.yaml`): Flutter >= 3.38.9, Dart SDK >= 3.10.8.
 - Run these from `packages/cometchat_uikit` (run `flutter pub get` there once first):
-  - `flutter analyze`
+  - `dart tool/analyze_gate.dart` (the analyzer check a PR must pass: it fails only on new diagnostics in `lib/`
+    and `test/`, and the counts in `packages/cometchat_uikit/tool/lint_backlog.json` may only fall. Plain
+    `flutter analyze` also lists the existing backlog, so it exits 1 on a clean checkout.)
   - `flutter test` (a single file: `flutter test test/attachment_utils_test.dart`)
-  - `dart tool/analyze_gate.dart` (analyzer gate for `lib/` and `test/`; the counts in `packages/cometchat_uikit/tool/lint_backlog.json` may only fall)
   - `dart run tool/rtl_guard.dart --check` (fails if layout code names a physical left or right side instead of start and end)
   - `dart run tool/dead_code.dart --check` (fails on files under `lib/` that nothing reaches)
   - `dart tool/coverage.dart report <lcov.info> --baseline tool/coverage_baseline.json --check` (line coverage must not drop below the committed floor)
@@ -22,7 +23,7 @@ fixes are welcome as pull requests and larger changes should start with an issue
 - Sample apps: in `examples/sample_app` or `examples/ai_sample_app`, `flutter pub get` then `flutter run`.
   Both depend on the published package (`cometchat_chat_uikit: ^6.5.0`), not on `packages/cometchat_uikit`.
 - CI: this public repository has no GitHub Actions workflows, so no automated check runs on a PR. Run
-  `flutter analyze` and `flutter test` in `packages/cometchat_uikit` before opening one, and the `tool/`
+  `dart tool/analyze_gate.dart` and `flutter test` in `packages/cometchat_uikit` before opening one, and the `tool/`
   checks above when you touched layout code, public API or file structure.
 
 ## Layout
@@ -54,7 +55,7 @@ fixes are welcome as pull requests and larger changes should start with an issue
   - Community contributors: `fix/<description>`, `docs/<description>`, `community/<description>`
 
 ## Boundaries
-- **Always:** run `flutter analyze` and `flutter test` in `packages/cometchat_uikit` before a PR and report
+- **Always:** run `dart tool/analyze_gate.dart` and `flutter test` in `packages/cometchat_uikit` before a PR and report
   the exit codes; add an entry to `CHANGELOG.md` for user-visible changes (the root file and
   `packages/cometchat_uikit/CHANGELOG.md` are identical, so change both); keep the public API backwards
   compatible (see `packages/cometchat_uikit/DEPRECATION_POLICY.md`); take CometChat behaviour from the docs
@@ -74,8 +75,8 @@ fixes are welcome as pull requests and larger changes should start with an issue
 
 ## More context
 - [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md),
-  `packages/cometchat_uikit/DEPRECATION_POLICY.md`. There is no SECURITY.md; security reports go to
-  security@cometchat.com, never a public issue.
+  `packages/cometchat_uikit/DEPRECATION_POLICY.md`, SECURITY.md (security reports go to
+  security@cometchat.com, never a public issue).
 - Docs for this kit: https://www.cometchat.com/docs/ui-kit/flutter/overview
 - https://www.cometchat.com/docs/agent-skills lists the CometChat skills that help agents integrate the
   kit into an app; this file is about changing the kit itself.
